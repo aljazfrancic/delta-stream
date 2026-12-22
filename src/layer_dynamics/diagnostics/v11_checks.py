@@ -193,3 +193,71 @@ def depth_verdict(shallow_gaps: list[float], deep_gaps: list[float]) -> dict:
     else:
         v = "no depth trend at matched parameters"
     return {**out, "verdict": v}
+
+
+# --- Second round (E–I): thresholds fixed in runs/v11-protocol-checks/memo.md ---------------
+GROUP_MAGNITUDE = 0.8          # random direction / top-k drop at or above: magnitude-driven
+GROUP_DIRECTION = 0.5          # at or below: the direction matters
+KERNEL_TRANSFERS, KERNEL_NO_TRANSFER = 0.5, 0.1      # as in check D
+
+
+def solver_budget_verdict(cells: dict[str, dict]) -> str:
+    """Check E: does a gap survive solving the codes?
+
+    ``cells`` maps ``dictionary/fit`` to ``{"ci": answer-clustered CI, "certified": bool}``
+    for the solved codes. Every cell has to clear zero for the gap to count as robust.
+    """
+    if not cells or not all(c["certified"] for c in cells.values()):
+        return "undetermined (a solve was not certified)"
+    lows = [c["ci"]["ci_lo"] > 0 for c in cells.values()]
+    highs = [c["ci"]["ci_hi"] < 0 for c in cells.values()]
+    if all(lows):
+        return "robust to the step budget"
+    if all(highs):
+        return "reversed when solved"
+    return "depends on the step budget"
+
+
+def seed_control_verdict(a_to_b: float, b_to_a: float) -> str:
+    """Check F: do two untrained initialisations transfer to each other?"""
+    if a_to_b >= KERNEL_TRANSFERS and b_to_a >= KERNEL_TRANSFERS:
+        return "check D is informative"
+    if a_to_b <= KERNEL_NO_TRANSFER and b_to_a <= KERNEL_NO_TRANSFER:
+        return "check D is uninformative"
+    return "partial"
+
+
+def band_gain_verdict(off_diagonal: list[float]) -> str:
+    """Check G: retention of every off-diagonal cell with a gain refit per depth."""
+    if max(off_diagonal) <= KERNEL_NO_TRANSFER:
+        return "not a matter of scale"
+    if min(off_diagonal) >= KERNEL_TRANSFERS:
+        return "a matter of scale"
+    return "partly scale"
+
+
+def group_control_verdict(ks: list[int], top: list[float], iso: list[float], *,
+                          threshold: float = 0.20, fallback_k: int = 100) -> dict:
+    """Check H: is a group ablation's effect reproduced by a random direction of its norm?"""
+    crossing = next((k for k, v in zip(ks, top, strict=True) if v >= threshold), None)
+    i = ks.index(crossing if crossing is not None else fallback_k)
+    ratio = iso[i] / top[i] if top[i] > 0 else float("nan")
+    if crossing is None:
+        v = "no group effect at threshold"
+    elif ratio >= GROUP_MAGNITUDE:
+        v = "magnitude-driven"
+    elif ratio <= GROUP_DIRECTION:
+        v = "direction matters"
+    else:
+        v = "partial"
+    return {"crossing_k": crossing, "read_at_k": ks[i], "top": top[i], "isotropic": iso[i],
+            "ratio": ratio, "verdict": v}
+
+
+def coverage_verdict(ci: dict) -> str:
+    """Check I: gap of the 24-layer fit minus the 12-layer fit's, both on layers 0–11."""
+    if ci["ci_lo"] > 0:
+        return "coverage adds at fixed targets"
+    if ci["ci_hi"] < 0:
+        return "coverage hurts at fixed targets"
+    return "no coverage effect at fixed targets"

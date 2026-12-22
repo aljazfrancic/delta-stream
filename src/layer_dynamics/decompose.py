@@ -137,7 +137,10 @@ def infer_inputs(
     lipschitz: float = 1.0,
     batch_size: int | None = None,
 ) -> Tensor:
-    """Solve the LASSO input update with the operators **frozen** — the held-out encoder.
+    """``n_steps`` of FISTA on the LASSO with the operators **frozen** — the held-out encoder.
+
+    A fixed step budget from the warm start ``u0``, not a converged solution; see
+    :mod:`layer_dynamics.diagnostics.code_solver` for one with a duality-gap certificate.
 
     Operators are parameters that should generalise; the per-example inputs ``u`` are a
     code inferred per example. The honest generalisation test (and the Gate-3 protocol)
@@ -210,12 +213,15 @@ def alternating_minimize(
     cfg: AltMinConfig,
     *,
     log=None,
+    input_solver=None,
 ) -> AltMinResult:
     """Fit Branch B by alternating Adam-over-operators / FISTA-over-inputs.
 
     ``u_init`` are the SAE-initialised inputs (warm start); they are refined in place across
     outer iterations and returned. The operator update is full-batch (gradients summed over
-    minibatches before one Adam ``step``); the input update is an exact per-example LASSO.
+    minibatches before one Adam ``step``); the input update takes ``input_steps`` FISTA steps
+    on the per-example LASSO, warm-started, and does not run it to convergence.
+    ``input_solver(model, u, delta) -> u`` replaces that update when given (v1.1 check E).
     Both phases minibatch over examples for memory only — the result is independent of
     ``batch_size`` for the operator phase and per-example-independent for the input phase.
     """
@@ -251,9 +257,12 @@ def alternating_minimize(
 
         # --- input update: FISTA on {u_ℓ}, operators fixed ---
         _set_requires_grad(model, False)
-        for sl in _batches(n, cfg.batch_size):
-            u[sl], lip = _fista(model, u[sl], delta[sl], lambda_l1=cfg.lambda_l1,
-                                n_steps=cfg.input_steps, lipschitz=lip)
+        if input_solver is not None:
+            u.copy_(input_solver(model, u, delta))
+        else:
+            for sl in _batches(n, cfg.batch_size):
+                u[sl], lip = _fista(model, u[sl], delta[sl], lambda_l1=cfg.lambda_l1,
+                                    n_steps=cfg.input_steps, lipschitz=lip)
         _set_requires_grad(model, True)
 
         rec = evaluate(model, u, delta, lambda_l1=cfg.lambda_l1, lambda_reg=cfg.lambda_reg,

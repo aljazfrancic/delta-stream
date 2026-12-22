@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["per_example_ss", "pooled_r2", "paired_gap_ci"]
+__all__ = ["per_example_ss", "pooled_r2", "paired_gap_ci", "cluster_ratio_ci", "kish_n"]
 
 
 def per_example_ss(pred: np.ndarray, target: np.ndarray, mean: np.ndarray
@@ -73,3 +73,31 @@ def paired_gap_ci(
         "r2_b": pooled_r2(ss_res_b, ss_tot),
         "significant": bool(lo > 0 or hi < 0),
     }
+
+
+def kish_n(clusters: np.ndarray) -> float:
+    """Kish effective number of clusters ``(Σ n_c)² / Σ n_c²``."""
+    _, counts = np.unique(clusters, return_counts=True)
+    return float(counts.sum() ** 2 / (counts.astype(float) ** 2).sum())
+
+
+def cluster_ratio_ci(num: np.ndarray, den: np.ndarray, clusters: np.ndarray, *,
+                     n_boot: int = 10_000, seed: int = 0, alpha: float = 0.05) -> dict:
+    """Percentile CI for ``Σ num / Σ den`` when whole clusters are resampled.
+
+    The example bootstrap treats test prompts as independent. Prompts that share an answer
+    are not, so this resamples the answers. For an R² gap pass ``num = ss_res_b − ss_res_a``
+    and ``den = ss_tot``; for a difference in accuracy, the per-example difference and ones.
+    """
+    num, den = np.asarray(num, dtype=np.float64), np.asarray(den, dtype=np.float64)
+    names, inv = np.unique(np.asarray(clusters), return_inverse=True)
+    if not len(num) == len(den) == len(inv):
+        raise ValueError("num, den and clusters must share a length")
+    cn = np.bincount(inv, weights=num)
+    cd = np.bincount(inv, weights=den)
+    idx = np.random.default_rng(seed).integers(0, len(names), size=(n_boot, len(names)))
+    boot = cn[idx].sum(axis=1) / cd[idx].sum(axis=1)
+    lo, hi = np.quantile(boot, [alpha / 2, 1 - alpha / 2])
+    return {"value": float(num.sum() / den.sum()), "ci_lo": float(lo), "ci_hi": float(hi),
+            "n_clusters": int(len(names)), "kish_n": kish_n(inv), "n_boot": n_boot,
+            "alpha": alpha, "boot_seed": seed}

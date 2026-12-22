@@ -113,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="Which prompt set to re-collect under random weights.")
     parser.add_argument("--n-docs", type=int, default=4000,
                         help="Pile documents to tokenize as the window pool (generic only).")
+    parser.add_argument("--out-h5", type=Path, default=None,
+                        help="Write the store here instead of data/<model>-untrained…/ "
+                             "(a second random initialisation must not overwrite the first).")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -145,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     run.log(f"collected residual_stream {traj.shape} ({traj.nbytes / 2**20:.0f} MiB)")
     sanity = _plumbing_sanity(run, model, traj)
 
-    out_h5 = Path("data") / f"{mcfg['name']}{suffix}" / "residual_stream.h5"
+    out_h5 = args.out_h5 or Path("data") / f"{mcfg['name']}{suffix}" / "residual_stream.h5"
     out_h5.parent.mkdir(parents=True, exist_ok=True)
     str_dt = h5py.string_dtype(encoding="utf-8")
     with h5py.File(out_h5, "w") as f:

@@ -66,6 +66,20 @@ def gain_refit_r2(
     return 1.0 - ss_res / ss_tot
 
 
+def procrustes(src: np.ndarray, dst: np.ndarray) -> tuple[np.ndarray, float]:
+    """Orthogonal ``R`` minimising ``‖src·R − dst‖`` over paired updates ``[N, L, D]``.
+
+    Per-depth means are removed first (the transfer test refits intercepts anyway).
+    Returns ``R`` and the residual as a fraction of ``dst``'s centred variance after the
+    best global scale, so 0 is a perfect rotation and 1 no alignment at all.
+    """
+    a = (src - src.mean(0, keepdims=True)).reshape(-1, src.shape[-1]).astype(np.float64)
+    b = (dst - dst.mean(0, keepdims=True)).reshape(-1, dst.shape[-1]).astype(np.float64)
+    u, s, vt = np.linalg.svd(a.T @ b)
+    explained = s.sum() ** 2 / (np.sum(a * a) * np.sum(b * b))
+    return (u @ vt).astype(src.dtype), float(1.0 - explained)
+
+
 def effective_map(coef: np.ndarray, basis: tuple[np.ndarray, np.ndarray] | None) -> np.ndarray:
     """The kernel as a map on raw lagged updates: ``[k·D, D]`` (input projection folded in)."""
     if basis is None:

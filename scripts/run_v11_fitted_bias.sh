@@ -44,10 +44,10 @@ fit() {  # <name> <config> <sources> [options]: SSM r32, per-layer r32 and r64, 
   step "$name" tables/solver_budget.json "$cfg" scripts/v11_solver_budget.py \
     --bias fitted --sources-npz "$src" "$@" "${TOY[@]}"
 }
-clt() {  # <name> <config> [options]: frozen-source family, fitted bias
+clt() {  # <name> <config> [options]: frozen-source family, fitted bias, one step budget
   local name="$1" cfg="$2"; shift 2
-  step "$name" tables/baseline_clt.json "$cfg" scripts/phase4_baseline_clt.py \
-    --bias fitted --epochs 180 --reg-grid 0.1 0.3 1 3 10 "$@" "${TOYC[@]}"
+  step "$name" tables/baseline_clt.json "$cfg" scripts/phase4_baseline_clt.py --packed \
+    --bias fitted --batch-size 64 --epochs 180 --reg-grid 0.3 1 3 10 "$@" "${TOYC[@]}"
 }
 recorded_r2() {  # <gate3 run dir> : recorded per-layer rank-32 test R² at λ = 1
   uv run python - "$1" <<'P'
@@ -93,10 +93,17 @@ for lam in 0.3 3 10 30; do
 done
 
 # --- J5: the frozen-source family on the primary model ---
-clt clt-410-r32-val $C410 --sources-npz $MLSAE --rank 32 --val-frac 0.15
+# (the first run is the gate: recorded bias and batch must give the recorded scores)
+step gate-clt tables/baseline_clt.json $C410 scripts/phase4_baseline_clt.py --packed \
+  --sources-npz $MLSAE --rank 32 --epochs 180 --reg-grid 1 "${TOYC[@]}"
+clt clt-410-r32-bs256 $C410 --sources-npz $MLSAE --rank 32 --batch-size 256
+clt clt-410-r32-val $C410 --sources-npz $MLSAE --rank 32 --val-frac 0.15 \
+  --reg-grid 0.3 1 3 10 30
 clt clt-410-r32 $C410 --sources-npz $MLSAE --rank 32
-clt clt-410-n300 $C410 --sources-npz $MLSAE --rank 32 --n-train 300 --epochs 720
-clt clt-410-n600 $C410 --sources-npz $MLSAE --rank 32 --n-train 600 --epochs 360
+clt clt-410-n300 $C410 --sources-npz $MLSAE --rank 32 --n-train 300 --epochs 720 \
+  --reg-grid 0.1 0.3 1 3
+clt clt-410-n600 $C410 --sources-npz $MLSAE --rank 32 --n-train 600 --epochs 360 \
+  --reg-grid 0.1 0.3 1 3
 clt clt-410-r16 $C410 --sources-npz $MLSAE --rank 16
 clt clt-410-pl128 $C410 --sources-npz $MLSAE --rank 128 --models per_layer
 clt clt-410-r64 $C410 --sources-npz $MLSAE --rank 64
@@ -159,4 +166,5 @@ for net in gpt2 gpt2-untrained; do
       --arms "${arms[@]}" --no-solve
   done
 done
+step summary tables/fitted_bias_summary.json $C410 scripts/v11_fitted_bias_summary.py --runs "$(rundir "")"
 echo "=== $(date -Is)  FINISHED" | tee -a "$LOG"

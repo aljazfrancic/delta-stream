@@ -85,10 +85,7 @@ step coverage-12l tables/solver_budget.json scripts/v11_solver_budget.py \
   --sources-npz "$SRC_MLSAE" --n-layers 12 "${PREFIX[@]}"
 step group-l1 tables/distributed_control.json scripts/phase4_distributed.py \
   --checkpoint-dir "$CK_L1" --skip-single "${GROUP[@]}"
-step deep-l1 tables/solver_budget.json scripts/v11_solver_budget.py \
-  --sources-npz "$SRC_L1" --fit deep "${SOLVE[@]}"
-step deep-mlsae tables/solver_budget.json scripts/v11_solver_budget.py \
-  --sources-npz "$SRC_MLSAE" --fit deep "${SOLVE[@]}"
+# E2 (deep refit) runs with the fitted bias instead: addendum J, run_v11_fitted_bias.sh
 wait $CPU
 step summary tables/protocol_summary.json scripts/v11_protocol_summary.py --runs "$(rundir '')"
 echo "=== $(date -Is)  FINISHED" | tee -a "$LOG"

@@ -267,3 +267,23 @@ probe, refit stability, checks F, G and H. The SSM's own fit reaches its means a
 `LowRankSSM.forward` and `ResidualWriteCLT.forward` now split their tensors along depth once.
 Outputs and gradients are bit-identical to the indexed form on GPU and CPU
 (`tests/test_forward_split.py`), about 6× and 3× faster.
+
+### Amendment to J5, 2026-12-22 (after a toy pass, before any full run)
+
+The toy pass ran out of memory on the rank-64 CLT at batch 256. The recorded rank-64 run had
+used batch 64, the recorded rank-16, 32 and 128 runs batch 256. So the recorded comparisons
+*across* ranks also mixed step counts, about 3,600 against 900. Seen in the toy pass, with
+the fitted bias, batch 64 and four epochs: per-layer 0.729, SSM 0.735, CLT 0.800 at rank 32.
+
+Changed before running:
+
+- **One step budget.** Every frozen-source fit in J5 uses batch 64, with epochs scaled so the
+  N = 300, 600 and 1,244 fits take the same ~3,600 steps. One rank-32 run at the recorded batch
+  (`clt-410-r32-bs256`) separates the effect of the bias from that of the step count.
+- **Grid 0.3–10** (0.3–30 where λ_reg is chosen on validation, 0.1–3 at N = 300 and 600). A
+  best point on the edge of its grid is reported as such.
+- **A packed CLT** (`PackedResidualWriteCLT`): the same decoders without rows for empty slots,
+  about 4× faster. Gate: with the recorded bias and batch it must give the recorded rank-32
+  scores at λ_reg = 1 (per-layer 0.7419, SSM 0.7934, CLT 0.8038) to 3e-3.
+
+The J5 criteria are unchanged.

@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy import stats
 
 # --- A: state probe -----------------------------------------------------------------------
 PROBE_PRIMARY = "object/state_causal−prefix_pca_causal/mid"
@@ -261,3 +262,64 @@ def coverage_verdict(ci: dict) -> str:
     if ci["ci_hi"] < 0:
         return "coverage hurts at fixed targets"
     return "no coverage effect at fixed targets"
+
+
+# --- check J: refits with the bias at its exact minimiser ----------------------------------
+
+def fitted_margin_verdict(cis: dict[str, dict]) -> str:
+    """J1, the parameter-matched gap over the dictionaries."""
+    above = [c["ci_lo"] > 0 for c in cis.values()]
+    if len(above) < 2:
+        return "incomplete"
+    return "margin stands" if all(above) else (
+        "dictionary-dependent" if any(above) else "no margin")
+
+
+def fitted_gain_verdict(cis: dict[str, dict]) -> str:
+    """J2, the rank-matched gap over the dictionaries."""
+    if len(cis) < 2:
+        return "incomplete"
+    return "gain stands, corrected" if all(c["ci_lo"] > 0 for c in cis.values()) else "gain falls"
+
+
+def welch_interval(a: list[float], b: list[float], level: float = 0.95) -> dict:
+    """Interval for ``mean(b) − mean(a)`` without assuming equal variances."""
+    x, y = np.asarray(a, float), np.asarray(b, float)
+    va, vb = x.var(ddof=1) / len(x), y.var(ddof=1) / len(y)
+    diff, se = float(y.mean() - x.mean()), float(np.sqrt(va + vb))
+    df = (va + vb) ** 2 / (va ** 2 / (len(x) - 1) + vb ** 2 / (len(y) - 1))
+    half = float(stats.t.ppf(0.5 + level / 2, df)) * se
+    return {"diff": diff, "ci_lo": diff - half, "ci_hi": diff + half, "df": float(df)}
+
+
+def depth_growth_verdict(series: dict[int, list[float]]) -> dict:
+    """J3: does the rank-matched gap rise at both depth steps, beyond refit noise?"""
+    depths = sorted(series)
+    steps = {f"{a}->{b}": welch_interval(series[a], series[b])
+             for a, b in zip(depths, depths[1:], strict=False)}
+    ok = len(steps) == 2 and all(s["ci_lo"] > 0 for s in steps.values())
+    return {"verdict": "growth stands" if ok else "growth falls", "steps": steps}
+
+
+def untrained_share_verdict(trained: dict[float, float], untrained: dict[float, float]) -> dict:
+    """J4 for one network: mean over the λ sweep of untrained / trained gap."""
+    shares = {lam: untrained[lam] / trained[lam] for lam in sorted(trained)}
+    share = float(np.mean(list(shares.values())))
+    return {"share": share, "ratio_of_means": float(
+                np.mean([untrained[k] for k in shares]) / np.mean([trained[k] for k in shares])),
+            "per_lambda": shares,
+            "verdict": "part of the gain is learned" if share < 0.8
+            else "not shown to be learned"}
+
+
+def clt_axis_verdicts(matched_rank: dict, n300: dict, n1244: dict, ssm_r64: float,
+                      clt_r32: float, width_4m: float, width_8m: float) -> dict[str, str]:
+    """J5. ``width_*`` are per-layer minus SSM test R² at 4M and 8M parameters."""
+    lo, hi = matched_rank["ci_lo"], matched_rank["ci_hi"]
+    flip = n300["ci_lo"] > 0 and n1244["ci_hi"] < 0
+    return {
+        "clt_ahead_at_rank_32": "stands" if hi < 0 else ("reversed" if lo > 0 else "withdrawn"),
+        "sample_efficiency_flip": "stands" if flip else "withdrawn",
+        "ssm_dominates_to_19M": "stands" if ssm_r64 >= clt_r32 else "withdrawn",
+        "width_does_as_well": "stands" if max(abs(width_4m), abs(width_8m)) <= 0.01
+        else "restated"}

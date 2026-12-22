@@ -79,3 +79,55 @@ class ResidualWriteCLT(nn.Module):
 
     def n_params(self) -> int:
         return self.U.numel() + self.V.numel() + self.b.numel()
+
+
+class PackedResidualWriteCLT(nn.Module):
+    """:class:`ResidualWriteCLT` without the padding: only slots that hold a latent.
+
+    Same decoders, same initial draws for the slots kept, same penalty over them. The padded
+    module stores a row for every slot up to the widest layer; rows of empty slots never see
+    an input and only decay. Leaving them out and doing one product per *source* layer (all
+    its targets at once) makes a step about 4x faster at 2.7x fewer stored weights.
+    ``widths[ℓ']`` is the number of latents of source layer ``ℓ'``, stored first.
+    """
+
+    def __init__(self, n_layers: int, d_model: int, widths: list[int], rank: int, *,
+                 init_scale: float = 0.01, seed: int = 0):
+        super().__init__()
+        L, m = n_layers, max(widths)
+        self.L, self.D, self.r, self.widths = L, d_model, rank, list(widths)
+        pairs = [(lp, t) for t in range(L) for lp in range(t + 1)]          # target-major
+        g = torch.Generator().manual_seed(seed)
+        u_full = torch.randn(len(pairs), d_model, rank, generator=g) * init_scale
+        v_full = torch.randn(len(pairs), m, rank, generator=g) * init_scale
+        of = {pair: i for i, pair in enumerate(pairs)}
+        # U by target [ℓ+1, D, r]; V by source [m_ℓ', targets, r]
+        self.U = nn.ParameterList(
+            nn.Parameter(u_full[[of[s, t] for s in range(t + 1)]].clone()) for t in range(L))
+        self.V = nn.ParameterList(
+            nn.Parameter(v_full[[of[s, t] for t in range(s, L)], :widths[s]]
+                         .transpose(0, 1).clone(memory_format=torch.contiguous_format))
+            for s in range(L))
+        self.b = nn.Parameter(torch.zeros(L, d_model))
+
+    def forward(self, u: Tensor) -> Tensor:
+        """``u[B, L, M]`` → ``Δ̂[B, L, D]``."""
+        n = u.shape[0]
+        proj = [(u[:, s, :w] @ self.V[s].flatten(1)).view(n, -1, self.r).unbind(1)
+                for s, w in enumerate(self.widths)]                  # [source][target − source]
+        out = []
+        for t in range(self.L):
+            p = torch.cat([proj[s][t - s] for s in range(t + 1)], dim=1)        # [B, (t+1)·r]
+            out.append(self.b[t] + p @ self.U[t].transpose(1, 2).flatten(0, 1))
+        return torch.stack(out, dim=1)
+
+    def operator_fro2(self) -> Tensor:
+        """``Σ ‖U Vᵀ‖_F²`` over the pairs, exact."""
+        utu = [torch.einsum("sdr,sdq->srq", x, x).unbind(0) for x in self.U]     # [t][s]
+        vtv = [torch.einsum("mtr,mtq->trq", x, x).unbind(0) for x in self.V]     # [s][t − s]
+        a = torch.stack([utu[t][s] for t in range(self.L) for s in range(t + 1)])
+        c = torch.stack([vtv[s][t - s] for t in range(self.L) for s in range(t + 1)])
+        return (a * c).sum()
+
+    def n_params(self) -> int:
+        return sum(p.numel() for p in self.parameters())

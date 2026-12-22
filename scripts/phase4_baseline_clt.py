@@ -30,7 +30,7 @@ import numpy as np
 import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
-from layer_dynamics.clt import ResidualWriteCLT
+from layer_dynamics.clt import PackedResidualWriteCLT, ResidualWriteCLT
 from layer_dynamics.decompose import refit_bias
 from layer_dynamics.diagnostics.bootstrap import paired_gap_ci, per_example_ss
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
@@ -143,6 +143,9 @@ def main(argv: list[str] | None = None) -> int:
                              "(R2 convergence curve; 0 = off).")
     parser.add_argument("--n-boot", type=int, default=10_000,
                         help="Paired-bootstrap resamples for the gap CIs (R0).")
+    parser.add_argument("--packed", action="store_true",
+                        help="Drop slots no example uses and fit the CLT without padding "
+                             "(same model, ~4x faster; used by v1.1 check J).")
     parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
                         help="recorded: b starts at zero under Adam (every run before v1.1 "
                              "check J). fitted: b at its exact minimiser, every family.")
@@ -172,6 +175,14 @@ def main(argv: list[str] | None = None) -> int:
         src_name = args.sae_repo
     else:
         raise SystemExit("need --sources-npz or --sae-repo")
+    widths = None
+    if args.packed:  # latents some example uses, moved to the front of each layer
+        used = (u != 0).any(0)
+        widths = used.sum(1).tolist()
+        packed = torch.zeros(u.shape[0], u.shape[1], max(widths))
+        for ell, w in enumerate(widths):
+            packed[:, ell, :w] = u[:, ell, used[ell]]
+        u = packed
     N, L, M = u.shape
     if delta.shape[1] > L:  # partial SAE coverage (e.g. Qwen 12L prefix of a 24L model)
         run.log(f"partial SAE coverage -> truncating delta to first {L} layers")
@@ -200,7 +211,8 @@ def main(argv: list[str] | None = None) -> int:
                       _ssm_params(L, D, M, r, r, use_state=False)),
         "ssm": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), use_state=True, seed=args.seed),
                 _ssm_params(L, D, M, r, r, use_state=True)),
-        "clt_full": (lambda: ResidualWriteCLT(L, D, M, r, seed=args.seed),
+        "clt_full": (lambda: PackedResidualWriteCLT(L, D, widths, r, seed=args.seed)
+                     if widths else ResidualWriteCLT(L, D, M, r, seed=args.seed),
                      L * (L + 1) // 2 * (D + M) * r + L * D),
     }
     builders = {k: v for k, v in builders.items() if k in args.models}
@@ -270,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "rank": r, "n_layers": L, "d_model": D, "n_sources": M,
         "sources": src_name, "epochs": args.epochs, "reg_grid": args.reg_grid,
-        "bias": args.bias,
+        "bias": args.bias, "batch_size": args.batch_size, "packed_widths": widths,
         "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,

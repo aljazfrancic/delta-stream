@@ -89,11 +89,24 @@ def kstar():
     return figures.kstar_vs_depth(df, granger_reach=20, spike_note=note)
 
 
+def fitted_bias() -> dict | None:
+    """Corrected numbers (v1.1 check J): every reconstruction comparison with the bias at its
+    exact minimiser. The recorded tables under-fit it in some decoders and not in others."""
+    return tbl_json("v11e-summary", "fitted_bias_summary.json")
+
+
 def depth_scaling():
-    js = tbl_json("crossmodel", "depth_scaling_gaps.json")
-    if not js:
+    js, fix = tbl_json("crossmodel", "depth_scaling_gaps.json"), fitted_bias()
+    if not js or not fix:
         return None
     rows = js if isinstance(js, list) else js["rows"]
+    key = {"Pythia-70m": "p70", "Pythia-160m": "p160", "Pythia-410m": "p410",
+           "GPT-2-small": "gpt2"}
+    rank, param = (fix["J3_depth"][k] for k in ("rank_matched", "param_matched"))
+    for r in rows:
+        m = key.get(r["label"], "qwen" if r["family"] == "Qwen" else None)
+        r.update(knee_mean=rank[m]["mean"], knee_sd=rank[m]["sd"],
+                 param_mean=param[m]["mean"], param_sd=param[m]["sd"])
     # 10th-pass review: the zoo alone confounds dictionary type with model family
     # (both unstable TopK points are Pythia), so the right panel also carries E2's
     # controlled within-model contrast — trained L1 vs trained TopK on the same
@@ -109,93 +122,42 @@ def depth_scaling():
 
 
 def baseline_pareto():
-    js = tbl_json("baseline-pareto", "baseline_comparison.json")
+    js, fix = tbl_json("baseline-pareto", "baseline_comparison.json"), fitted_bias()
     src = tbl_json("ph3-sources-410md", "sources_mlsae.json")
-    if js is None or src is None:
+    if js is None or src is None or fix is None:
         return None
-    alive = src["alive_count"]
-    return figures.baseline_pareto(js, slots_per_latent=src["M_star"] * len(alive) / sum(alive))
+    sweep = fix["sweep"]["mlsae"]
+    for out, arm in (("ssm", "ssm"), ("baseline_A_perlayer_dict", "baseline")):
+        js[out] = [{"lambda_l1": float(lam), "l0": p[arm]["l0_of_alive"], "r2": p[arm]["r2"]}
+                   for lam, p in sweep.items()]
+    b = js["baseline_B_mlsae_implied_delta"]         # tabulated per stored slot
+    b["l0"] *= src["M_star"] * len(src["alive_count"]) / sum(src["alive_count"])
+    return figures.baseline_pareto(js)
 
 
 def clt_three_axis():
-    """R1/R2/R3 reframe (2026-07-03) — retires the E3/E8 "depth-graded tie" story.
-
-    The E3 tie was an edge-limited reg-grid artifact; with the grid fixed the CLT
-    leads at matched per-decoder rank everywhere, but the SSM Pareto-dominates at
-    matched TOTAL params and wins outright below ~1k training examples.
-    """
-    def run_json(suffix):
-        """baseline_clt.json of the newest run whose dir name ENDS with suffix
-        (tbl_json's substring glob would let ...rank32 match ...rank32-lamprobe)."""
-        hits = sorted(p for p in ROOT.glob(f"runs/*{suffix}") if p.is_dir())
-        f = hits[-1] / "tables" / "baseline_clt.json" if hits else None
-        return json.loads(f.read_text()) if f and f.exists() else None
-
-    def best_rows(*suffixes):
-        """Best (max test R²) row per model family across several runs' tables."""
-        best: dict[str, dict] = {}
-        for suf in suffixes:
-            js = run_json(suf)
-            if not js:
-                continue
-            for row in js["rows"]:
-                cur = best.get(row["model"])
-                if cur is None or row["test_r2"] > cur["test_r2"]:
-                    best[row["model"]] = row
-        return best
-
-    # Panel A: param-budget Pareto (410m; rank-32 = best across base grid + λ probe;
-    # rank-64/128 per_layer points from R9, the 4th-pass param-matched control —
-    # per_layer@r64 ≈ ssm@r32, per_layer@r128 ≈ ssm@r64). The run tables count every
-    # stored slot; the axis counts the slots that hold a latent (v1.1 recount).
-    by_rank = {16: best_rows("r2-clt-410md-rank16"),
-               32: best_rows("r2-clt-410md-rank32", "r2-clt-410md-rank32-lamprobe"),
-               64: best_rows("r2-clt-410md-rank64", "r9-perlayer-rank64"),
-               128: best_rows("r9-perlayer-rank128")}
-    recount = tbl_csv("v11d-alive-params", "alive_params.csv")
-    if recount is None:
+    """SSM, per-layer decoder and residual-write CLT on frozen sources: size, model, data."""
+    fix, recount = fitted_bias(), tbl_csv("v11d-alive-params", "alive_params.csv")
+    if fix is None or recount is None:
         return None
-    recount = recount.set_index(["family", "rank"])
+    clt, recount = fix["J5_clt"], recount.set_index(["family", "rank"])
+    # Panel A: one optimisation budget at every size; the axis counts slots with a latent.
     budget: dict[str, list] = {}
-    for rk, fam_rows in by_rank.items():
-        for fam, row in fam_rows.items():
-            counts = recount.loc[(fam, rk)]
-            if counts["n_params_slots"] != row["n_params"]:
-                raise ValueError(f"parameter count of {fam} rank {rk} does not match its run")
-            budget.setdefault(fam, []).append(
-                (counts["n_params_alive"] / 1e6, row["test_r2"], rk))
+    for run, rk in (("clt-410-r16", 16), ("clt-410-r32", 32), ("clt-410-r64", 64),
+                    ("clt-410-pl128", 128)):
+        for fam, r2 in clt[run]["r2"].items():
+            n = recount.loc[(fam, rk), "n_params_alive"]
+            budget.setdefault(fam, []).append((n / 1e6, r2, rk))
 
-    # Panel B: SSM−CLT per model at rank 32 (paired CIs; Qwen = pre-review grid, open).
-    # The 410m point is the extended-grid (lamprobe) best-of-grid gap −0.0142 — the
-    # paper's axis-1 headline — while the other models sit on the shared λ_reg=1
-    # grid, so the panel says so per point (10th-pass review; the shared-grid 410m
-    # value is −0.0105, the "24L −0.011" of the paper's depth list).
-    model_gaps = []
-    for label, suf in (("Pythia-70m (6L)", "r1-clt-p70"),
-                       ("GPT-2-small (12L)", "r1-clt-gpt2"),
-                       ("Pythia-160m (12L)", "r1-clt-p160"),
-                       ("Pythia-410m (24L)\n(extended $\\lambda$ grid)",
-                        "r2-clt-410md-rank32-lamprobe")):
-        js = run_json(suf)
-        ci = (js or {}).get("paired_bootstrap_cis", {}).get("ssm_minus_clt_full")
-        if ci:
-            model_gaps.append((label, ci["gap"], ci["ci_lo"], ci["ci_hi"], True))
-    e8 = run_json("e8-clt-qwen")
-    if e8 and "ssm_vs_clt_test_r2_gap" in e8:
-        g = e8["ssm_vs_clt_test_r2_gap"]
-        model_gaps.append(("Qwen2-0.5B (12L)\n(coarse $\\lambda$ grid, no CI)", g, g, g, False))
-
-    # Panel C: sample-efficiency (410m rank 32, consistent λ≤1 grid across N)
-    n_curve = []
-    for n, suf in ((300, "r3-clt-410md-n300"), (600, "r3-clt-410md-n600"),
-                   (1244, "r2-clt-410md-rank32")):
-        js = run_json(suf)
-        ci = (js or {}).get("paired_bootstrap_cis", {}).get("ssm_minus_clt_full")
-        if ci:
-            n_curve.append((n, ci["gap"], ci["ci_lo"], ci["ci_hi"]))
-
-    if not (budget and model_gaps and n_curve):
-        return None
+    def point(run):
+        g = clt[run]["gaps"]["ssm-clt_full"]
+        return (g["gap"], *(g["example_ci"] if "ci_lo" not in g else (g["ci_lo"], g["ci_hi"])))
+    model_gaps = [(label, *point(run), True) for label, run in (
+        ("Pythia-70m (6L)", "clt-p70"), ("GPT-2-small (12L)", "clt-gpt2"),
+        ("Pythia-160m (12L)", "clt-p160"), ("Qwen2-0.5B (12L prefix)", "clt-qwen"),
+        ("Pythia-410m (24L)", "clt-410-r32"))]
+    n_curve = [(clt[r]["n_train"], *point(r))
+               for r in ("clt-410-n300", "clt-410-n600", "clt-410-r32")]
     return figures.clt_three_axis(budget, model_gaps, n_curve)
 
 

@@ -95,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top-n", type=int, default=200,
                         help="Top features (by full-dataset |u| mass) in the candidate pool.")
     parser.add_argument("--no-learn-z0", action="store_true")
+    parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
+                        help="fitted: b at its exact minimiser (v1.1 checks J and K).")
     parser.add_argument("--resume", action="store_true",
                         help="Reuse a saved canonical fit in --out's checkpoints/ (skip the "
                              "seed-0 fit + frozen inference); only rebuild the seed-stability "
@@ -132,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         lambda_l1=args.lambda_l1, lambda_reg=args.lambda_reg, outer_iters=args.outer_iters,
         operator_steps=args.operator_steps, operator_lr=args.operator_lr,
         input_steps=args.input_steps, batch_size=args.batch_size,
+        fit_bias=args.bias == "fitted",
     )
     run.log(f"alt-min: λ_L1={cfg.lambda_l1:g} λ_reg={cfg.lambda_reg:g} outer={cfg.outer_iters} "
             f"r={args.rank} d_z={d_state}")

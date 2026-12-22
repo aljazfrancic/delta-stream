@@ -1019,15 +1019,24 @@ def depth_scaling(rows: list[dict],
     axL.errorbar([r["L"] for r in pyth], [r[gm] for r in pyth],
                  yerr=[r[gs] for r in pyth], fmt="-o", color="tab:blue", capsize=4,
                  label="Pythia / TopK suites (mean±sd)", zorder=3)
+    has_param = "param_mean" in rows[0]
+    if has_param:  # v1.1: the same SSM against a per-layer decoder of its own size
+        axL.errorbar([r["L"] for r in pyth], [r["param_mean"] for r in pyth],
+                     yerr=[r["param_sd"] for r in pyth], fmt="--o", color="tab:blue",
+                     markerfacecolor="white", capsize=4, zorder=3,
+                     label="Pythia, against equal parameters")
     xcol = {"GPT-2": "tab:orange", "Qwen": "tab:green"}
     for r in rows:
         if r["family"] != "Pythia":
             axL.scatter([r["L"]], [r[gm]], marker="D", s=70,
                         color=xcol.get(r["family"], "tab:orange"), zorder=4,
                         label=f"{r['family']} / {r['suite']}")
+            if has_param:
+                axL.scatter([r["L"]], [r["param_mean"]], marker="D", s=50, facecolors="white",
+                            edgecolors=xcol.get(r["family"], "tab:orange"), zorder=4)
     xmax = max(r["L"] for r in rows)
     for r in rows:
-        tag = (f"+{r[gm]:.3f}±{r[gs]:.3f}" if r["n_seeds"] > 1 else f"+{r[gm]:.3f}")
+        tag = (f"{r[gm]:+.3f}±{r[gs]:.3f}" if r["n_seeds"] > 1 else f"{r[gm]:+.3f}")
         # Qwen's Phase-3 runs on the 12L SAE-coverage prefix of a 24-layer model — its
         # x-position is modeled-prefix length, not model depth (4th-pass review).
         if r["family"] == "Qwen":

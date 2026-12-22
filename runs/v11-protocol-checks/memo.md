@@ -287,3 +287,29 @@ Changed before running:
   scores at λ_reg = 1 (per-layer 0.7419, SSM 0.7934, CLT 0.8038) to 3e-3.
 
 The J5 criteria are unchanged.
+
+---
+
+## Addendum K, 2026-12-22 — do the SSM-only readouts survive the bias fix?
+
+**Frozen before any of these runs.** Seen by now: check J's L1 cell. The corrected SSM fits
+layers 17–23 better than the recorded one (R² +0.02 to +0.03 per layer; 0.880 against 0.864
+overall), so the recorded SSM was not a clean fit there either. Addendum J said SSM-only results
+need no refit because the SSM reaches its means at layer 0. That was too quick. The structural,
+causal and probe results are all read off that fit.
+
+**Procedure.** `scripts/run_v11_fitted_readouts.sh`: the recorded scripts, unchanged apart from
+`--bias fitted` in the checkpoint fit, for the MLSAE and trained-L1 dictionaries. The seed-0
+checkpoint must give check J's SSM test R² to 1e-4.
+
+| Readout | "Reading stands" if | Otherwise |
+|---|---|---|
+| K1 refit stability follows the dictionary | pool match@0.7 ≥ 0.9 over L1 and ≤ 0.7 over MLSAE | the abstract's stability sentence is rescoped to the recorded fit |
+| K2 state path halves per layer | gap-2 ratio within 0.35–0.60 and τ within 1.0–1.5 on every fit | new values quoted; "halves" goes if outside |
+| K3a causal null | none of the six screened candidates per dictionary passes the effect threshold (0.20) with its controls | the null is reported as specific to the recorded fit |
+| K3b group effect is magnitude-driven | isotropic norm-matched drop ≥ 0.8 × top-k drop at the first k reaching 0.20 (check H's row) | scoped to the fits where it holds |
+| K4 probe | causal state − PCA of the same codes: interval above 0 on both dictionaries; recorded state − feedthrough image: interval not above 0 | the failing half is withdrawn |
+
+If a row holds, the paper keeps the recorded numbers and says the reading was repeated on the
+corrected fit, with both values. Not repeated: the gauge analysis, the object-disjoint and
+generic-text variants, and the three-dictionary-seed experiment.

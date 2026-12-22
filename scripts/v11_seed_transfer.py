@@ -9,7 +9,8 @@ random draw: two untrained initialisations.
 
 Every ordered pair of the three networks is scored twice: as in check D, and after
 rotating the target network's updates into the source network's basis with the orthogonal
-Procrustes map fit on the train split's updates (paired by prompt and depth). Verdict rows:
+Procrustes map fit on the train split's updates (paired by prompt and depth; the null pairs
+them wrongly). Verdict rows:
 ``runs/v11-protocol-checks/memo.md``, frozen before the run.
 """
 
@@ -62,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     tr, te = train_test_split_idx(len(rs["trained"]), test_frac=0.2, seed=args.seed)
     dlt = {n: deltas(x) for n, x in rs.items()}
     depths = feasible_depths(dlt["trained"].shape[1], 1)
+    perm = np.random.default_rng(args.seed).permutation(len(tr))
     out: dict = {"stores": {n: str(p) for n, p in paths.items()}, "rank": RANK, "by_m": {}}
     for m in (0, M_STRIP):
         x = {n: remove_state_dirs(d, state_pca_basis(rs[n], m)[1]) if m else d
@@ -79,10 +81,15 @@ def main(argv: list[str] | None = None) -> int:
                 bt, be = x[b][tr] @ rot, x[b][te] @ rot
                 coef, basis = fits[a].coef_at_rank(RANK), fits[a].basis
                 r2 = eval_kernel_on_band(coef, bt, be, depths, 1, basis)
+                # null: the same rotation fit with the prompts mispaired
+                rot0, _ = procrustes(x[b][tr][perm], x[a][tr])
+                null = eval_kernel_on_band(coef, x[b][tr] @ rot0, x[b][te] @ rot0, depths, 1,
+                                           basis)
                 aligned[f"{a}->{b}"] = {
                     "r2": r2, "retention": r2 / cell["r2"][b][b],
                     "retention_gain_refit": gain_refit_r2(coef, bt, be, depths, 1, basis)
                     / cell["r2"][b][b],
+                    "retention_mispaired_null": null / cell["r2"][b][b],
                     "alignment_r2": 1.0 - resid}
         rec = recorded["by_m"][str(m)]["by_rank"][str(RANK)]["r2"]
         diff = max(abs(cell["r2"][a][b] - rec[a][b])

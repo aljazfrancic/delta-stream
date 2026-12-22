@@ -148,3 +148,15 @@ No threshold above will be adjusted after the fact.
 `systemd-run --user --unit=v11-protocol --working-directory="$PWD" bash
 scripts/run_v11_protocol_checks.sh` (`--smoke` for a toy pass; finished steps are skipped).
 Log: `runs/v11-protocol-checks.log`.
+
+---
+
+## Addendum, 2026-12-22 (after the smoke pass, before the full run of check F)
+
+The smoke pass runs checks F and G in full, because they have no toy setting, so both
+results were seen before the recorded run. That changes no criterion: F reads "check D is
+uninformative" (−0.20 both ways), G "not a matter of scale".
+
+One quantity is added to F's secondary, no-verdict part *after* seeing it. The aligned
+transfer came out high (0.62–0.87), and a rotation might produce some of that by itself, so
+the script now also scores the kernel under a Procrustes map fit with the prompts mispaired.

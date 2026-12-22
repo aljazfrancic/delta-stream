@@ -401,3 +401,24 @@ transcoder looks like the SSM dominating it.
 
 The check can only remove claims for the SSM, not add any. The other models, ranks and N = 600 are
 not repeated; the paper says so.
+
+**Check I with the recorded bias, 2026-12-22 15:31** (`v11d-coverage-12l`, run on the CPU). 12-layer fit,
+100-step codes: +0.102 [+0.094, +0.110] at equal rank, +0.066 at equal parameters. With the fitted bias
+(`v11e-mlsae-12l`): +0.028 [+0.022, +0.035] and −0.012 [−0.013, −0.010]. The verdict is read on the
+fitted runs (addendum J).
+
+**J5, N = 300, 2026-12-22 15:46** (`v11e-clt-410-n300`). SSM − CLT −0.014 [−0.017, −0.010] (examples
+resampled); v1.0 had +0.020. The sample-efficiency flip fails J5's own rule, so it is withdrawn whatever
+check M shows. All three families sit on the grid's upper edge (λ_reg = 3).
+
+### Amendment to M, 2026-12-22 18:30 (before any check M run)
+
+**Seen:** N = 300 (the flip fails J5's own rule, −0.014, and no transcoder fit there spiked: train R² 0.967,
+0.965, 0.962, 0.953 over the grid); N = 600 (−0.030); rank 16 (−0.058); the rank-64 SSM: **diverged** at λ_reg = 0.3
+(R² −5e12), then 0.8235, 0.8183, 0.7974 at 1, 3, 10. Rank-64 transcoder not known.
+
+- **N = 300 with decay is dropped.** Its only use was to test a claim that has already fallen.
+- **The rank-64 SSM with decay is added** (λ_reg 0.3, 1, 3), because M as written protects only the transcoder
+  from its optimiser. "SSM dominates to 19M" fails J5's rule at 0.8235 against 0.8396, and that verdict is
+  final. The decayed SSM is reported beside the decayed rank-32 transcoder. If it is the higher of the two,
+  the paper says that the withdrawal depends on the optimiser.

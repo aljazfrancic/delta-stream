@@ -24,6 +24,7 @@ count** of each, so the §4.2 "shared-kernel compression ratio vs CLT's O(L²)" 
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -63,19 +64,24 @@ def _r2(model, u, d, *, bs, device) -> float:
 
 
 def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
-                eval_every: int = 0, eval_cb=None, fit_bias: bool = False) -> None:
+                eval_every: int = 0, eval_cb=None, fit_bias: bool = False,
+                lr_decay: bool = False) -> None:
     """Adam-fit a decoder against frozen sources ``u_tr`` (no LASSO input phase).
 
     Sources/targets live on CPU and are moved minibatch-by-minibatch (the unconstrained
     CLT is 52M params; pinning the 530 MB source tensor on-GPU too would OOM the box).
     ``eval_every``/``eval_cb`` hook the R2 convergence curve (review item R2): every
     ``eval_every`` epochs (and at the end) ``eval_cb(epoch_done)`` is called.
+    ``lr_decay`` takes the rate linearly to zero over the fit (v1.1 check M).
     """
     if fit_bias:  # v1.1 check J: b at the per-depth mean, then at its exact minimiser
         with torch.no_grad():
             model.b.copy_(d_tr.mean(0))
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     n = u_tr.shape[0]
+    total = epochs * math.ceil(n / bs)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda step: max(0.0, 1.0 - step / total) if lr_decay else 1.0)
     for ep in range(epochs):
         perm = torch.randperm(n)
         for i in range(0, n, bs):
@@ -85,6 +91,7 @@ def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
             loss = ((d_tr[idx].to(device) - pred) ** 2).sum() + lambda_reg * model.operator_fro2()
             loss.backward()
             opt.step()
+            sched.step()
         if eval_cb is not None and eval_every > 0 and (ep + 1) % eval_every == 0:
             eval_cb(ep + 1)
     if fit_bias:
@@ -149,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
                         help="recorded: b starts at zero under Adam (every run before v1.1 "
                              "check J). fitted: b at its exact minimiser, every family.")
+    parser.add_argument("--lr-decay", action="store_true",
+                        help="Take the learning rate linearly to zero over each fit, so the "
+                             "last iterate is not a spike (v1.1 check M).")
     parser.add_argument("--val-frac", type=float, default=0.0,
                         help="Carve this fraction of the train split into a validation "
                              "set and select each family's λ_reg on it instead of on "
@@ -240,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
             _fit_frozen(model, u_tr, d_tr, lambda_reg=lam, epochs=args.epochs,
                         lr=args.lr, bs=args.batch_size, device=device, log=run.log,
                         eval_every=args.eval_every, fit_bias=args.bias == "fitted",
+                        lr_decay=args.lr_decay,
                         eval_cb=_conv_cb if args.eval_every > 0 else None)
             tr_r2 = _r2(model, u_tr, d_tr, bs=args.batch_size, device=device)
             te_r2 = _r2(model, u_te, d_te, bs=args.batch_size, device=device)
@@ -282,7 +293,8 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "rank": r, "n_layers": L, "d_model": D, "n_sources": M,
         "sources": src_name, "epochs": args.epochs, "reg_grid": args.reg_grid,
-        "bias": args.bias, "batch_size": args.batch_size, "packed_widths": widths,
+        "bias": args.bias, "batch_size": args.batch_size, "lr_decay": args.lr_decay,
+        "packed_widths": widths,
         "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,

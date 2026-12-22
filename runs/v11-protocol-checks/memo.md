@@ -368,3 +368,36 @@ at the baseline's λ = 1 sparsity) the gain is 0.000 on MLSAE and −0.032 on L1
 untrained network. Phase 3's own criterion was reconstruction at matched sparsity, so the paper
 says this in §6.1 and the abstract, next to E's literal verdict. The comparison leans against the
 SSM (its matching point has the larger penalty) and has no interval.
+
+---
+
+## Addendum M, 2026-12-22 15:10 — the transcoder's last iterate
+
+**Frozen before any run named here, and before the N = 300, N = 600, rank-16 and rank-64 refits of
+check J are known.** Seen: the 410m rank-32 refits, all models at N = 1,244 and at the validation
+carve-out (SSM − CLT −0.033 and −0.035), GPT-2-small, Pythia-160m, Qwen2.
+
+**The problem.** Every frozen-source fit runs Adam at a constant rate and scores the last iterate.
+For the transcoder that iterate is sometimes a spike. Train R² at rank 32, N = 1,244: 0.827, 0.927,
+0.900 and **0.237** at λ_reg = 0.3, 1, 3, 10. A smaller penalty cannot fit the training set worse
+at the optimum, so 0.827 is a spike too. Qwen2 shows one at λ_reg = 0.3 (0.677 against 0.841 at 1),
+the validation run probably two (0.852 at both 10 and 30). The per-layer decoder and the SSM show
+none. The recorded v1.0 fits had the same rule.
+
+**Direction.** A spike can only lower the transcoder, and best-of-grid hides part of it. So "CLT
+ahead at rank 32" is safe. The other two J5 claims are at risk of standing for the wrong reason: a
+spiked transcoder at N = 300 looks like the SSM winning with little data, and a spiked rank-32
+transcoder looks like the SSM dominating it.
+
+**Procedure.** `scripts/run_v11_clt_decay.sh`: check J's `clt-410-r32` (λ_reg 1, 3, 10) and
+`clt-410-n300` (0.3, 1, 3), all three families, with the rate taken linearly to zero
+(`--lr-decay`). Nothing else changes.
+
+| Claim | Stands if | Otherwise |
+|---|---|---|
+| sample-efficiency flip | J5's rule holds as frozen **and** N = 300 stays above 0 with decay, N = 1,244 below 0 | withdrawn |
+| SSM dominates to 19M | SSM rank 64 (check J) ≥ CLT rank 32 with **and** without decay | withdrawn |
+| size of the CLT's lead at rank 32 | the two N = 1,244 gaps differ by ≤ 0.005 | both are quoted, and shares of the CLT's gain are given as a range |
+
+The check can only remove claims for the SSM, not add any. The other models, ranks and N = 600 are
+not repeated; the paper says so.

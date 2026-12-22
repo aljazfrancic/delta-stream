@@ -296,6 +296,19 @@ def state_probe():
     return figures.state_probe_causal(dfs, majority=majority, notes=notes)
 
 
+def solver_budget():
+    """fig17: how the reconstruction gap depends on the encoder's step budget (v1.1 check E)."""
+    panels = {}
+    for suffix, title in (("v11d-solver-mlsae", "MLSAE (TopK) sources"),
+                          ("v11d-solver-l1", "trained-L1 sources")):
+        df = tbl_csv(suffix, "solver_path.csv")
+        js = tbl_json(suffix, "solver_budget.json")
+        if df is None or js is None:
+            return None
+        panels[title] = (df, js["gaps"])
+    return figures.solver_budget(panels)
+
+
 PAPER_FIGURES = [
     ("fig01_h1_predictability", h1_predictability),
     ("fig02_h1_ar_r2_vs_k", h1_ar),
@@ -313,6 +326,7 @@ PAPER_FIGURES = [
     ("fig14_tautology_factual_vs_generic", tautology_factual_vs_generic),
     ("fig15_t5_floor", t5_floor),
     ("fig16_state_probe", state_probe),
+    ("fig17_solver_budget", solver_budget),
 ]
 
 

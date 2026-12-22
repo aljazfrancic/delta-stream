@@ -787,6 +787,52 @@ def source_prefix(js: dict[str, Any], *, notes: bool = False,
     return fig
 
 
+def solver_budget(panels: dict[str, tuple[pd.DataFrame, dict]]) -> plt.Figure:
+    """fig17: held-out R² and the SSM's gap as the test codes are solved further (v1.1 check E).
+
+    ``panels``: title -> (``solver_path.csv``, ``gaps`` of ``solver_budget.json``). The x
+    axis is ordinal: the step marks every arm reached, then the certified solution, which
+    each arm reaches after its own number of steps.
+    """
+    fig, axes = plt.subplots(2, len(panels), figsize=(4.6 * len(panels), 5.0), sharex="col",
+                             sharey="row", squeeze=False)
+    arms = (("ssm_r32", "C0", "-", "o", "SSM, rank 32"),
+            ("base_r64", "C1", "-", "s", "per-layer, rank 64 (same parameters)"),
+            ("base_r32", "C1", "--", "s", "per-layer, rank 32 (same rank)"))
+    for (top, bottom), (title, (path, gaps)) in zip(axes.T, panels.items(), strict=True):
+        steps = sorted(int(k.split("/")[1]) for k in gaps
+                       if k.startswith("param_matched/") and k.split("/")[1].isdigit())
+        stages = [*map(str, steps), "solved"]
+        for arm, c, ls, m, label in arms:
+            rows = path[path["arm"] == arm]
+            on_path = rows[rows["codes"] == "path"].set_index("steps")["r2"]
+            y = [on_path[s] for s in steps] + [rows[rows["codes"] == "solved"]["r2"].iloc[0]]
+            top.plot(range(len(y)), y, ls=ls, color=c, marker=m, ms=4.5, label=label,
+                     mfc="white" if ls == "--" else c)
+        for key, ls, fc in (("param_matched", "-", "C1"), ("rank_matched", "--", "white")):
+            g = [gaps[f"{key}/{s}"]["answer"] for s in stages]
+            y = np.array([x["value"] for x in g])
+            err = np.array([[x["value"] - x["ci_lo"] for x in g],
+                            [x["ci_hi"] - x["value"] for x in g]])
+            bottom.errorbar(range(len(y)), y, yerr=err, ls=ls, color="C1", marker="s", ms=4.5,
+                            mfc=fc, capsize=2.5, elinewidth=1)
+        for ax in (top, bottom):
+            if "100" in stages:
+                ax.axvline(stages.index("100"), color="grey", lw=0.8, ls=":", zorder=0)
+            ax.grid(alpha=0.25)
+        bottom.axhline(0, color="k", lw=0.8)
+        top.set_title(title)
+        bottom.set_xticks(range(len(stages)), stages)
+        bottom.set_xlabel("proximal steps from the SAE codes")
+    axes[0, 0].set_ylabel(r"held-out $R^2$ on $\Delta$")
+    axes[1, 0].set_ylabel(r"SSM $-$ per-layer $R^2$")
+    axes[0, 0].legend(fontsize=7, loc="best")
+    axes[0, 0].annotate("recorded\nbudget", (1, 0.02), xycoords=("data", "axes fraction"),
+                        xytext=(3, 0), textcoords="offset points", fontsize=7, color="dimgray")
+    fig.tight_layout()
+    return fig
+
+
 def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
                  fixed_k: bool = False) -> plt.Figure:
     """T1 persistence-stratified AR R² vs #state-dirs removed; overlay any stores.

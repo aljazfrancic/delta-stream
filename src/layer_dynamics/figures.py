@@ -114,8 +114,8 @@ def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
     # phrasing was the depth-subset artifact — GPT-2-small is ≈half learned at a
     # common k, so T4's architectural verdict is Pythia-scoped (10th-pass review).
     # No cross-figure numbers in panels — those live in the paper prose.
-    ax.annotate(r"NB: level includes the $\pm v_\ell$ persistence share; the tautology-free"
-                "\nstructure is substantially architectural on this model (T4)",
+    ax.annotate("NB: the level includes a share along persistent state directions (T5);"
+                "\nan untrained network reaches the rest on this model (T4)",
                 xy=(0.99, 0.03), xycoords="axes fraction", ha="right", va="bottom",
                 fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
     ax.legend(fontsize=8)
@@ -195,8 +195,8 @@ def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
     _int_ticks(ax)
     # Corrected H1 interpretation stays attached to the raw curve (D3 hazard #1);
     # lifted off the y=0 scrambled-null line, which used to strike through it.
-    ax.annotate("NB: tautology-free share ≈0.44 after persistence stripping (T1),\n"
-                "and substantially architectural on this model (T4)",
+    ax.annotate("NB: ≈0.44 with the persistent state directions removed (T1),\n"
+                "a level an untrained network also reaches on this model (T4)",
                 xy=(0.99, 0.09), xycoords="axes fraction", ha="right", va="bottom",
                 fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
     fig.tight_layout()
@@ -425,7 +425,14 @@ def _pareto_frontier(rows: list[dict]) -> list[dict]:
     return front
 
 
-def baseline_pareto(js: dict[str, Any]) -> plt.Figure:
+def baseline_pareto(js: dict[str, Any], *, slots_per_latent: float = 1.0) -> plt.Figure:
+    """Sparsity–reconstruction Pareto. The tables record L0 per stored slot;
+    ``slots_per_latent`` rescales it to a fraction of the slots that hold a latent."""
+    def rescale(row):
+        return {**row, "l0": row["l0"] * slots_per_latent} if "l0" in row else row
+
+    js = {k: [rescale(x) for x in v] if isinstance(v, list) else
+          rescale(v) if isinstance(v, dict) else v for k, v in js.items()}
     ssm = sorted(js["ssm"], key=lambda r: r["l0"])
     base = sorted(js["baseline_A_perlayer_dict"], key=lambda r: r["l0"])
     fig, ax = plt.subplots(figsize=(6.2, 4.4))
@@ -452,7 +459,7 @@ def baseline_pareto(js: dict[str, Any]) -> plt.Figure:
     ax.annotate("$R^2$ = 0 (per-depth mean)", (0.02, 0.0), xycoords=("axes fraction", "data"),
                 va="bottom", fontsize=7, color="gray")
     # The CLT has numbers since E3/R2, but under the FROZEN-SOURCE protocol
-    # (no LASSO input inference), so it has no L0 coordinate on these axes — the
+    # (no code re-inference), so it has no L0 coordinate on these axes — the
     # footnote says why that baseline is absent and where it lives.
     # Placed under the legend so it reads as a footnote, not an axis-line label.
     ax.annotate("CLT: frozen-source protocol,\nno comparable L0 — "
@@ -460,9 +467,9 @@ def baseline_pareto(js: dict[str, Any]) -> plt.Figure:
                 (0.97, 0.34), xycoords="axes fraction", ha="right", va="top",
                 fontsize=7, color="gray")
     ax.set_xscale("log")
-    ax.set_xlabel("held-out input density (L0 fraction)")
+    ax.set_xlabel("active fraction of the alive latents, held out ($L_0$)")
     ax.set_ylabel(r"held-out $\Delta$ reconstruction $R^2$")
-    ax.set_title(r"$\Delta$ reconstruction vs sparsity (LASSO protocol)")
+    ax.set_title(r"$\Delta$ reconstruction vs sparsity (re-inference protocol)")
     ax.legend(loc="center right"); ax.grid(True, alpha=0.3)
     fig.tight_layout()
     return fig
@@ -514,7 +521,7 @@ def clt_three_axis(
     # the extreme points (green r64 above, orange r16 below) stay inside the axes
     axA.margins(y=0.12)
     axA.set_xscale("log")
-    axA.set_xlabel("total parameters (millions, log)")
+    axA.set_xlabel("parameters over alive latents (millions, log)")
     axA.set_ylabel(r"held-out $\Delta$ reconstruction $R^2$")
     # Neutral title (4th-pass review): with the R9 param-matched per_layer points
     # (r64 ≈ ssm r32's budget, r128 ≈ ssm r64's) the "SSM Pareto-dominates" reading
@@ -800,7 +807,7 @@ def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
     ax.set_xlabel("# top persistent state directions removed ($m$)")
     suffix = " (AR(1), all depths)" if fixed_k else " (best over $k$)"
     ax.set_ylabel(r"held-out AR $R^2$ on $\Delta$" + suffix)
-    ax.set_title("T1 · predictability survives stripping state variance (not the tautology)")
+    ax.set_title("T1 · predictability with the top state directions removed")
     ax.legend(fontsize=8)
     _int_ticks(ax)
     fig.tight_layout()
@@ -810,15 +817,15 @@ def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
 def t5_floor(df: pd.DataFrame, *, r2_full: float | None = None, label="") -> plt.Figure:
     fig, ax = plt.subplots(figsize=(6.5, 4))
     ax.plot(df["m"], df["frac_par"], "-o", color="tab:red",
-            label=r"$\mathrm{frac}_{\parallel}$ (tautology floor)")
+            label="persistent share (top-$m$ state directions)")
     ax.plot(df["m"], df["frac_perp"], "-s", color="tab:blue",
-            label=r"$\mathrm{frac}_{\perp}$ (genuine)")
+            label="complement share")
     if r2_full is not None:
         ax.axhline(r2_full, color="k", lw=0.8, ls="--",
                    label=rf"$R^2_{{\mathrm{{full}}}}$ = {r2_full:.3f}")
     ax.set_xlabel("# persistent state directions $m$")
     ax.set_ylabel(r"share of total $\Delta$ variance (additive)")
-    ax.set_title(f"T5 · tautology floor vs genuine remainder{(' — ' + label) if label else ''}")
+    ax.set_title(f"T5 · persistent vs complement share{(' — ' + label) if label else ''}")
     ax.legend(fontsize=8)
     _int_ticks(ax)
     fig.tight_layout()

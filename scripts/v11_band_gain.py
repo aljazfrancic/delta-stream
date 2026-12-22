@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     df = pd.DataFrame(rows)
     df.to_csv(run.path("tables/band_gain.csv"), index=False)
     off = df[(df["rank"] == 256) & (df["fit"] != df["eval"])]["retention_gain_refit"].tolist()
-    res = {"k": k, "max_diff_vs_recorded": worst, "reproduces": worst <= 1e-6,
+    res = {"k": k, "max_diff_vs_recorded": worst, "reproduces": bool(worst <= 1e-6),
            "off_diagonal_retention_rank256": off, "verdict": band_gain_verdict(off)}
     run.save_json("tables/band_gain.json", res)
     print(res)

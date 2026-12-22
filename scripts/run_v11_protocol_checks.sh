@@ -26,10 +26,12 @@ UN1=data/pythia-410m-deduped-untrained-seed1/residual_stream.h5
 LOG=runs/v11-protocol-checks.log
 rundir() { echo "runs/${DATE}-v11d-$1"; }
 SOLVE=(); GROUP=()
+PREFIX=(--marks 0 100 --max-steps 100)      # check I is read on the 100-step codes only
 if [ "${1:-}" = --smoke ]; then
   LOG=runs/v11d-smoke.log
   rundir() { echo "runs/v11d-smoke/$1"; }
   SOLVE=(--outer-iters 1 --max-steps 200 --marks 0 100 --deep-steps 10 --n-boot 200 --gate-tol 9)
+  PREFIX=("${SOLVE[@]}")
   GROUP=(--n-examples 4 --pool-candidates 2)
 fi
 mkdir -p runs
@@ -55,7 +57,8 @@ step untrained-seed1 tables/t4_collect_stats.json scripts/phase4_t4_untrained.py
   --source factual --seed 1 --out-h5 "$UN1"
 
 ( # CPU lane
-  export CUDA_VISIBLE_DEVICES=""
+  export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=6 OPENBLAS_NUM_THREADS=6
+  renice -n 10 $BASHPID >/dev/null
   step alive-params tables/alive_params.csv scripts/v11_alive_params.py
   step band-gain tables/band_gain.json scripts/v11_band_gain.py \
     --recorded-csv runs/2026-06-22-ph2-step1-410md/tables/rank_robustness.csv
@@ -79,7 +82,7 @@ step solver-mlsae tables/solver_budget.json scripts/v11_solver_budget.py \
   --gate ssm_r32="$(r2 $R32_M ssm_test_r2)" base_r32="$(r2 $R32_M baseline_test_r2)" \
          base_r64="$(r2 $R64_M baseline_test_r2)"
 step coverage-12l tables/solver_budget.json scripts/v11_solver_budget.py \
-  --sources-npz "$SRC_MLSAE" --n-layers 12 "${SOLVE[@]}"
+  --sources-npz "$SRC_MLSAE" --n-layers 12 "${PREFIX[@]}"
 step group-l1 tables/distributed_control.json scripts/phase4_distributed.py \
   --checkpoint-dir "$CK_L1" --skip-single "${GROUP[@]}"
 step deep-l1 tables/solver_budget.json scripts/v11_solver_budget.py \

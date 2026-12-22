@@ -110,7 +110,11 @@ def depth_scaling():
 
 def baseline_pareto():
     js = tbl_json("baseline-pareto", "baseline_comparison.json")
-    return figures.baseline_pareto(js) if js else None
+    src = tbl_json("ph3-sources-410md", "sources_mlsae.json")
+    if js is None or src is None:
+        return None
+    alive = src["alive_count"]
+    return figures.baseline_pareto(js, slots_per_latent=src["M_star"] * len(alive) / sum(alive))
 
 
 def clt_three_axis():
@@ -142,15 +146,24 @@ def clt_three_axis():
 
     # Panel A: param-budget Pareto (410m; rank-32 = best across base grid + λ probe;
     # rank-64/128 per_layer points from R9, the 4th-pass param-matched control —
-    # per_layer@r64 ≈ 8.4M ≈ ssm@r32, per_layer@r128 ≈ 16.8M ≈ ssm@r64).
+    # per_layer@r64 ≈ ssm@r32, per_layer@r128 ≈ ssm@r64). The run tables count every
+    # stored slot; the axis counts the slots that hold a latent (v1.1 recount).
     by_rank = {16: best_rows("r2-clt-410md-rank16"),
                32: best_rows("r2-clt-410md-rank32", "r2-clt-410md-rank32-lamprobe"),
                64: best_rows("r2-clt-410md-rank64", "r9-perlayer-rank64"),
                128: best_rows("r9-perlayer-rank128")}
+    recount = tbl_csv("v11d-alive-params", "alive_params.csv")
+    if recount is None:
+        return None
+    recount = recount.set_index(["family", "rank"])
     budget: dict[str, list] = {}
     for rk, fam_rows in by_rank.items():
         for fam, row in fam_rows.items():
-            budget.setdefault(fam, []).append((row["n_params"] / 1e6, row["test_r2"], rk))
+            counts = recount.loc[(fam, rk)]
+            if counts["n_params_slots"] != row["n_params"]:
+                raise ValueError(f"parameter count of {fam} rank {rk} does not match its run")
+            budget.setdefault(fam, []).append(
+                (counts["n_params_alive"] / 1e6, row["test_r2"], rk))
 
     # Panel B: SSM−CLT per model at rank 32 (paired CIs; Qwen = pre-review grid, open).
     # The 410m point is the extended-grid (lamprobe) best-of-grid gap −0.0142 — the

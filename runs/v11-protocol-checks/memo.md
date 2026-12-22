@@ -313,3 +313,33 @@ checkpoint must give check J's SSM test R² to 1e-4.
 If a row holds, the paper keeps the recorded numbers and says the reading was repeated on the
 corrected fit, with both values. Not repeated: the gauge analysis, the object-disjoint and
 generic-text variants, and the three-dictionary-seed experiment.
+
+---
+
+## Addendum L, 2026-12-22 — J4's statistic fails when the trained gap changes sign
+
+**Written with these seen:** rank-matched gaps on 410m, L1 dictionaries, fitted bias, trained /
+untrained: λ = 0.3 +0.0429 / +0.0503; λ = 1 +0.0404 / +0.0485; λ = 3 +0.0361 / +0.0429;
+λ = 10 **−0.0108** / not finished. No GPT-2-small value.
+
+**The problem.** J4 averages the ratio untrained / trained over four penalties. The trained gap at
+λ = 10 is negative, so its ratio is not a share of anything, and a positive untrained gap there
+would pull the average *down*, towards "part of the gain is learned". The criterion did not
+foresee a sign change.
+
+**What is done instead.** The literal J4 row is computed and reported. It is not used as a verdict
+for a network whose trained gap is not positive at every penalty. For such a network "part of the
+gain is learned" is claimed only if the ratio of the mean gaps (`ratio_of_means`, already in the
+frozen code) is below 0.8 too. On 410m that is close to decided by what is listed above: it would
+take an untrained gap below about −0.055 at λ = 10. The change can only remove the claim, never
+create it.
+
+**Also withdrawn if it holds:** "above its state-ablated twin at every sparsity level" for the L1
+dictionary. The MLSAE sweep has not run yet.
+
+**Extra analysis, no verdict.** At λ = 10 the SSM's R² falls from 0.872 on its training codes to
+0.796 on 100-step held-out codes, the per-layer decoder's from 0.831 to 0.807. Training codes have
+had 250 steps, held-out codes 100, so the sparse end of the sweep may measure the step budget.
+`scripts/v11_sweep_solved.py` solves the held-out codes of the saved λ = 10 fits (trained and
+untrained network, L1; the MLSAE fits at λ = 10 and 30 when they exist) to the duality gap of
+check E. Both values are reported.

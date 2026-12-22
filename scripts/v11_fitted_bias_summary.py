@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
         """Point estimate with example- and answer-resampled intervals."""
         o = load(name)
         g = (o or {}).get("gaps", {}).get(f"{which}/{codes}")
-        return None if g is None else {**g["answer"], "example_ci": [
+        return None if g is None else {"gap": g["answer"]["value"], **g["answer"], "example_ci": [
             g["example"]["ci_lo"], g["example"]["ci_hi"]]}
 
     def arms(name: str):

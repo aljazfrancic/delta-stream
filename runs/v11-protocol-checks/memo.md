@@ -422,3 +422,32 @@ check M shows. All three families sit on the grid's upper edge (λ_reg = 3).
   from its optimiser. "SSM dominates to 19M" fails J5's rule at 0.8235 against 0.8396, and that verdict is
   final. The decayed SSM is reported beside the decayed rank-32 transcoder. If it is the higher of the two,
   the paper says that the withdrawal depends on the optimiser.
+
+**J, gate for Pythia-70m, 2026-12-22 19:06: FAILED** (`v11e-gate-p70`). With the recorded bias the rebuilt
+prompt set gives the per-layer decoder R² 0.8443 against the recorded 0.8497 (tolerance 2e-3). Everything
+countable agrees (21,601 candidates, 110 correct, 1,000 rows, 6 layers, 16 active latents per token). The
+recorded set was picked by hand and neither the script nor the rows were kept. Row order was tested against the
+recorded starting loss (6,843,587): by confidence as rebuilt 6,847,555, candidate order 6,879,359,
+ascending 6,838,510, so no plain ordering of these 1,000 rows is the recorded one; the set itself or a mixed
+order differs. As fixed above, Pythia-70m is **reported as a rebuild, not as a correction**: its gaps are
+valid within the rebuilt set, and its v1.0 values are not set against them as before and after. J3 is
+read on the rebuilt set, and the paper says so.
+
+**Check E1 on the recorded MLSAE fits, 2026-12-22 19:23** (`v11d-solver-mlsae`, CPU; all three gates within
+1e-5, all solves certified). Solved codes: +0.037 [+0.034, +0.041] at equal rank (recorded budget +0.049),
++0.019 [+0.014, +0.023] at equal parameters (+0.008). Both carry the 0.021 the bias adds at layer 0. The
+verdict is read on the fitted runs (addendum J).
+
+**J3, 2026-12-22 19:35: growth stands** (70m on the rebuilt set). Equal rank, three refits: 6L +0.0075 ± 0.0008,
+12L +0.0197 ± 0.0028, 24L +0.0427 ± 0.0032; steps +0.012 [+0.006, +0.019] and +0.023 [+0.016, +0.030].
+GPT-2-small (12L) +0.048 and the Qwen2 prefix (12L) +0.045 are level with the 24-layer Pythia, so it is a
+within-Pythia statement. Equal parameters, 70m: −0.0069 ± 0.0011.
+
+**Check J, summary, 2026-12-22 19:40** (`v11e-summary`; its first run stopped on a wrong field name in the
+summary script, no fit was repeated). J1 "dictionary-dependent" (seed-0 cells; the sign also flips between
+refits). J2 "gain stands, corrected". J3 "growth stands". J4 "not shown to be learned" on both networks
+(410m 0.89, GPT-2-small 2.70). J5: CLT ahead at rank 32 **stands** (−0.035, validation-selected);
+sample-efficiency flip **withdrawn** (N = 300 −0.014, N = 600 −0.030, N = 1,244 −0.033); SSM dominates to 19M
+**withdrawn** (0.8235 against 0.8396; the rank-16 transcoder, 9.8M, 0.8303); a per-layer decoder does as well at 4M and 8M
+**stands** (+0.002, −0.005). SSM − transcoder at rank 16 / 64: −0.058 / −0.022; Pythia-70m −0.014, where the SSM is
+level with the per-layer decoder (−0.004 [−0.011, +0.003]).

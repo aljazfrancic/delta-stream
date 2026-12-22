@@ -23,7 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.ticker import MaxNLocator  # noqa: E402
+from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator  # noqa: E402
 
 _STYLED = False
 
@@ -561,12 +561,15 @@ def clt_three_axis(
     # the extreme points (green r64 above, orange r16 below) stay inside the axes
     axA.margins(y=0.12)
     axA.set_xscale("log")
+    axA.xaxis.set_major_locator(FixedLocator([2, 4, 8, 16, 32]))
+    axA.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    axA.xaxis.set_minor_locator(NullLocator())
     axA.set_xlabel("parameters over alive latents (millions, log)")
     axA.set_ylabel(r"held-out $\Delta$ reconstruction $R^2$")
     # Neutral title (4th-pass review): with the R9 param-matched per_layer points
     # (r64 ≈ ssm r32's budget, r128 ≈ ssm r64's) the "SSM Pareto-dominates" reading
     # no longer holds against per_layer — let the frontier speak.
-    axA.set_title(r"Params → $R^2$ at matched total budget (410m, frozen sources)")
+    axA.set_title(r"Held-out $R^2$ against total parameters")
     axA.legend(fontsize=8, loc="lower right"); axA.grid(alpha=0.3)
 
     ys = range(len(model_gaps))
@@ -577,7 +580,8 @@ def clt_three_axis(
     axB.set_yticks(list(ys), [g[0] for g in model_gaps])
     axB.axvline(0, color="k", lw=0.8)
     axB.set_xlabel(r"SSM − CLT held-out $R^2$ (rank 32, 95% CI)")
-    axB.set_title("Matched per-decoder rank 32: a CLT edge on every model")
+    axB.xaxis.set_major_locator(MaxNLocator(5))
+    axB.set_title("Matched per-decoder rank 32: the CLT leads on every model")
     axB.grid(alpha=0.3)
 
     axC.axhline(0, color="k", lw=0.8)
@@ -586,11 +590,14 @@ def clt_three_axis(
                  fmt="o-", color="C0", capsize=4)
     axC.set_xlabel("training examples $N$")
     axC.set_ylabel(r"SSM − CLT held-out $R^2$ (95% CI)")
-    axC.set_title("Low data: the CLT's edge is data-bought")
+    axC.set_title("Less data narrows the CLT's lead")
+    lo, hi = min(p[2] for p in n_curve), max(p[3] for p in n_curve)
+    pad = 0.35 * (max(hi, 0) - min(lo, 0))
+    axC.set_ylim(min(lo, 0) - pad, max(hi, 0) + pad)  # both corners stay free for the arrows
     _int_ticks(axC)
     # The y-axis is the paired gap, so sign = winner: above 0 the SSM reconstructs
     # better, below 0 the CLT does. Arrows + family colors (SSM C0 / CLT C2, as in
-    # panel A) placed in the two empty corners — the data runs upper-left→lower-right.
+    # panel A) sit in the two empty corners: the data runs upper-left→lower-right.
     axC.annotate("SSM better", (0.945, 0.96), xycoords="axes fraction", fontsize=8,
                  color="C0", ha="right", va="top", fontweight="bold")
     axC.annotate("", xy=(0.97, 0.985), xytext=(0.97, 0.80),
@@ -1081,21 +1088,24 @@ def depth_scaling(rows: list[dict],
         # x-position is modeled-prefix length, not model depth (4th-pass review).
         if r["family"] == "Qwen":
             tag += "\n(12L prefix of a 24L model)"
-        left = r["L"] == xmax  # rightmost point: label to the left or it clips outside
+        # rightmost point: label to the left or it clips outside; GPT-2 too, because it
+        # shares its depth and nearly its value with the Qwen prefix
+        left = r["L"] == xmax or r["family"] == "GPT-2"
+        dy = -2 if left else -16
         axL.annotate(f"{r['label']}\n{tag}", (r["L"], r[gm]),
-                     textcoords="offset points", xytext=(-6, -2) if left else (6, -2),
+                     textcoords="offset points", xytext=(-8, dy) if left else (8, dy),
                      ha="right" if left else "left", fontsize=8)
     axL.axhline(0, color="k", lw=0.8)
     axL.set_xlabel("depth $L$ (layers)")
     axL.set_ylabel(
         rf"SSM − per-layer-baseline $R^2$ gap at $\lambda_{{L1}}$={rows[0].get('knee_lambda', 1):g}"
         if knee else r"max SSM − per-layer-baseline $R^2$ gap")
-    # Honest title (4th-pass review): monotone is a within-Pythia statement (depth is
-    # confounded with width/params in-family; 12L cross-family points span 0.013–0.041).
-    axL.set_title("Cross-layer propagation gain vs depth (monotone within Pythia)")
-    # lower right is the one empty region (Qwen occupies the upper left at (12, ~0.044));
-    # anchored a little up so the box clears the y=0 line
-    axL.legend(fontsize=8, loc="lower right", bbox_to_anchor=(0.98, 0.10))
+    # The title makes no claim: growth is a within-Pythia statement (depth is confounded with
+    # width/params in-family, and 12L points of other families reach the 24L level).
+    axL.set_title("What the cross-layer state adds, against depth")
+    axL.margins(y=0.10)
+    # the empty region is below the Pythia line and above the equal-parameter points
+    axL.legend(fontsize=8, loc="lower right", bbox_to_anchor=(0.99, 0.27))
     axL.grid(alpha=0.3)
 
     for sae_type, color in (("TopK", "tab:blue"), ("L1", "tab:orange")):

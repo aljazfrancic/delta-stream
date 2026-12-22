@@ -319,8 +319,8 @@ def main() -> int:
         written += 1
         rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
         print(f"  wrote {rel}")
-    print(f"\n{written}/{len(PAPER_FIGURES)} paper figures written to "
-          f"{args.out.relative_to(ROOT)}/")
+    out = args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out
+    print(f"\n{written}/{len(PAPER_FIGURES)} paper figures written to {out}/")
     for s in skipped:
         print(f"  ! skipped {s}")
     return 0 if not skipped else 1  # D1 reproduce.sh relies on this exit code

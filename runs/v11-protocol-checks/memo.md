@@ -343,3 +343,9 @@ had 250 steps, held-out codes 100, so the sparse end of the sweep may measure th
 `scripts/v11_sweep_solved.py` solves the held-out codes of the saved λ = 10 fits (trained and
 untrained network, L1; the MLSAE fits at λ = 10 and 30 when they exist) to the duality gap of
 check E. Both values are reported.
+
+**Extension, 2026-12-22 12:55.** Seen by now, 100-step / solved: L1 λ = 10 −0.011 / −0.010; untrained
+L1 λ = 10 0.000 / +0.027; MLSAE λ = 10 −0.033 / +0.011; MLSAE λ = 30 −0.481 / +0.066 (at λ = 30
+100 steps leave the SSM at R² −0.03 against 0.85 on its training codes). The 100-step budget fails
+at the sparse end, so every other point of the three sweeps is solved too and the paper shows both
+curves. Still no verdict; J1–J4 are read on the 100-step codes as frozen.

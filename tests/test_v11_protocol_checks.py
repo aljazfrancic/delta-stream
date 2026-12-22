@@ -110,6 +110,52 @@ def test_pareto_axis_is_rescaled_to_alive_latents():
     assert rows[0]["l0"] == 0.01                      # the table itself is untouched
 
 
+def test_sweep_figure_marks_points_below_its_axis():
+    import pandas as pd
+
+    from layer_dynamics import figures
+
+    df = pd.DataFrame([{"lambda_l1": lam, "arm": a, "codes": c, "r2": r2, "l0_of_alive": 0.1 / lam}
+                       for lam, r2 in ((1, 0.8), (30, -0.03))
+                       for a in ("ssm_r32", "base_r32") for c in ("recorded", "solved")])
+    left, right = figures.sweep_pareto({"x": df}, implied_r2=-0.22).axes
+    for ax in (left, right):
+        shown = [ln for ln in ax.lines if len(ln.get_xdata()) == 2]
+        assert len(shown) == 2 and np.allclose(shown[0].get_ydata(), [0.8, -0.03])
+        assert sum(t.get_text() == "-0.03" for t in ax.texts) == 2
+    assert any("-0.22" in t.get_text() for t in left.texts)
+
+
+def test_equal_sparsity_gain_is_zero_on_a_shared_curve():
+    import pandas as pd
+
+    spec = importlib.util.spec_from_file_location(
+        "v11_equal_sparsity", Path(__file__).parent.parent / "scripts" / "v11_equal_sparsity.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    # both arms on R² = 0.8 + 0.1 log10 L0, the SSM denser at every penalty: a gap at equal
+    # penalty and none at equal sparsity
+    lam, l0 = np.array([0.3, 1, 3, 10]), np.array([0.08, 0.04, 0.02, 0.01])
+    rows = pd.concat([pd.DataFrame({"arm": a, "lambda_l1": lam, "l0_of_alive": k * l0,
+                                    "r2": 0.8 + 0.1 * np.log10(k * l0)})
+                      for a, k in (("ssm_r32", 1.5), ("base_r32", 1.0))])
+    g = mod.gain_at_equal_l0(rows)
+    assert abs(g["gap_at_baseline_l0"]) < 1e-12 and max(abs(g["gap_min"]), g["gap_max"]) < 1e-12
+    assert np.allclose(g["l0_range"], [0.015, 0.08])
+
+
+def test_exact_run_lookup_ignores_longer_names(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location(
+        "make_paper_figures", Path(__file__).parent.parent / "scripts" / "make_paper_figures.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name in ("2026-01-01-x-fit", "2026-01-01-x-fit-solved"):
+        (tmp_path / "runs" / name).mkdir(parents=True)
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    assert mod.find_run("x-fit").name.endswith("solved")
+    assert mod.find_run("x-fit", exact=True).name == "2026-01-01-x-fit"
+
+
 def test_solver_budget_figure_plots_the_gaps_it_is_given():
     import pandas as pd
 

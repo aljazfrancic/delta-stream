@@ -349,3 +349,22 @@ L1 λ = 10 0.000 / +0.027; MLSAE λ = 10 −0.033 / +0.011; MLSAE λ = 30 −0.4
 100 steps leave the SSM at R² −0.03 against 0.85 on its training codes). The 100-step budget fails
 at the sparse end, so every other point of the three sweeps is solved too and the paper shows both
 curves. Still no verdict; J1–J4 are read on the 100-step codes as frozen.
+
+**Result, 2026-12-22 13:30** (`runs/2026-12-22-v11e-*-solved`, `v11e-equal-sparsity`). Gains at equal penalty, 100-step / solved:
+
+| λ | MLSAE | trained L1 | untrained L1 |
+|---|---|---|---|
+| 0.3 | +0.043 / +0.042 | +0.043 / +0.041 | +0.050 / +0.050 |
+| 1 | +0.046 / +0.043 | +0.040 / +0.034 | +0.048 / +0.047 |
+| 3 | +0.035 / +0.027 | +0.036 / +0.008 | +0.043 / +0.041 |
+| 10 | −0.033 / +0.011 | −0.011 / −0.010 | 0.000 / +0.027 |
+| 30 | −0.481 / +0.066 | — | — |
+
+J4 on 410m, literal: share 0.89, "not shown to be learned"; ratio of mean gaps 1.31, the same.
+
+**Not foreseen by check E.** Its rows compare the arms at equal penalty. With solved codes the SSM
+uses about 1.6 times as many latents as the baseline at λ ≤ 1. At equal L0 (interpolated in log L0,
+at the baseline's λ = 1 sparsity) the gain is 0.000 on MLSAE and −0.032 on L1, and +0.028 on the
+untrained network. Phase 3's own criterion was reconstruction at matched sparsity, so the paper
+says this in §6.1 and the abstract, next to E's literal verdict. The comparison leans against the
+SSM (its matching point has the larger penalty) and has no interval.

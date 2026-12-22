@@ -24,20 +24,23 @@ from layer_dynamics import figures
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def find_run(pattern: str, *, general: bool = False) -> Path | None:
-    cands = [p for p in ROOT.glob(f"runs/*{pattern}*") if p.is_dir()
+def find_run(pattern: str, *, general: bool = False, exact: bool = False) -> Path | None:
+    """Latest run whose name contains ``pattern`` (``exact``: ends with it)."""
+    cands = [p for p in ROOT.glob(f"runs/*{pattern}{'' if exact else '*'}") if p.is_dir()
              and (("general" in p.name) == general)]
     return sorted(cands, key=lambda p: p.name)[-1] if cands else None
 
 
-def tbl_csv(pattern: str, name: str, *, general: bool = False, **kw) -> pd.DataFrame | None:
-    r = find_run(pattern, general=general)
+def tbl_csv(pattern: str, name: str, *, general: bool = False, exact: bool = False,
+            **kw) -> pd.DataFrame | None:
+    r = find_run(pattern, general=general, exact=exact)
     p = r / "tables" / name if r else None
     return pd.read_csv(p, **kw) if p and p.exists() else None
 
 
-def tbl_json(pattern: str, name: str, *, general: bool = False) -> dict | None:
-    r = find_run(pattern, general=general)
+def tbl_json(pattern: str, name: str, *, general: bool = False,
+             exact: bool = False) -> dict | None:
+    r = find_run(pattern, general=general, exact=exact)
     p = r / "tables" / name if r else None
     return json.loads(p.read_text()) if p and p.exists() else None
 
@@ -121,18 +124,22 @@ def depth_scaling():
     return figures.depth_scaling(rows, extra_seed_pts=extra or None)
 
 
-def baseline_pareto():
-    js, fix = tbl_json("baseline-pareto", "baseline_comparison.json"), fitted_bias()
-    src = tbl_json("ph3-sources-410md", "sources_mlsae.json")
-    if js is None or src is None or fix is None:
-        return None
-    sweep = fix["sweep"]["mlsae"]
-    for out, arm in (("ssm", "ssm"), ("baseline_A_perlayer_dict", "baseline")):
-        js[out] = [{"lambda_l1": float(lam), "l0": p[arm]["l0_of_alive"], "r2": p[arm]["r2"]}
-                   for lam, p in sweep.items()]
-    b = js["baseline_B_mlsae_implied_delta"]         # tabulated per stored slot
-    b["l0"] *= src["M_star"] * len(src["alive_count"]) / sum(src["alive_count"])
-    return figures.baseline_pareto(js)
+def sweep_pareto():
+    """fig07: both λ sweeps of the corrected fits, with 100-step and with solved codes."""
+    sweeps = {}
+    for name, stem, lams in (("MLSAE", "mlsae", (0.3, 1, 3, 10, 30)),
+                             ("trained L1", "l1", (0.3, 1, 3, 10))):
+        rows = []
+        for lam in lams:
+            run = f"v11e-{stem}-s0" if lam == 1 else f"v11e-{stem}-lam{lam:g}"
+            df = tbl_csv(f"{run}-solved", "sweep_solved.csv", exact=True)
+            if df is None:
+                return None
+            rows.append(df.assign(lambda_l1=lam))
+        sweeps[name] = pd.concat(rows, ignore_index=True)
+    js = tbl_json("baseline-pareto", "baseline_comparison.json")
+    return None if js is None else figures.sweep_pareto(
+        sweeps, implied_r2=js["baseline_B_mlsae_implied_delta"]["r2"])
 
 
 def clt_three_axis():
@@ -259,12 +266,12 @@ def state_probe():
 
 
 def solver_budget():
-    """fig17: how the reconstruction gap depends on the encoder's step budget (v1.1 check E)."""
+    """fig17: the corrected fits' gaps against the encoder's step budget (v1.1 checks E, J)."""
     panels = {}
-    for suffix, title in (("v11d-solver-mlsae", "MLSAE (TopK) sources"),
-                          ("v11d-solver-l1", "trained-L1 sources")):
-        df = tbl_csv(suffix, "solver_path.csv")
-        js = tbl_json(suffix, "solver_budget.json")
+    for suffix, title in (("v11e-mlsae-s0", "MLSAE (TopK) sources"),
+                          ("v11e-l1-s0", "trained-L1 sources")):
+        df = tbl_csv(suffix, "solver_path.csv", exact=True)
+        js = tbl_json(suffix, "solver_budget.json", exact=True)
         if df is None or js is None:
             return None
         panels[title] = (df, js["gaps"])
@@ -278,7 +285,7 @@ PAPER_FIGURES = [
     ("fig04_h2_cross_band", h2_cross_band),
     ("fig05_kstar_vs_depth", kstar),
     ("fig06_depth_scaling", depth_scaling),
-    ("fig07_baseline_pareto", baseline_pareto),
+    ("fig07_baseline_pareto", sweep_pareto),
     ("fig08_clt_three_axis", clt_three_axis),
     ("fig09_distributed_code", distributed_code),
     ("fig10_crossclass", crossclass),

@@ -475,6 +475,46 @@ def baseline_pareto(js: dict[str, Any], *, slots_per_latent: float = 1.0) -> plt
     return fig
 
 
+def sweep_pareto(sweeps: dict[str, pd.DataFrame], *, implied_r2: float,
+                 ylim: tuple[float, float] = (0.55, 0.91)) -> plt.Figure:
+    """fig07: held-out R² against L0 along the λ sweep, SSM and per-layer decoder.
+
+    ``sweeps``: dictionary -> rows ``lambda_l1, arm, codes, r2, l0_of_alive``. Left panel:
+    codes stopped at the protocol's 100 steps. Right: the same fits with solved codes.
+    Points below the axis are drawn on its lower edge with their value.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.2), sharey=True)
+    arms = (("ssm_r32", "C0", "o", "SSM"), ("base_r32", "C1", "s", "Baseline A: per-layer"))
+    for ax, codes, title in ((axes[0], "recorded", "codes after 100 steps (the protocol)"),
+                             (axes[1], "solved", "codes solved")):
+        below = []
+        for (name, df), ls in zip(sweeps.items(), ("-", "--"), strict=False):
+            for arm, c, m, label in arms:
+                d = df[(df["arm"] == arm) & (df["codes"] == codes)].sort_values("lambda_l1")
+                x, y = 100 * d["l0_of_alive"].to_numpy(), d["r2"].to_numpy()
+                ax.plot(x, y, ls=ls, color=c, marker=m, ms=5,
+                        mfc=c if ls == "-" else "white", label=f"{label}, {name}")
+                below += [(xi, yi, c) for xi, yi in zip(x, y, strict=True) if yi < ylim[0]]
+        for i, (xi, yi, c) in enumerate(sorted(below, reverse=True)):
+            ax.annotate(f"{yi:.2f}", (xi, ylim[0]), xytext=(4, 6 + 11 * i),
+                        textcoords="offset points", fontsize=8, color="dimgray")
+            ax.plot([xi], [ylim[0] + 0.006], marker="v", ms=7, color=c, clip_on=False)
+        ax.set_title(title)
+        ax.set_xscale("log")
+        ax.set_xlabel("active share of the alive latents (%)")
+        ax.set_xticks([0.5, 1, 2, 5, 10], ["0.5", "1", "2", "5", "10"])
+        ax.minorticks_off()
+        ax.grid(alpha=0.25)
+    axes[0].set_ylim(*ylim)
+    axes[0].set_ylabel(r"held-out $R^2$ on $\Delta$")
+    axes[1].legend(fontsize=7.5, loc="lower right")
+    axes[0].annotate(f"Baseline B, implied update: $R^2 = {implied_r2:+.2f}$ (off scale)",
+                     (0.02, 0.96), xycoords="axes fraction", va="top", fontsize=7.5,
+                     color="dimgray")
+    fig.tight_layout()
+    return fig
+
+
 def clt_three_axis(
     budget: dict[str, list[tuple[float, float, int]]],
     model_gaps: list[tuple[str, float, float, float, bool]],

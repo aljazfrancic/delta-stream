@@ -451,3 +451,48 @@ sample-efficiency flip **withdrawn** (N = 300 −0.014, N = 600 −0.030, N = 1,
 **withdrawn** (0.8235 against 0.8396; the rank-16 transcoder, 9.8M, 0.8303); a per-layer decoder does as well at 4M and 8M
 **stands** (+0.002, −0.005). SSM − transcoder at rank 16 / 64: −0.058 / −0.022; Pythia-70m −0.014, where the SSM is
 level with the per-layer decoder (−0.004 [−0.011, +0.003]).
+
+**Check K, 2026-12-22 20:31, read so far** (`v11f-*`; operator values from a CPU preview of the queued step).
+
+- **K1 holds.** Pool match@0.7 0.962 over L1 (recorded 0.997), 0.293 over MLSAE (0.365).
+- **K2 holds.** Gap-2 ratio 0.435, 0.450, 0.458 (MLSAE refits) and 0.487 (L1); τ 1.16, 1.20, 1.20, 1.17 layers.
+- **K3a holds.** No candidate passes the effect threshold: largest drop +0.015 (MLSAE, recorded +0.024) and +0.041
+  (L1, recorded +0.112). The injection test was not repeated.
+- **K3b fails over the MLSAE.** The top-k group first reaches 0.20 at k = 300 (+0.269), where the isotropic direction gives
+  +0.191: ratio **0.71**, row "partial"; top − isotropic +0.078 [+0.059, +0.097]. At k = 100 the group gives +0.063
+  and the isotropic direction +0.114. Recorded fit: crossing at 100, ratio 0.95. Over L1 it holds: crossing at 100, +0.256
+  against +0.213, ratio 0.83, top − isotropic +0.043 [+0.019, +0.068]. As frozen, "magnitude-driven" is **scoped to the
+  fits where it holds**. The paper says "mostly", gives all ratios, and says that a direction-specific part is above 0 on
+  every fit.
+- **Not foreseen, L1.** At k = 100 the drop is 0.256 of a mean clean probability of 0.259, so the ratio is read near
+  its ceiling and understates how much more the group does (0.78 at k = 30). The group lowers the example's own answer by 7.0 nats and
+  raises other classes' answers by 1.2. The random-direction arms have no log-probabilities on record.
+- The verdict sentence `phase4_distributed.py` prints for the MLSAE run ("causally-privileged subspace") is
+  not a result: it tests the random direction at k = 100, where the group itself is below threshold.
+- **K4, L1 half holds.** Causal state − PCA of the same codes +0.119 [+0.080, +0.159] at mid-depth; recorded state −
+  feedthrough image −0.023 [−0.040, −0.005]. MLSAE pending.
+
+**Check H, 2026-12-22 21:33: "partial"** (`v11d-group-l1`, recorded L1 checkpoint; `v11d-summary`). The group reaches 0.20
+at k = **10** (+0.231 [+0.196, +0.267]); the isotropic direction gives +0.180 there, ratio **0.78**, difference +0.051
+[+0.032, +0.070]. From k = 30 on both sit at the mean clean probability (0.27). At k = 100 the group changes the
+example's own answer by −16.4 nats and other classes' answers by −5.3. With check K3b, two of four fits miss the 0.8
+rule (0.95 / 0.71 MLSAE recorded / corrected, 0.78 / 0.83 L1), and the group size at threshold is 100 / 300 / 10 / 100. The paper
+says "mostly", gives the range, and no longer says "magnitude-driven" of recall in either dictionary.
+The summary's `E_solver_budget` rows read "incomplete" because the deep refits ran under check J (`v11e-*-deep`); check E is
+read there.
+
+**Schedule, not design:** the check M runner now takes the units it waits for from `V11_WAIT`, so it could overlap with the CPU-only probe.
+
+**Check K, complete, 2026-12-22 21:43.** K4 holds over the MLSAE too (`v11f-probe-mlsae`): causal state − PCA of the same codes
++0.099 [+0.062, +0.137] at mid-depth (recorded +0.052), answers resampled [+0.039, +0.167]; recorded state −
+feedthrough image −0.013 [−0.031, +0.006]. L1, answers resampled: [+0.056, +0.192] and [−0.047, 0.000]. K2's queued run (`v11f-operator`) equals the preview.
+Of the K rows, K1, K2, K3a and K4 hold; K3b fails over the MLSAE.
+
+**Check M, 2026-12-22 22:08** (`v11g-clt-r32-decay`, `v11g-ssm-r64-decay`). No fit spikes or diverges.
+
+- Rank 32, best of grid, constant rate / rate to zero: per-layer 0.7799 / 0.7845, SSM 0.8063 / 0.8082, transcoder 0.8396 / 0.8483.
+  SSM − transcoder −0.0334 / **−0.0401** [−0.0470, −0.0345] (answers resampled). The gaps differ by 0.0067 > 0.005, so **both are quoted** and the
+  SSM's share of the transcoder's gain is a range: 37% (rate to zero), 41% (validation-selected), 44%.
+- Rank-64 SSM with the rate to zero: 0.8265, 0.8288, 0.8238 at λ_reg = 0.3, 1, 3 (constant: diverged, 0.8235, 0.8183).
+  Below the rank-32 transcoder either way (0.8483 / 0.8396), so the withdrawal of "SSM dominates to 19M" does **not** depend on the
+  optimiser. The rank-16 transcoder (0.8303, constant rate) was not repeated with decay.

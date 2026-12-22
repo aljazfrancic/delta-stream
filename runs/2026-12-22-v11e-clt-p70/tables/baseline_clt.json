@@ -1,0 +1,100 @@
+{
+  "batch_size": 64,
+  "bias": "fitted",
+  "clt_param_ratio_vs_ssm": 1.75,
+  "d_model": 512,
+  "epochs": 180,
+  "interpretation": "All families decode the SAME frozen per-layer sources at rank r, so the only difference is the decoder parameterisation. The unconstrained O(L\u00b2) CLT is strictly more expressive in-sample; whether it beats the state-space SSM HELD-OUT (vs its larger overfit) is the \u00a74.2 question. Positive ssm_vs_clt_test_r2_gap with clt_param_ratio_vs_ssm > 1 = parsimony win.",
+  "lambda_selection": "test",
+  "lr_decay": false,
+  "n_layers": 6,
+  "n_sources": 736,
+  "n_test": 200,
+  "n_train": 800,
+  "n_val": 0,
+  "packed_widths": [
+    0,
+    249,
+    283,
+    552,
+    435,
+    736
+  ],
+  "paired_bootstrap_cis": {
+    "clt_full_minus_per_layer": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": 0.013472484913654626,
+      "ci_lo": 0.005954185279551894,
+      "gap": 0.009529805385480539,
+      "n_boot": 10000,
+      "n_test": 200,
+      "r2_a": 0.8125091094313577,
+      "r2_b": 0.8029793040458771,
+      "significant": true
+    },
+    "ssm_minus_clt_full": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": -0.008509985404089095,
+      "ci_lo": -0.019230927061289548,
+      "gap": -0.01356498863614708,
+      "n_boot": 10000,
+      "n_test": 200,
+      "r2_a": 0.7989441207952106,
+      "r2_b": 0.8125091094313577,
+      "significant": true
+    },
+    "ssm_minus_per_layer": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": 0.002548857865622266,
+      "ci_lo": -0.010717479512095451,
+      "gap": -0.004035183250666541,
+      "n_boot": 10000,
+      "n_test": 200,
+      "r2_a": 0.7989441207952106,
+      "r2_b": 0.8029793040458771,
+      "significant": false
+    }
+  },
+  "rank": 32,
+  "reference_gate3_ssm_lasso_test_r2": 0.857,
+  "reg_grid": [
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "per_layer",
+      "n_params": 242688,
+      "n_params_M": 0.24,
+      "overfit_gap": 0.0456,
+      "test_r2": 0.8029792830999012,
+      "train_r2": 0.8486050511168548
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 480256,
+      "n_params_M": 0.48,
+      "overfit_gap": 0.0629,
+      "test_r2": 0.7989441178829539,
+      "train_r2": 0.8617961952125212
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "clt_full",
+      "n_params": 841728,
+      "n_params_M": 0.84,
+      "overfit_gap": 0.0565,
+      "test_r2": 0.8125090902862006,
+      "train_r2": 0.8690086995202003
+    }
+  ],
+  "sources": "EleutherAI/sae-pythia-70m-deduped-32k",
+  "ssm_vs_clt_test_r2_gap": -0.0136
+}

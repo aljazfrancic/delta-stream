@@ -1,0 +1,38 @@
+{
+  "bias": "fitted",
+  "device": "cuda",
+  "dims": {
+    "d_input": 32768,
+    "d_model": 512,
+    "d_state": 64,
+    "n_layers": 6,
+    "rank": 64
+  },
+  "lambda_reg": 0.0001,
+  "lambdas": [
+    1.0
+  ],
+  "matched_l0_gaps": [],
+  "model": "pythia-70m-deduped",
+  "n_test": 200,
+  "n_train": 800,
+  "outer_iters": 10,
+  "rows": [
+    {
+      "b_norm": 89.060302734375,
+      "lambda_l1": 1.0,
+      "op_C": 0.009348474442958832,
+      "op_D": 216.11871337890625,
+      "test_l0": 0.0014685567220052084,
+      "test_r2": 0.8794247063469987,
+      "test_recon": 7687.79052734375,
+      "train_l0": 0.001007525126139323,
+      "train_r2": 0.9057955494936417,
+      "variant": "baseline"
+    }
+  ],
+  "sae_init_l0": 0.0004069010416666667,
+  "sae_repo": "EleutherAI/sae-pythia-70m-deduped-32k",
+  "split_by": "random",
+  "ssm_on_or_above_baseline": false
+}

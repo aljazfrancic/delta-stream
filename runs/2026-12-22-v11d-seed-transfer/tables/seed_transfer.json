@@ -1,0 +1,221 @@
+{
+  "by_m": {
+    "0": {
+      "aligned": {
+        "trained->untrained": {
+          "alignment_r2": 0.29743792889862475,
+          "r2": 0.23052389996805134,
+          "retention": 0.42457544934357844,
+          "retention_gain_refit": 0.5596508634042914,
+          "retention_mispaired_null": -0.018479993626965188
+        },
+        "trained->untrained_seed1": {
+          "alignment_r2": 0.3022234273632245,
+          "r2": 0.23978918650637804,
+          "retention": 0.42742292410617,
+          "retention_gain_refit": 0.5620599374167184,
+          "retention_mispaired_null": -0.0035622388336300657
+        },
+        "untrained->trained": {
+          "alignment_r2": 0.29743792889862486,
+          "r2": 0.2700382877217402,
+          "retention": 0.5187424469139051,
+          "retention_gain_refit": 0.5617589997926974,
+          "retention_mispaired_null": 0.14418572490465947
+        },
+        "untrained->untrained_seed1": {
+          "alignment_r2": 0.5150937122617772,
+          "r2": 0.48744444764091643,
+          "retention": 0.8688670835640693,
+          "retention_gain_refit": 0.8787602993636967,
+          "retention_mispaired_null": 0.23881963065587994
+        },
+        "untrained_seed1->trained": {
+          "alignment_r2": 0.3022234273632243,
+          "r2": 0.26891588008929634,
+          "retention": 0.5165863064398968,
+          "retention_gain_refit": 0.5657282890095093,
+          "retention_mispaired_null": 0.13854202844462576
+        },
+        "untrained_seed1->untrained": {
+          "alignment_r2": 0.5150937122617774,
+          "r2": 0.47071373041616626,
+          "retention": 0.8669534639633193,
+          "retention_gain_refit": 0.8777724594524241,
+          "retention_mispaired_null": 0.23790668012990787
+        }
+      },
+      "frobenius": {
+        "trained-untrained": 1.431511402130127,
+        "trained-untrained_seed1": 1.4334083795547485,
+        "untrained-untrained_seed1": 1.4129098653793335
+      },
+      "max_diff_vs_check_d": 1.5429356237106617e-08,
+      "r2": {
+        "trained": {
+          "trained": 0.5205633148554701,
+          "untrained": -0.21010811137029095,
+          "untrained_seed1": -0.22098443444186544
+        },
+        "untrained": {
+          "trained": -0.094680309034326,
+          "untrained": 0.5429515538980326,
+          "untrained_seed1": -0.11092817467117921
+        },
+        "untrained_seed1": {
+          "trained": -0.09956968279353617,
+          "untrained": -0.10735002722000742,
+          "untrained_seed1": 0.5610115250786489
+        }
+      },
+      "r2_gain_refit": {
+        "trained": {
+          "trained": 0.5219074634313965,
+          "untrained": 4.228260798422312e-05,
+          "untrained_seed1": 0.00011823402091304391
+        },
+        "untrained": {
+          "trained": 0.00016455173848117788,
+          "untrained": 0.5429923167144219,
+          "untrained_seed1": 0.00013289086732892752
+        },
+        "untrained_seed1": {
+          "trained": 9.164568953667906e-05,
+          "untrained": 0.00011564919715545408,
+          "untrained_seed1": 0.5610607842036107
+        }
+      },
+      "retention": {
+        "trained->untrained": -0.3869739571824665,
+        "trained->untrained_seed1": -0.3939035555657887,
+        "untrained->trained": -0.18188048664284606,
+        "untrained->untrained_seed1": -0.1977288695729166,
+        "untrained_seed1->trained": -0.1912729536486466,
+        "untrained_seed1->untrained": -0.19771566440745092
+      },
+      "retention_gain_refit": {
+        "trained->untrained": 7.787547098937648e-05,
+        "trained->untrained_seed1": 0.0002107515008652782,
+        "untrained->trained": 0.00031610321700610854,
+        "untrained->untrained_seed1": 0.0002368772500891089,
+        "untrained_seed1->trained": 0.0001760509949920764,
+        "untrained_seed1->untrained": 0.0002130009506836649
+      }
+    },
+    "50": {
+      "aligned": {
+        "trained->untrained": {
+          "alignment_r2": 0.32118551141295537,
+          "r2": 0.3125197611754583,
+          "retention": 0.621333516359602,
+          "retention_gain_refit": 0.6542465732441554,
+          "retention_mispaired_null": 0.09424007618708283
+        },
+        "trained->untrained_seed1": {
+          "alignment_r2": 0.32443220248293825,
+          "r2": 0.32316025838299023,
+          "retention": 0.6241371562085164,
+          "retention_gain_refit": 0.6568656989918769,
+          "retention_mispaired_null": 0.11213057389705719
+        },
+        "untrained->trained": {
+          "alignment_r2": 0.32118551141295537,
+          "r2": 0.299800902587972,
+          "retention": 0.6875121489797263,
+          "retention_gain_refit": 0.7083898835774084,
+          "retention_mispaired_null": 0.17361757715986367
+        },
+        "untrained->untrained_seed1": {
+          "alignment_r2": 0.46830849367836525,
+          "r2": 0.44950351343295125,
+          "retention": 0.8681508239397605,
+          "retention_gain_refit": 0.8770956351114716,
+          "retention_mispaired_null": 0.21453206533607125
+        },
+        "untrained_seed1->trained": {
+          "alignment_r2": 0.32443220248293814,
+          "r2": 0.3010092508087273,
+          "retention": 0.6902831682621768,
+          "retention_gain_refit": 0.7111313520443594,
+          "retention_mispaired_null": 0.17704553763917774
+        },
+        "untrained_seed1->untrained": {
+          "alignment_r2": 0.4683084936783656,
+          "r2": 0.4348348093019736,
+          "retention": 0.8645131433703682,
+          "retention_gain_refit": 0.8747986420723072,
+          "retention_mispaired_null": 0.21416513283116473
+        }
+      },
+      "frobenius": {
+        "trained-untrained": 1.4165794849395752,
+        "trained-untrained_seed1": 1.4161150455474854,
+        "untrained-untrained_seed1": 1.413023829460144
+      },
+      "max_diff_vs_check_d": 1.2053096298814125e-08,
+      "r2": {
+        "trained": {
+          "trained": 0.4360663342936979,
+          "untrained": -0.13607766276070965,
+          "untrained_seed1": -0.134179965577925
+        },
+        "untrained": {
+          "trained": -0.09305005391139032,
+          "untrained": 0.5029823000801793,
+          "untrained_seed1": -0.10135488321040231
+        },
+        "untrained_seed1": {
+          "trained": -0.09414989743990243,
+          "untrained": -0.09906657594055801,
+          "untrained_seed1": 0.5177712225083847
+        }
+      },
+      "r2_gain_refit": {
+        "trained": {
+          "trained": 0.43709688381840306,
+          "untrained": 0.00018031899398263107,
+          "untrained_seed1": 0.00023748117576383176
+        },
+        "untrained": {
+          "trained": 0.0001013785927741484,
+          "untrained": 0.5032456928998492,
+          "untrained_seed1": 0.00014162095312808543
+        },
+        "untrained_seed1": {
+          "trained": 7.96574066485034e-05,
+          "untrained": 0.00014331745512718985,
+          "untrained_seed1": 0.5182820928286205
+        }
+      },
+      "retention": {
+        "trained->untrained": -0.27054165273612574,
+        "trained->untrained_seed1": -0.25914913719592075,
+        "untrained->trained": -0.2133850898214939,
+        "untrained->untrained_seed1": -0.1957522527408541,
+        "untrained_seed1->trained": -0.21590728298803025,
+        "untrained_seed1->untrained": -0.196958373932375
+      },
+      "retention_gain_refit": {
+        "trained->untrained": 0.0003584996807121977,
+        "trained->untrained_seed1": 0.0004586604381242645,
+        "untrained->trained": 0.00023248433736200382,
+        "untrained->untrained_seed1": 0.0002735203251389508,
+        "untrained_seed1->trained": 0.0001826726816174092,
+        "untrained_seed1->untrained": 0.00028493538461362144
+      }
+    }
+  },
+  "primary": {
+    "m": 50,
+    "rank": 128,
+    "untrained->untrained_seed1": -0.1957522527408541,
+    "untrained_seed1->untrained": -0.196958373932375,
+    "verdict": "check D is uninformative"
+  },
+  "rank": 128,
+  "stores": {
+    "trained": "data/pythia-410m-deduped/residual_stream.h5",
+    "untrained": "data/pythia-410m-deduped-untrained/residual_stream.h5",
+    "untrained_seed1": "data/pythia-410m-deduped-untrained-seed1/residual_stream.h5"
+  }
+}

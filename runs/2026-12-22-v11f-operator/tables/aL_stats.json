@@ -1,0 +1,71 @@
+{
+  "cross_seed_modulus_cosine_mean": 0.9967848250184325,
+  "cross_seed_modulus_cosine_pairs": [
+    0.9950009862656939,
+    0.9986682780629991,
+    0.9966852107266044
+  ],
+  "cross_seed_modulus_cosine_random_null": 0.9991555646889252,
+  "cross_seed_modulus_rel_diff_mean": 0.1434281573008828,
+  "d_state": 32,
+  "frac_complex_mean": 0.7445652173913043,
+  "gauge_audit": {
+    "noncontractive_layers": [
+      0,
+      9
+    ],
+    "rho_max": [
+      0.7528647780418396,
+      3.357271194458008
+    ],
+    "rho_median": [
+      0.5073062181472778,
+      0.5444394946098328
+    ],
+    "state_path_ratio_max_abs_change": 8.51659448519726e-09,
+    "tau_inv": [
+      1.166353387136652,
+      1.1663533703750288
+    ]
+  },
+  "interpretation": "The gauge-invariant result: the realised state path \u2016C(\u220fA)B\u2016_F falls by ~2\u00d7 per layer of depth gap (gap2/gap1 \u2248 0.42\u20130.49 across seeds and both dictionaries), an e-folding memory of \u03c4_inv \u2248 1.1\u20131.2 layers \u2014 the operator-level mechanism consistent with the reconstruction k*\u22481 (Step 2). \u03c1(A_\u2113)<1 at every layer is ALSO true, but only of the min-Frobenius representative the \u03bb_reg penalty selects: the depth-indexed SSM's gauge is per-layer (A_\u2113 \u2192 T_{\u2113+1} A_\u2113 T_\u2113\u207b\u00b9), and the gauge audit above turns 0/23 non-contractive layers into 5/23 without changing a single prediction. Likewise the 0.999 sorted-modulus cosine is near-vacuous (random spectra score the same); the honest cross-seed statistic is the ~10% median relative difference.",
+  "l1_ckpt": "runs/2026-12-22-v11e-l1-s0/checkpoints/ssm_r32.pt",
+  "l1_vs_mlsae_modulus_cosine": 0.9984206960563783,
+  "l1_vs_mlsae_modulus_rel_diff": 0.056923347650426726,
+  "l1_vs_mlsae_rho_corr": 0.5828780962028798,
+  "layers_noncontractive": 0.0,
+  "mean_mod_median": 0.13408824801445007,
+  "mlsae_ckpts": [
+    "runs/2026-12-22-v11e-mlsae-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-mlsae-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-mlsae-s2/checkpoints/ssm_r32.pt"
+  ],
+  "n_transitions": 23,
+  "rho_geomean": 0.399833083152771,
+  "rho_max": 0.7528647780418396,
+  "rho_median": 0.5073062181472778,
+  "state_path_gap2_all_fits": [
+    0.43483853369503384,
+    0.4502837480803181,
+    0.4577148184362752,
+    0.4871071107274518
+  ],
+  "state_path_gap2_over_gap1": 0.4871071107274518,
+  "state_path_ratio_to_gap1": [
+    1.0,
+    0.4871071107274518,
+    0.21581782384601422,
+    0.09215470322457493,
+    0.03616676440968701,
+    0.015180167102644092,
+    0.006279010426638463,
+    0.002714389279067768
+  ],
+  "state_path_tau_all_fits": [
+    1.1592746838873165,
+    1.199354134701739,
+    1.2036901856646036,
+    1.166353387136652
+  ],
+  "state_path_tau_layers_invariant": 1.166353387136652
+}

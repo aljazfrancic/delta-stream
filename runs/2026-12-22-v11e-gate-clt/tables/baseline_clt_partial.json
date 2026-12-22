@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "per_layer",
+      "n_params": 4215552,
+      "n_params_M": 4.22,
+      "overfit_gap": 0.0529,
+      "test_r2": 0.7420448573987914,
+      "train_r2": 0.7949318532686568
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 8359904,
+      "n_params_M": 8.36,
+      "overfit_gap": 0.07,
+      "test_r2": 0.7937296282500255,
+      "train_r2": 0.8637073709907431
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "clt_full",
+      "n_params": 52411776,
+      "n_params_M": 52.41,
+      "overfit_gap": 0.1066,
+      "test_r2": 0.8042250930809094,
+      "train_r2": 0.9108250246110758
+    }
+  ]
+}

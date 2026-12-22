@@ -1,0 +1,22 @@
+{
+  "d_model": 1024,
+  "hdf5": "data/pythia-410m-deduped-untrained-seed1/residual_stream.h5",
+  "mib": 151.9,
+  "n_examples": 1555,
+  "n_layers": 24,
+  "next": "phase4_pressure_tests.py --h5 data/pythia-410m-deduped-untrained-seed1/residual_stream.h5",
+  "sanity": {
+    "finite": true,
+    "norm_v0": 0.8028936386108398,
+    "norm_vL": 147.15867614746094,
+    "vL_decodes_to": " Birds"
+  },
+  "seed": 1,
+  "shape": [
+    1555,
+    25,
+    1024
+  ],
+  "source": "factual",
+  "weights": "untrained_random_init"
+}

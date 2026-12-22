@@ -5,7 +5,7 @@
 #
 #   V11_DATE=2026-12-22 scripts/run_v11_clt_decay.sh    # finished steps are skipped
 #
-# Waits for the other GPU queues, so nothing shares the 3 GB card.
+# Waits for the other GPU queues, so nothing shares the 3 GB card (V11_WAIT: which units).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -24,7 +24,7 @@ clt() {  # <name> <options>
     echo "=== $(date -Is)  FAIL  $name (see $LOG.$name)" | tee -a "$LOG"
   fi
 }
-for unit in v11-bias v11-readouts v11-protocol; do
+for unit in ${V11_WAIT:-v11-bias v11-readouts v11-protocol}; do
   while systemctl --user is-active --quiet $unit; do sleep 20; done
 done
 clt clt-r32-decay --rank 32 --epochs 180 --reg-grid 1 3 10

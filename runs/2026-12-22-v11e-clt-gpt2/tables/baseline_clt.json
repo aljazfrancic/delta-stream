@@ -1,0 +1,105 @@
+{
+  "batch_size": 64,
+  "bias": "fitted",
+  "clt_param_ratio_vs_ssm": 3.27,
+  "d_model": 768,
+  "epochs": 180,
+  "interpretation": "All families decode the SAME frozen per-layer sources at rank r, so the only difference is the decoder parameterisation. The unconstrained O(L\u00b2) CLT is strictly more expressive in-sample; whether it beats the state-space SSM HELD-OUT (vs its larger overfit) is the \u00a74.2 question. Positive ssm_vs_clt_test_r2_gap with clt_param_ratio_vs_ssm > 1 = parsimony win.",
+  "lambda_selection": "test",
+  "n_layers": 12,
+  "n_sources": 2150,
+  "n_test": 272,
+  "n_train": 1086,
+  "n_val": 0,
+  "packed_widths": [
+    64,
+    157,
+    211,
+    520,
+    894,
+    1316,
+    1450,
+    1636,
+    1777,
+    2042,
+    1688,
+    2150
+  ],
+  "paired_bootstrap_cis": {
+    "clt_full_minus_per_layer": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": 0.06980840563774109,
+      "ci_lo": 0.05824987655505538,
+      "gap": 0.0639375880849723,
+      "n_boot": 10000,
+      "n_test": 272,
+      "r2_a": 0.8535162683344015,
+      "r2_b": 0.7895786802494292,
+      "significant": true
+    },
+    "ssm_minus_clt_full": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": -0.026968629239127045,
+      "ci_lo": -0.034037914033979176,
+      "gap": -0.03038726675476433,
+      "n_boot": 10000,
+      "n_test": 272,
+      "r2_a": 0.8231290015796372,
+      "r2_b": 0.8535162683344015,
+      "significant": true
+    },
+    "ssm_minus_per_layer": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": 0.037919958028942345,
+      "ci_lo": 0.0294252582360059,
+      "gap": 0.033550321330207966,
+      "n_boot": 10000,
+      "n_test": 272,
+      "r2_a": 0.8231290015796372,
+      "r2_b": 0.7895786802494292,
+      "significant": true
+    }
+  },
+  "rank": 32,
+  "reference_gate3_ssm_lasso_test_r2": 0.857,
+  "reg_grid": [
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "rows": [
+    {
+      "lambda_reg": 10.0,
+      "model": "per_layer",
+      "n_params": 1129728,
+      "n_params_M": 1.13,
+      "overfit_gap": 0.0385,
+      "test_r2": 0.789578687822555,
+      "train_r2": 0.8281101067272046
+    },
+    {
+      "lambda_reg": 3.0,
+      "model": "ssm",
+      "n_params": 2227520,
+      "n_params_M": 2.23,
+      "overfit_gap": 0.0624,
+      "test_r2": 0.8231289918516823,
+      "train_r2": 0.88557757896948
+    },
+    {
+      "lambda_reg": 3.0,
+      "model": "clt_full",
+      "n_params": 7292544,
+      "n_params_M": 7.29,
+      "overfit_gap": 0.0826,
+      "test_r2": 0.8535162673960227,
+      "train_r2": 0.9361340357542586
+    }
+  ],
+  "sources": "sources_resjb.npz",
+  "ssm_vs_clt_test_r2_gap": -0.0304
+}

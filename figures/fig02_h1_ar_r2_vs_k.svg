@@ -344,20 +344,20 @@ L 489.1825 20.8
    </g>
    <g id="text_16">
     <g id="patch_7">
-     <path d="M 261.950809 226.556844 
+     <path d="M 271.250965 226.556844 
 L 484.706121 226.556844 
 Q 486.456121 226.556844 486.456121 224.806844 
 L 486.456121 208.003016 
 Q 486.456121 206.253016 484.706121 206.253016 
-L 261.950809 206.253016 
-Q 260.200809 206.253016 260.200809 208.003016 
-L 260.200809 224.806844 
-Q 260.200809 226.556844 261.950809 226.556844 
+L 271.250965 206.253016 
+Q 269.500965 206.253016 269.500965 208.003016 
+L 269.500965 224.806844 
+Q 269.500965 226.556844 271.250965 226.556844 
 z
 " style="fill: #ffffff; opacity: 0.75"/>
     </g>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(261.950809 214.022606)">NB: tautology-free share ≈0.44 after persistence stripping (T1),</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(311.617996 222.42452)">and substantially architectural on this model (T4)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(272.125965 214.022606)">NB: ≈0.44 with the persistent state directions removed (T1),</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(271.250965 222.42452)">a level an untrained network also reaches on this model (T4)</text>
    </g>
    <g id="text_17">
     <!-- AR($k$) depth-local predictability of $\Delta$ -->

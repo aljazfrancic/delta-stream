@@ -6,9 +6,11 @@ through transformer depth, and the data answered with unusual precision:
 structured, yes --- but the structure is substantially architectural where it
 is predictive (on the primary model; about half learned on GPT-2-small),
 pervasively depth-indexed where we hoped it was shared,
-first-order and fast-forgetting where it is generative, distributed and
-magnitude-driven where we tested it causally, and about half learned
-where the decomposition adds value over per-layer baselines. Both
+first-order and fast-forgetting where it is generative, and distributed,
+with no single-feature bottleneck, where we tested it causally. A cross-layer state improves on a
+per-layer decoder of its own rank under our protocol and not on one of its own size;
+the improvement is as large on an untrained network and does not hold at equal
+sparsity once the codes are solved. Both
 pre-registered hypotheses did real work: H1 by surviving controls designed to
 kill it, H2 by failing and thereby supporting the field's choice not to share
 cross-layer decoders along depth. Every gate decision, threshold, and
@@ -16,11 +18,8 @@ fallback was written down in advance, in an internal registration; every
 headline reconstruction gap carries
 a paired bootstrap confidence interval (the depth series carries seed error bars
 instead, and \cref{sec:evaluation} names the handful of supporting numbers that
-carry no interval at all); the places where our own analysis misled us ---
-chief among them a spectral radius we wrongly called gauge-invariant and an
-autoregressive sweep whose depth set moved with the lag order --- are
-corrected in the open (\cref{app:prereg}), with
-the statistics that survive them; and the full pipeline --- from cached
+carry no interval at all); every correction made
+along the way is listed (\cref{app:prereg,app:changes}); and the full pipeline --- from cached
 activation tables
 to every figure in this paper --- regenerates with one script. We offer the
 results, the nulls, and the protocol in equal measure.

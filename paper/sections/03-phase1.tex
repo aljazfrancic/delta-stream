@@ -61,23 +61,23 @@ shared by all Phase-1--3 analyses. Sanity check: applying the model's final
 LayerNorm and unembedding to the collected $v_L$ recovers the model's top-1
 answer (5/5 spot checks).
 
-\paragraph{The $\pm\vl$ tautology, stated up front.}
+\paragraph{The shared $\pm\vl$ term, stated up front.}
 \label{sec:phase1:tautology}
 Consecutive updates mechanically overlap: $\Dl = v_{\ell+1} - \vl$ and
 $\Delta_{\ell-1} = \vl - v_{\ell-1}$ share the term $\mp\vl$. Because a few
 residual directions carry a large, slowly drifting share of state variance
 (the top direction alone is 32\% of state variance on the factual store, 96\%
 on generic text), a linear map can predict $\Dl$ from $\Delta_{\ell-1}$ partly
-by reading this shared persistent component --- running-sum drift, not depth
-computation. Every AR-on-$\Delta$ number in this paper is therefore reported
-twice: raw, and after the tautology accounting of
-\cref{sec:phase1:pressure}. The pre-registered scrambled null does \emph{not}
-separate the two (permuting examples independently per depth destroys genuine
-structure and tautology together), which is exactly why the pressure battery
-exists. One point of vocabulary: ``tautology'' is our shorthand for the share
-of the predictability that this persistent component carries. It is an
-attribution by subspace, not a mechanical identity; a running sum with
-independent steps has no such predictability at all (T2,
+by reading this shared persistent component --- slow drift of the running sum
+along a few directions. Every AR-on-$\Delta$ number in this paper is therefore
+reported twice: raw, and split between those directions and their orthogonal
+complement (\cref{sec:phase1:pressure}). The pre-registered scrambled null does
+\emph{not} separate the two (permuting examples independently per depth
+destroys both together), which is exactly why the pressure battery exists. We
+call the two parts the \emph{persistent share} (along the top-$m$ principal
+directions of the states) and the \emph{complement share}. The split is an
+attribution by subspace, not a verdict that one part is an artefact: a running
+sum with independent steps has no such predictability at all (T2,
 \cref{sec:phase1:pressure}).
 
 \subsection{Cheap diagnostic: ridge from the state, against a calibrated lens}
@@ -125,9 +125,8 @@ comparison.
   Tuned-Lens gate with a wide margin ($0.602$ vs $-0.691$); per layer the
   ridge leads at 18 of the 24 pairs, the lens-implied update at six mid-stack
   ones (\cref{sec:phase1:ridge}). The in-panel note ties the raw
-  level to the tautology accounting of \cref{sec:phase1:pressure}
-  (\cref{fig:t1,fig:t5}), which any reader of this figure should hold
-  alongside it.}
+  level to the persistent/complement split of \cref{sec:phase1:pressure}
+  (\cref{fig:t1,fig:t5}).}
   \label{fig:h1-ridge}
 \end{figure}
 
@@ -168,14 +167,22 @@ on, and the $\kstar$ verdict rests on the per-depth fits alone.
 
 How far back does depth dependence reach? At every feasible (depth $\ell$,
 lag $j$) cell we run a nested-F lag test (Wilks' $\Lambda$ with Rao's F, on a
-top-32 PCA projection since $D \gg N$ makes full-$D$ Wilks singular): does lag
+top-32 PCA projection: at full $D = 1024$ a single lag leaves 219 residual
+degrees of freedom for a 1{,}024-dimensional response, and Wilks' $\Lambda$ is
+singular): does lag
 $j$ add signal beyond lags $1,\dots,j{-}1$ at depth $\ell$? All
 \textbf{112/112} feasible cells are Bonferroni-significant
 ($\alpha = 4.5\times10^{-4}$ per cell), out to the longest lag tested, 20
 (\cref{fig:h1-granger}). \Cref{app:stats} verifies the F thresholds are
 calibrated with a Freedman--Lane permutation check (12/12 spot cells at the
 permutation floor; parametric and permutation tail quantiles agree within
-1\%).
+1\%). Significance at every lag is less surprising than it looks. A block
+computes $\Dl$ from its input, and $\vl = v_0 + \sum_{j<\ell}\Delta_j$ contains
+every earlier update, so any residual network, trained or not, makes $\Dl$
+depend on all of them to some degree, and $1{,}244$ examples are enough to
+detect small effects. The grid therefore shows that the dependence is
+example-specific and detectable at every lag; how much it matters is a
+question for the $\Rsq$ sweeps (\cref{sec:phase2:kstar}).
 
 \paragraph{Null 1 --- scrambled activations (pre-registered).}
 Permuting the example axis independently at each depth preserves every
@@ -196,15 +203,16 @@ dips slightly: 0.515 $\to$ 0.496) and the Granger heatmaps correlate at
 at the query token are a property of subject--relation processing ---
 depth-intrinsic, not leaked context.
 
-Two honesty notes, because this is the control the whole programme leans on.
-First, these are \emph{raw} AR levels, and \cref{sec:phase1:pressure} shows raw
-levels are dominated by the running-sum tautology; the control's force comes
-from the Granger heatmap correlation and the lag-$\ge$2 grid (both
-tautology-light), not from the $\Rsq$ agreement. Second, the $k{=}20$ level
+Two cautions, because this is the control the whole programme leans on.
+First, these are \emph{raw} AR levels, and \cref{sec:phase1:pressure} shows
+that the four-depth level is carried mostly by the persistent directions; the
+control's force comes from the Granger heatmap correlation and the lag-$\ge$2
+grid, neither of which rests on the shared term, not from the $\Rsq$
+agreement. Second, the $k{=}20$ level
 \emph{rises} under perturbation. On this store that is the persistence
 signature --- less informative context makes the residual stream drift more
 smoothly, and \cref{sec:phase1:pressure} shows generic text scores
-\emph{higher} raw ($0.935$) while carrying $\approx0$ genuine structure. We
+\emph{higher} raw ($0.935$) with a complement share of $\approx 0$. We
 therefore read Null 2 as ``the depth structure is not inherited from the
 context'', and not as ``perturbation improves the model''.
 
@@ -217,9 +225,9 @@ context'', and not as ``perturbation improves the model''.
   panel. Each $k$ is scored on the depths $\ell \ge k$, so the curve is not a
   lag effect: fixing the depth set at $\ell \in [20,23]$ makes $k{=}1$ the
   \emph{best} fit (0.684), with longer lags costing up to $0.037$
-  (\cref{sec:phase1:ar}). And the raw level splits into tautological and
-  genuine parts (\cref{fig:t1,fig:t5}), the genuine part being substantially
-  architectural on this model.}
+  (\cref{sec:phase1:ar}). And the raw level splits into a
+  persistent and a complement share (\cref{fig:t1,fig:t5}), of which an
+  untrained network reaches the second on this model.}
   \label{fig:h1-ar}
 \end{figure}
 
@@ -238,34 +246,35 @@ context'', and not as ``perturbation improves the model''.
   \label{fig:h1-granger}
 \end{figure}
 
-\subsection{Pressure-testing H1: how much is tautology, and is the rest
+\subsection{Pressure-testing H1: how much is slow drift, and is the rest
 learned?}
 \label{sec:phase1:pressure}
 
 Gate 1 passed on the pre-registered criteria. Before building on it, we
-attacked the headline with five post-hoc controls (T1--T5): four tautology
-accountings and an untrained-network control (T4). The corrected reading
-below, not the raw 0.65, is the version of H1 the rest of the paper uses.
+attacked the headline with five post-hoc controls (T1--T5): four that measure
+what the persistent directions and the shared term contribute, and an
+untrained-network control (T4). The reading below, not the raw 0.65, is the
+version of H1 the rest of the paper uses.
 
-\paragraph{T5 --- exact tautology floor.}
+\paragraph{T5 --- exact persistent/complement split.}
 The held-out explained variance of the single headline AR fit ($k{=}20$, so
 scored on $\ell \in [20,23]$) splits exactly
 (orthogonally, Pythagorean) across the top-$m$ persistent state subspace and
-its complement. At $m=50$: \textbf{factual $0.65 = 0.52$ tautological
-$+\;0.13$ genuine}; the persistent subspace itself is near-trivially
-predictable ($\Rsq_{\parallel} = 0.90$--$0.95$ over the $m$ sweep), which
-\emph{is} the $\pm\vl$ drift made explicit (\cref{fig:t5}). The four deepest
-updates are where the stream drifts most, so this is the tautology at its
-worst; repeating the decomposition on the whole-stack $k{=}1$ fit gives
-$0.52 = 0.27$ tautological $+\;0.25$ genuine (\cref{tab:commondepth}). The
-tautological share is the clear majority on the headline fit; on the whole
+its complement. At $m=50$: \textbf{factual $0.65 = 0.52$ persistent
+$+\;0.13$ complement}; within the persistent subspace the updates are highly
+predictable ($\Rsq_{\parallel} = 0.90$--$0.95$ over the $m$ sweep), which is
+the drift made explicit (\cref{fig:t5}). The four deepest
+updates are where the stream drifts most, so this is the persistent share at
+its largest; repeating the decomposition on the whole-stack $k{=}1$ fit gives
+$0.52 = 0.27$ persistent $+\;0.25$ complement (\cref{tab:commondepth}). The
+persistent share is the clear majority on the headline fit; on the whole
 stack it is a bare majority ($0.272$ vs $0.248$, a margin that carries no
 interval), which we round to ``roughly half''. We quote both because the
 pre-registered headline is the four-depth number. The split is exact at every
 $m$, but where it falls depends on $m$: on the whole-stack fit the
-tautological part is $0.02$, $0.11$, $0.20$ and $0.27$ of the $0.52$ at
+persistent part is $0.02$, $0.11$, $0.20$ and $0.27$ of the $0.52$ at
 $m = 1, 5, 20, 50$. We quote $m{=}50$, the largest subspace swept (87\% of
-state variance), so these are the largest tautological shares the sweep
+state variance), so these are the largest persistent shares the sweep
 gives.
 
 \paragraph{T1 --- persistence-stripped refit.}
@@ -278,11 +287,11 @@ leaves \textbf{$\Rsq = 0.436$}, roughly $4000\times$ this sweep's own scramble
 floor (${\sim}1\times10^{-4}$ on the primary factual store; the floor is
 store-dependent, and \cref{tab:commondepth} reports the largest we saw,
 $7\times10^{-3}$ on GPT-2)
-(\cref{fig:t1}). Three things separate T1's $0.436$ from T5's genuine
+(\cref{fig:t1}). Three things separate T1's $0.436$ from T5's complement
 share, and the largest is the denominator. T1's $\Rsq$ is relative to the
 variance of the \emph{stripped} updates, T5's shares to the total: at
 $k{=}1$ and $m{=}50$ the complement holds 61\% of the update variance, so
-T5's whole-stack genuine share of $0.248$ is an $\Rsq$ of $0.407$ within the
+T5's whole-stack complement share of $0.248$ is an $\Rsq$ of $0.407$ within the
 complement. Re-optimising the kernel there, which T1 does and T5 does not,
 lifts that to $0.436$. And since each point of the original sweep is a max
 over $k$, stripping flips the selected order from $k{=}20$ to $k{=}1$, i.e.\
@@ -301,7 +310,7 @@ expectation whatever the states' covariance (the $\mathrm{Var}(\vl)$
 contributions to $\mathrm{Cov}(\Dl,\Delta_{\ell-1})$ cancel). What it does
 settle is the vocabulary. State persistence does not by itself make
 consecutive updates predictable from one another, so the scramble floor was
-already the honest floor, and the share T5 calls tautological is real
+already the honest floor, and T5's persistent share is real
 dependence between updates that happens to lie in the persistent subspace
 (slow drift along a few high-variance directions). We set that share aside
 as the least informative part of H1, not as an artefact.
@@ -310,49 +319,50 @@ as the least informative part of H1, not as an artefact.
 The shared $\mp\vl$ term couples only lag 1 ($\Delta_{\ell-2}$ shares no
 state term with $\Dl$). Restricting the grid to lags $\ge 2$:
 \textbf{89/89} cells significant (real) versus \textbf{0/89} (null),
-identically on factual and generic stores. Depth dependence beyond the
-mechanical overlap is total. (Strictly, T3 removes the algebraic overlap, not
+identically on factual and generic stores. So the dependence is not confined to
+the mechanical overlap, though, as above, some dependence at every lag is what
+an additive stream implies. (Strictly, T3 removes the algebraic overlap, not
 any correlation that persistence might induce between $\Dl$ and
 $\Delta_{\ell-2}$; the argument behind T2 covers that, since persistence with
 no cross-layer dependence induces none.)
 
 \paragraph{T4 --- untrained-network control (deflationary, and one-family).}
 Running the identical battery on a \emph{randomly initialised} \pythia{}
-(same prompts, same pipeline; a single initialisation,
-\cref{sec:limitations}), at a common $k{=}1$ so that trained and
+(same prompts, same pipeline), at a common $k{=}1$ so that trained and
 untrained are scored on the same 23 depths: the persistence-stripped ($m{=}50$)
-AR $\Rsq$ is \textbf{0.503 (untrained) vs 0.436 (trained)} on factual prompts,
-and the untrained network passes every tautology-free
+AR $\Rsq$ is \textbf{0.503 (untrained) vs 0.436 (trained)} on factual prompts
+($0.518$ at a second initialisation),
+and the untrained network passes every other
 control --- scramble $\approx 0$, surrogate $\approx 0$, lag$\ge$2 Granger
-89/89 --- exactly like the trained one. The pre-registered inference rule
-(``trained $\gg$ untrained $\Rightarrow$ learned'') returns the other branch:
-on the primary model, \textbf{the tautology-free AR-on-$\Delta$ structure is
-substantially architectural} --- a property of the residual stack with
+89/89 --- exactly like the trained one. The inference rule we set for this
+control (``trained $\gg$ untrained $\Rightarrow$ learned'') returns the other
+branch: on the primary model, \textbf{the complement-share AR-on-$\Delta$
+structure is substantially architectural} --- a property of the residual stack with
 per-layer nonlinear
-maps and LayerNorm, not of the learned weights. The comparison is one of
-levels, and a post-hoc transfer test shows it is only that
-(\cref{app:checks}). Fit the persistence-stripped AR(1) kernel on one network
-and score it on the other, with the per-depth intercepts refit on the target
-as in the Phase-2 transfer tests: untrained to trained gives $\Rsq = -0.09$
-and trained to untrained $-0.14$, against $0.44$ and $0.50$ within network;
-refitting one gain per depth brings both only to zero; and the two kernels
-sit at a relative Frobenius distance of $1.42$, where unrelated kernels sit
-at $\sqrt2$. Predictability of this size needs no training, but the trained
-network's kernel is not the one the architecture supplies at initialisation.
+maps and LayerNorm, not of the learned weights. The comparison is one of levels. Whether
+the two networks also share a \emph{kernel} is harder to say. Fit on one and
+scored on the other, the kernel fails ($\Rsq = -0.09$ and $-0.14$, against
+$0.44$ and $0.50$ within network; \cref{app:checks}), but so does the kernel of
+one untrained network on another that differs only in its random draw
+($-0.10$ both ways; \cref{app:protocol}). Two networks share no residual basis,
+so a direct transfer cannot tell different dynamics from different
+coordinates. After rotating one network's updates onto the other's, the kernel
+keeps $0.87$ of the target's own $\Rsq$ between the two untrained networks and
+$0.62$--$0.69$ between trained and untrained (a rotation fit on mispaired
+prompts: $0.09$--$0.21$). That reading is post hoc and carries no verdict, but it
+points to dynamics that are largely shared up to a change of basis.
 What training \emph{does}
 change is the persistent/drift component (raw $\Rsq$ 0.543$\to$0.521 factual,
-where the tautological share rises 0.12$\to$0.27; 0.063$\to$0.882 generic,
-almost all of it tautology) --- the part T1/T5 already attribute to drift.
+where the persistent share rises 0.12$\to$0.27; 0.063$\to$0.882 generic,
+almost all of it persistent).
 
-\textbf{It does not replicate on GPT-2-small}, and the earlier claim that it
-did was an artefact of the depth-subset confound. Compared at the same
+\textbf{It does not replicate on GPT-2-small.} Compared at the same
 $k{=}1$ over the same 11 depths, GPT-2's persistence-stripped $\Rsq$ is
-\textbf{0.439 trained vs 0.233 untrained} --- a learned share of $47\%$, not
-the ${\sim}5\%$ we obtain if the untrained arm is allowed to select $k{=}10$
-and thereby score only its two deepest updates. (``Share'' here is a ratio
+\textbf{0.439 trained vs 0.233 untrained} --- a learned share of $47\%$. (Not
+the ${\sim}5\%$ one gets by letting the untrained arm select $k{=}10$
+and so score only its two deepest updates. ``Share'' here is a ratio
 of two networks' levels, not a decomposition of the trained network's
-structure of the kind T5 gives.) So the honest statement is
-narrower than we first drew it: \emph{on \pythia{} the tautology-free
+structure of the kind T5 gives.) So \emph{on \pythia{} the persistence-stripped
 AR structure is architectural (the untrained network exceeds the trained one);
 on GPT-2-small it is about half learned.} We have no account of why the two
 families differ, and we flag it as the most interesting loose end in
@@ -381,12 +391,11 @@ families differ, and we flag it as the most interesting loose end in
   \centering
   \includesvg[width=0.8\linewidth]{fig15_t5_floor}
   \caption{T5 exact decomposition of the single headline AR fit ($k{=}20$,
-  scored on $\ell \in [20,23]$) into
-  tautological ($\Rsq_{\parallel}$, persistent-subspace) and genuine
-  ($\Rsq_{\perp}$) shares as a function of the subspace size $m$. Factual
+  scored on $\ell \in [20,23]$) into its persistent (along the top-$m$ state
+  directions) and complement shares as a function of $m$. Factual
   (shown): $0.65 = 0.52 + 0.13$ at $m{=}50$. Generic (not shown):
-  $0.935 = 0.937 - 0.002$, a marginally \emph{negative} genuine share --- the
-  generic level is persistence, not computation. At $k{=}1$, over all 23
+  $0.935 = 0.937 - 0.002$, a marginally \emph{negative} complement share --- the
+  generic level is persistence. At $k{=}1$, over all 23
   depths, the same split gives $0.521 = 0.272 + 0.248$ (factual) and
   $0.882 = 0.879 + 0.003$ (generic); \cref{tab:commondepth}.}
   \label{fig:t5}
@@ -416,10 +425,10 @@ block both writes are deterministic functions of the same state,
 $\mathrm{attn}_\ell = f_\ell(\mathrm{LN}(\vl))$ and
 $\mathrm{mlp}_\ell = g_\ell(\mathrm{LN}(\vl))$, and $\vl$ is strongly
 persistent, so consecutive sublayer writes remain correlated \emph{through}
-that shared, slowly drifting argument. The split is therefore a
-tautology-free \emph{localisation} of where the depth reach lives, not an
-independent demonstration that the AR structure is persistence-free. The
-persistence-free evidence remains T1--T3 above, and T4 shows the surviving
+that shared, slowly drifting argument. The split therefore
+\emph{localises} the depth reach without the shared term; it is not an
+independent demonstration that the AR structure is free of persistence. That
+evidence remains T1--T3 above, and T4 shows the surviving
 structure is largely architectural --- exactly what a smooth per-layer map of
 a persistent state would produce. We did not run the T2 surrogate or the
 untrained control on the sublayer streams; doing so is the natural next check.
@@ -437,10 +446,11 @@ on the whole stack ($k{=}1$; $0.521$), Granger 112/112, null $\approx
 length-matched generic Pile text (\cref{sec:phase2:generic}).
 
 \textbf{Gate-1 verdict (pre-registered routing): H1 supported; proceed to
-Phase 2} --- with the corrected interpretation carried forward: genuine,
+Phase 2} --- with this interpretation carried forward:
 above-null, depth-intrinsic cross-layer structure exists in the updates
-(T1--T3); on the primary model it is substantially a property of the
+outside the persistent directions (T1--T3); on the primary model it is
+substantially a property of the
 architecture rather than of training, though that reading is Pythia-specific
-(T4); and raw AR-on-$\Delta$ levels must never be quoted without the tautology
-split (T5) or without the depth set they were scored on
+(T4); and raw AR-on-$\Delta$ levels should not be quoted without the
+persistent/complement split (T5) or without the depth set they were scored on
 (\cref{sec:phase1:ar}).

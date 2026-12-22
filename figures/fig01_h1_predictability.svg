@@ -412,88 +412,20 @@ L 631.303948 20.8
    </g>
    <g id="text_17">
     <g id="patch_7">
-     <path d="M 402.517067 198.103845 
+     <path d="M 386.816285 198.103845 
 L 625.397067 198.103845 
 Q 627.147067 198.103845 627.147067 196.353845 
-L 627.147067 179.548923 
-Q 627.147067 177.798923 625.397067 177.798923 
-L 402.517067 177.798923 
-Q 400.767067 177.798923 400.767067 179.548923 
-L 400.767067 196.353845 
-Q 400.767067 198.103845 402.517067 198.103845 
+L 627.147067 179.550017 
+Q 627.147067 177.800017 625.397067 177.800017 
+L 386.816285 177.800017 
+Q 385.066285 177.800017 385.066285 179.550017 
+L 385.066285 196.353845 
+Q 385.066285 198.103845 386.816285 198.103845 
 z
 " style="fill: #ffffff; opacity: 0.75"/>
     </g>
-    <!-- NB: level includes the $\pm v_\ell$ persistence share; the tautology-free -->
-    <g style="fill: #696969" transform="translate(402.517067 185.569607)">
-     <text>
-      <tspan x="0" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">N</tspan>
-      <tspan x="5.236328" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">B</tspan>
-      <tspan x="10.038574" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">:</tspan>
-      <tspan x="12.396973" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="14.62207" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">l</tspan>
-      <tspan x="16.566895" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="20.873535" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">v</tspan>
-      <tspan x="25.016113" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="29.322754" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">l</tspan>
-      <tspan x="31.267578" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="33.492676" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">i</tspan>
-      <tspan x="35.4375" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">n</tspan>
-      <tspan x="39.874023" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">c</tspan>
-      <tspan x="43.722656" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">l</tspan>
-      <tspan x="45.66748" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">u</tspan>
-      <tspan x="50.104004" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">d</tspan>
-      <tspan x="54.547363" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="58.854004" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">s</tspan>
-      <tspan x="62.500977" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="64.726074" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">t</tspan>
-      <tspan x="67.470703" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">h</tspan>
-      <tspan x="71.907227" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="76.213867" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="78.438965" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">±</tspan>
-      <tspan x="90.662305" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="92.887402" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">p</tspan>
-      <tspan x="97.330762" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="101.637402" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">r</tspan>
-      <tspan x="104.515332" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">s</tspan>
-      <tspan x="108.162305" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">i</tspan>
-      <tspan x="110.107129" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">s</tspan>
-      <tspan x="113.754102" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">t</tspan>
-      <tspan x="116.49873" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="120.805371" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">n</tspan>
-      <tspan x="125.241895" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">c</tspan>
-      <tspan x="129.090527" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="133.397168" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="135.622266" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">s</tspan>
-      <tspan x="139.269238" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">h</tspan>
-      <tspan x="143.705762" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">a</tspan>
-      <tspan x="147.995313" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">r</tspan>
-      <tspan x="150.873242" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="155.179883" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">;</tspan>
-      <tspan x="157.538281" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="159.763379" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">t</tspan>
-      <tspan x="162.508008" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">h</tspan>
-      <tspan x="166.944531" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="171.251172" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969"> </tspan>
-      <tspan x="173.47627" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">t</tspan>
-      <tspan x="176.220898" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">a</tspan>
-      <tspan x="180.510449" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">u</tspan>
-      <tspan x="184.946973" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">t</tspan>
-      <tspan x="187.691602" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">o</tspan>
-      <tspan x="191.974316" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">l</tspan>
-      <tspan x="193.919141" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">o</tspan>
-      <tspan x="198.201855" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">g</tspan>
-      <tspan x="202.645215" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">y</tspan>
-      <tspan x="206.787793" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">-</tspan>
-      <tspan x="209.313672" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">f</tspan>
-      <tspan x="211.778027" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">r</tspan>
-      <tspan x="214.655957" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="218.962598" y="-0.6875" style="font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">e</tspan>
-      <tspan x="84.304199" y="-0.6875" style="font-style: oblique; font-size: 7px; font-family: 'DejaVu Sans'; fill: #696969">v</tspan>
-      <tspan x="88.446777" y="0.362497" style="font-style: oblique; font-size: 4.9px; font-family: 'DejaVu Sans'; fill: #696969">ℓ</tspan>
-     </text>
-    </g>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(425.89816 193.971521)">structure is substantially architectural on this model (T4)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(386.816285 185.569607)">NB: the level includes a share along persistent state directions (T5);</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #696969" transform="translate(424.35816 193.971521)">an untrained network reaches the rest on this model (T4)</text>
    </g>
    <g id="text_18">
     <!-- Depth-local predictability of $\Delta_\ell$ (ridge vs Tuned Lens) -->

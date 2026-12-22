@@ -1,46 +1,27 @@
 \begin{abstract}
-Transformer components communicate through an additive residual stream, so
-the update a layer writes, $\Dl = v_{\ell+1} - \vl$, is the natural unit of
-cross-layer computation. We pre-registered two hypotheses about these updates
-on factual-recall inputs --- (H1) they are predictable across depth; (H2) the
-prediction kernel is approximately depth-stationary --- and ran the frozen
-protocol on \pythia{}, replicating on five further models from three families.
-\textbf{(1)}~H1 holds far above pre-registered nulls but decomposes: an exact
-orthogonal split of the held-out explained variance, taken at the 50 most
-persistent state directions, attributes most of it to slow drift along those
-directions (the running-sum ``tautology'') on the four deepest updates
-($0.65 = 0.52 + 0.13$) and roughly half on the whole stack
-(raw $0.52 = 0.27 + 0.25$), and on the primary model
-what survives is substantially architectural in level --- an untrained network
-exceeds it, with a kernel that does not transfer to the trained one (on
-GPT-2-small it is about half learned).
-\textbf{(2)}~H2 fails decisively: kernels fit on one depth band predict
-another band's updates worse than that band's mean, so the right abstraction
-is a first-order ($\kstar\!\approx\!1$), fully depth-indexed state-space
-model (SSM), which supports the choice, in cross-layer transcoders, not to
-share decoders along depth. \textbf{(3)}~Fitted over sparse per-layer
-sources, the SSM
-reconstructs $\Dl$ above a matched per-layer dictionary ($+0.049$ $\Rsq$
-rank-matched), with a roughly half-learned gain that grows with depth under
-one of our two evaluation protocols and not the other. At matched parameters
-the margin is $+0.009 \pm 0.001$ over three refits when codes are re-inferred
-against the update, nothing when they are held fixed, and negative on an
-untrained network and on a 12-layer model. Its gauge-invariant state path
-attenuates by half per layer of depth gap (memory ${\approx}1.2$ layers,
-consistent with $\kstar\!\approx\!1$); the state decodes the recalled answer
-better than PCA of its own codes, but no better than the per-layer
-feedthrough's own projection of them.
-\textbf{(4)}~The pre-registered causal test returns a null, which post-hoc
-controls locate: no single feature's ablation clears threshold, and the group
-effect that does is reproduced by a norm-matched \emph{random direction} ---
-read through either dictionary we tried, recall is a distributed,
-magnitude-driven code. As a by-product, on the primary model
-the SSM's per-feature write directions are reproduced across refits over L1
-dictionaries but not over TopK dictionaries trained on the same activations
-(three dictionaries each); in our small-data regime the dictionaries
-themselves reproduce across training seeds under neither mechanism. All gates were
-frozen, in an internal registration, before data collection; every headline
-reconstruction gap carries a
-paired bootstrap confidence interval, and every figure regenerates from tracked
-tables.
+Each layer of a transformer adds an update $\Dl = v_{\ell+1} - \vl$ to the
+residual stream. We pre-registered two hypotheses about these updates on
+factual-recall prompts --- (H1) they are predictable across depth; (H2) the
+prediction kernel is approximately the same at every depth --- and tested them
+on \pythia{}, with replications on five further models from three families.
+H1 holds far above its nulls, but much of the predictability is slow drift
+along a few state directions, and an untrained network reaches the level of the
+rest (on GPT-2-small, about half of it). H2 fails: a kernel fit on one depth
+band predicts another band's updates worse than their mean, and one lag
+suffices. What remains is a first-order state-space model with its own
+operators at every layer, which we fit over sparse-autoencoder codes. Its
+cross-layer state improves held-out reconstruction of $\Dl$ by $0.046$ $\Rsq$
+over a per-layer decoder of the same rank, but not over one with the same number
+of parameters. The gain is as large on an untrained network, and with fully solved
+codes it does not hold at equal sparsity. What a layer's codes
+contribute to later updates through the state halves with every layer of
+distance. The state decodes the
+recalled answer better than PCA of its codes but no better than a per-layer
+projection trained on the same objective. The pre-registered causal test is
+null: no single feature's ablation reaches threshold, and a random direction of the same norm reproduces most of what ablating
+groups of them does. Refits of the
+model agree on each feature's write direction over L1 dictionaries but not
+over TopK ones, while the dictionaries themselves reproduce across training
+seeds under neither. The registration is internal; controls beyond it are
+marked post hoc, and every figure regenerates from tracked tables.
 \end{abstract}

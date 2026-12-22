@@ -10,7 +10,12 @@ unit of analysis: models encode more features than dimensions, in overlapping
 directions. Together these motivate both the object of this study, the
 per-layer write $\Dl$, and its principal statistical hazard --- consecutive
 updates mechanically share a $\mp\vl$ term (\cref{sec:phase1:tautology}),
-which we spend considerable effort separating from genuine structure.
+which we spend considerable effort separating from the rest.
+\citet{razzhigaev2024linear} fit linear maps between the embeddings of
+successive layers and find them nearly exact (Procrustes similarity $0.99$),
+much less so once the residual component is removed. That is the same
+distinction from the other side: the map from state to state is almost the
+identity, so the question worth asking is about the update.
 
 \paragraph{Per-layer sparse dictionaries.}
 SAEs trained on one layer's activations recover monosemantic features
@@ -109,7 +114,23 @@ local Jacobian spectrum; ours is the cross-layer predictability and
 reconstruction of $\Dl$; and the two need not apportion structure the same
 way --- their spectral gradient is largely learned, while the level of our
 autoregressive structure is substantially architectural on the primary model
-(its kernel is not the untrained network's, \cref{sec:phase1:pressure}).
+(\cref{sec:phase1:pressure}).
+
+\paragraph{Controls: random networks and random directions.}
+Two controls do much of the work here, and both have precedents.
+\citet{heap2026random} train SAEs on randomly initialised transformers,
+Pythia models among them, and in many settings obtain auto-interpretability
+scores and reconstruction metrics similar to those on the trained networks;
+they argue for routine randomised baselines. Our untrained control applies the
+same reasoning to cross-layer structure
+(\cref{sec:phase1:pressure,sec:evaluation:depth}). For interventions,
+\citet{gurnee2024pathological} reported that SAE reconstruction errors move a
+model's output far more than random perturbations of the same norm, and
+\citet{lee2024sensitive} that the gap closes against a better-matched random
+baseline. Our norm-matched random directions
+(\cref{sec:evaluation:causal}) belong to this line and come out the other way: even
+the weak, isotropic baseline reproduces the effect of ablating a feature
+group.
 
 \paragraph{Factual recall.}
 We test on subject--relation--object recall because it is the

@@ -31,7 +31,7 @@ sweep, and rank. Primary setting: $r = d_z = 32$.
 \label{sec:decomposition:sources}
 
 Source codes initialise from public per-layer SAE latents of $\vl$. Under
-the LASSO protocol of \cref{sec:decomposition:opt} they are then refined
+the re-inference protocol of \cref{sec:decomposition:opt} they are then refined
 against the updates, so the SAE fixes each code's index and starting value,
 not its final value; only the frozen-source protocol holds the SAE's codes
 fixed. On the
@@ -42,11 +42,14 @@ multi-layer dictionary; on the
 narrow query-position distribution only 497--4{,}433 latents per layer ever
 fire, so each layer is pruned to its alive set ($M^*_\ell \le 4{,}433$) ---
 standard dead-latent removal, exact for reconstruction, and legitimate here
-because the depth-indexed form permits per-layer widths. $v_0$ has no public
-embedding SAE, so $u_0$ is zero-initialised and free. Matched SAE state
+because the depth-indexed form permits per-layer widths. Operators are
+stored at the widest layer's width, but a slot that holds no latent is never
+used and we do not count it: the per-layer widths sum to 37{,}796, and every
+parameter count and every fraction of active codes below is over those. $v_0$
+has no public embedding SAE, so layer~0 has no latents, $u_0 = 0$ throughout,
+and no model here reconstructs $\Delta_0$ beyond its mean. Matched SAE state
 reconstruction averages $\Rsq = 0.598$ across layers (two weak public
-checkpoints at $v_{18}/v_{19}$, 0.21/0.31, are shared by both comparison arms
-and cancel in every gap we report). Because the dictionary turned out to
+checkpoints at $v_{18}/v_{19}$, 0.21/0.31, feed both comparison arms alike). Because the dictionary turned out to
 matter for whether the SSM's per-feature write directions are reproduced
 across refits (\cref{sec:evaluation:stability}), we also train
 matched \textbf{L1} and \textbf{TopK} dictionaries on the same cached
@@ -58,7 +61,8 @@ only.
 
 These trained dictionaries sit in an unusual regime, which bounds what they
 can support. Each layer's $M = 8{,}192$ latents are fit full-batch (Adam,
-1{,}000 steps) on that layer's $N = 1{,}555$ cached vectors --- more latents
+1{,}000 steps; 2{,}000 for the L1 dictionaries of the untrained network and of the
+other models) on that layer's $N = 1{,}555$ cached vectors --- more latents
 than training examples --- with no auxiliary loss to revive dead latents, so
 at most 1{,}178 (L1) and 660 (TopK) latents per layer are alive in the
 dictionaries the main analyses use (1{,}244 and 686 across the three seeds of
@@ -75,39 +79,59 @@ claim about SAEs trained at scale on streaming activations.
 
 The loss is squared reconstruction error over depths and examples, plus an L1
 penalty on all $u^{(i)}_\ell$ and a Frobenius penalty on the operators
-($\lambda_{\mathrm{reg}} = 10^{-4}$). Optimisation alternates exactly as
-pre-registered: (i) a proximal-gradient LASSO pass over each example's stacked
-codes $(u_0,\dots,u_{L-1})^{(i)}$ with operators frozen --- FISTA with
-backtracking \citep{beck2009fista}, validated against \code{sklearn} LASSO
-and closed-form least squares, keeping the exact zeros a penalised Adam would
-lose --- and (ii) a full-batch Adam \citep{kingma2015adam} sweep over
+($\lambda_{\mathrm{reg}} = 10^{-4}$); the bias is unpenalised. Optimisation alternates exactly as
+pre-registered: (i) 25 proximal-gradient steps on the LASSO problem for each
+example's stacked codes $(u_0,\dots,u_{L-1})^{(i)}$ with operators frozen ---
+FISTA with backtracking \citep{beck2009fista}, validated on small problems
+against \code{sklearn} LASSO and closed-form least squares, keeping the exact
+zeros a penalised Adam would lose --- and (ii) a full-batch Adam \citep{kingma2015adam} sweep over
 $\{A_\ell,B_\ell,C_\ell,D_\ell,b_\ell,z_0\}$ with codes frozen, differentiated
 through the unrolled SSM. Ten outer iterations; the method was debugged
 end-to-end on Pythia-70m-deduped before touching the primary lane.
+
+\paragraph{The bias.} Version~1.0 started $b_\ell$ at zero and trained it with
+the operators. Adam moves a coordinate by at most about its rate per step, and
+the mean update has coordinates that $400$ steps at $10^{-2}$ cannot reach, so
+the bias stayed short and the arms paid for it unequally. All fits compared in
+\cref{sec:evaluation:gate3,sec:evaluation:depth,sec:evaluation:clt} now start
+$b_\ell$ at the train split's per-depth mean and set it to its exact minimiser,
+its current value plus the mean residual, after every operator sweep and at the
+end of the fit. The rule is the same for every arm. Results read off the SSM
+alone (\cref{sec:evaluation:stability,sec:evaluation:causal,sec:evaluation:probe,sec:evaluation:operator})
+come from the recorded fits and were repeated on corrected ones
+(\cref{app:bias}).
 
 Held-out numbers in this paper come from two protocols, and conflating them
 creates apparent contradictions, so we name them here and tabulate every
 operating point in \cref{app:operating}:
 \begin{description}
-  \item[LASSO protocol (the Gate-3 protocol).] Operators frozen after
-    training; test codes re-inferred by the same LASSO against the test
-    $\Delta$. This is \emph{reconstruction at matched sparsity} --- the
-    standard dictionary-learning evaluation --- not out-of-sample forecasting;
-    both comparison arms are treated identically.
+  \item[Re-inference protocol (the Gate-3 protocol).] Operators frozen after
+    training; each test example's codes start at its SAE codes and take 100
+    proximal-gradient steps on the same objective against the test $\Delta$,
+    identically for both comparison arms. This is \emph{reconstruction at
+    matched sparsity}, not out-of-sample forecasting, and it is not the LASSO
+    solution. At 100 steps the codes are still close to
+    the SAE's (cosine 0.98 over the MLSAE dictionary,
+    1.00 over the L1 one), though more than half of the active
+    ones are new. The solution, which takes thousands of steps, is a different
+    and sparser code with almost no overlap with the SAE's (cosine
+    0.02 and 0.01) and a slightly lower
+    $\Rsq$. The matched-rank gap survives solving; \cref{app:solver} gives the
+    whole path.
   \item[Frozen-source protocol.] Decoders fit by Adam on the \emph{fixed}
     cached codes, no re-inference. Used for the CLT family
     (\cref{sec:evaluation:clt}), where it isolates the decoder
     parameterisation; its absolute levels sit ${\sim}0.06$--$0.08$ below the
-    LASSO protocol for every method (\cref{tab:operating}).
+    re-inference protocol for every method (\cref{tab:operating}).
 \end{description}
 
 \subsection{Pre-registered sanity checks}
 \label{sec:decomposition:sanity}
 
 All mandatory checks pass on the primary fit: no collapse to the bias
-solution (operator norms 252 vs bias norm 11; code density $L_0 \approx
-0.009$ as a fraction of alive atoms on the train fit --- held-out
-re-inference at the knee runs denser, $L_0 = 0.0149$
+solution (operator norms 252 vs bias norm 11; codes active on
+2.5\% of alive latents on the train fit --- held-out
+re-inference at the knee runs denser, 4.2\%
 (\cref{sec:evaluation:gate3}), and source-SAE $L_0$s are quoted as
 per-token counts);
 per-example reconstruction spot-check median $\Rsq = 0.98$; top-20 features have
@@ -121,6 +145,8 @@ pre-registered bar on the TopK source (0.45 < 0.7) --- recorded at Gate 3 as
 a limitation, and subsequently traced to the source dictionary, a
 story told in full in \cref{sec:evaluation:stability}.
 
-\textbf{Gate-3 verdict: GO} --- the reconstruction clause is met with margin
-(next section), and the then-open stability limitation was scoped to
-the SSM's single-feature write directions, which no headline claim uses.
+\textbf{Gate-3 verdict: GO.} The gate was decided on version~1.0's fits, where the
+reconstruction clause was met with margin. The corrected fits meet it with none at
+equal sparsity (next section and \cref{app:prereg}). The then-open stability limitation
+was scoped to the SSM's single-feature write directions, which no headline claim
+uses.

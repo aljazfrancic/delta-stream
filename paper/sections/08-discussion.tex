@@ -5,14 +5,12 @@
 The composite picture is specific enough to be useful. Residual updates are
 predictable across depth, but the predictability decomposes into (i) a
 share carried by slow drift along a few persistent state directions, which
-we set aside as uninformative, (ii) a genuine
-increment-level structure whose level a randomly initialised network already
-reaches --- substantially so on \pythia{}, where the untrained network in
-fact exceeds the trained one, though with a kernel of its own; about half of
-it on GPT-2-small --- and (iii) a learned component that only becomes visible
-in the \emph{generative} fit --- roughly half the SSM's reconstruction
-advantage, majority at sparse operating points, and all of the small margin
-that survives at matched parameters. Meanwhile the dynamics are pervasively
+we set aside as the least informative part, (ii) structure outside those
+directions, whose level a randomly initialised network already
+reaches --- in full on \pythia{}, where the untrained network in
+fact exceeds the trained one; about half of it on GPT-2-small --- and (iii) cross-layer structure that a first-order state can use in the
+\emph{generative} fit, which an untrained copy of \pythia{} has in equal measure and
+which a wider per-layer decoder captures as well. Meanwhile the dynamics are pervasively
 non-stationary in depth, first-order, and --- per the fitted model's
 gauge-invariant state path --- attenuating by half per layer of gap, a
 one-layer memory (measured with sources at every layer, which leaves the
@@ -34,23 +32,16 @@ our attempt to compress that family along depth was the pre-registered
 falsifier, and it failed in CLT's favour. That is support for
 depth-indexing, which a first-order state has too. The case for a free
 decoder at every (source,\,target) pair comes from the quantitative
-comparison, and it is budget-conditional: the free decoders buy a real
-margin on every model we tested. On the primary model that margin is small
-and data-bought, and a first-order state recovers about four fifths of the
-CLT's gain over a rank-matched per-layer decoder at a sixth of the
-parameters and generalises better once
-the training set falls below $10^3$ examples. On the smaller replication
-models the state recovers less of the CLT's gain, as little as 30\% on
-GPT-2-small (\cref{sec:evaluation:clt}). A per-layer decoder widened to the
-state's parameter count recovers as much as the state does, so on frozen
-sources the parameter saving comes from not fitting a decoder per layer
-pair, not from the state. For practitioners the operational
-reading is therefore conditional: where the free decoders cost several times
-the parameters, as on our primary model, they are the poor spend under a
-parameter budget, and under a data budget the depth-indexed state beat them
-(we did not run the wide per-layer decoder there); if you need maximum
-fidelity and
-have data, free per-pair decoders are not redundant. Our stability finding
+comparison, and it came out stronger than version~1.0 had it. The free decoders buy a
+margin on every model we tested, at every rank and with as few as $300$ training
+examples. A first-order state recovers 37--44\% of the CLT's gain over a per-layer
+decoder on the primary model,
+between half and four fifths of it on the three 12-layer
+models, and none on Pythia-70m (\cref{sec:evaluation:clt}). A per-layer decoder of the state's size recovers as much as the state does. For
+practitioners the reading is simple. If fidelity to the updates is the goal and the
+parameters are affordable (19.5M against 4.0M at rank 32 on our primary model), use the
+free per-pair decoders. If they are not, a wider per-layer decoder does as well as a
+first-order state. Our stability finding
 adds an orthogonal
 caution: the SSM's write directions for individual features were not
 reproduced across refits over TopK dictionaries in any configuration we
@@ -70,33 +61,32 @@ replacing it.
 The causal null is not a failure to find structure; it is a measurement of
 what kind of structure recall has. Single features move the answer by at most
 an eighth of the pre-registered threshold under the TopK dictionary, and by
-about half of it under the L1 dictionary; the effect that does clear
-threshold
-is reproduced by a norm-matched random direction; and the larger
-single-feature effects under L1 still do not localise it. This is a
-controlled statement, the same under both dictionaries we tried, that recall
-at the query position is a
-distributed, magnitude-driven code --- consistent with the drift in the
+about half of it under the L1 dictionary (a fifth on the corrected fit). It takes
+ten to three hundred features to clear the threshold, depending on the fit, and a random direction of the same norm
+reproduces 71--95\% of what they do. This is a
+controlled statement, under both dictionaries we tried, that recall
+at the query position is a distributed code, and a caution that most of a group
+ablation's effect need not be about the features in the group. It is consistent with the drift in the
 editing literature away from single-component accounts
-\citep{hase2023does}, and a calibration point for ablation-based evaluation
+\citep{hase2023does}, and is a calibration point for ablation-based evaluation
 generally: group-ablation effects need magnitude-matched \emph{direction}
 controls before they can be read as evidence about privileged feature sets
 --- the intervention-level analogue of the random-baseline sanity checks
 \citet{korznikov2026sanity} argue SAE evaluations need.
 
 \paragraph{Consequences for probing.}
-The probe result is narrower than it first looked. Compressions of the codes
-trained purely to reconstruct updates retain answer-identity information that
+The probe result is about objectives, not about the state. Compressions of the
+codes trained purely to reconstruct updates retain answer-identity information that
 variance-optimal compressions of the same codes discard, and this survives
 removing the look-ahead in the codes; but the per-layer feedthrough's
 projection retains as much as the cross-layer state does
-(\cref{sec:evaluation:probe}). So the datum is about reconstruction
-objectives, not about propagation: at least here they learn compressions
-aligned with what the circuit is computing --- a modest positive datum for
-the program of extracting functional summaries from decompositions, which
-does not need the state. It is also a caution for that program: a probe on
-codes inferred against the whole trajectory overstated the state's lead by a
-third to a quarter and placed a jump one layer early.
+(\cref{sec:evaluation:probe}). At least here, reconstruction objectives learn
+compressions aligned with what the circuit is computing --- a modest positive
+datum for the program of extracting functional summaries from decompositions,
+which does not need the state. It is also a caution for that program: a probe on
+codes inferred against the whole trajectory overstated the state's lead by
+half on one dictionary ($0.080$ against $0.052$ on version~1.0's fits) and by a third on the other
+($0.173$ against $0.133$), and placed a jump one layer early.
 
 \paragraph{The EMG intuition, in retrospect.}
 The convolutive-source-separation analogy \citep{holobar2007multichannel}

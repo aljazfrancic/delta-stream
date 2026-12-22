@@ -22,7 +22,9 @@ band predicts another band's updates \emph{worse than that band's own mean}.
 This holds at every truncation rank from 32 to 256; the statistic that carries
 the claim is the \emph{least} negative off-diagonal, which is still $-0.15$ at
 rank 32 (rank truncation shrinks every cell toward zero, so low rank is the
-hard case). \emph{Relative Frobenius distance}
+hard case). Nor is it a matter of scale: refitting one least-squares gain at
+every target depth brings each off-diagonal cell to zero and no higher (at
+most 0.5\% of the target band's own $\Rsq$; post hoc, \cref{app:protocol}). \emph{Relative Frobenius distance}
 $\|W_a - W_b\|_F / \tfrac12(\|W_a\|_F + \|W_b\|_F)$ between band kernels is
 1.39--1.42, straddling the value $\sqrt 2$ that two orthogonal equal-norm
 kernels would take (the metric's ceiling is 2, at $W_a = -W_b$);
@@ -35,10 +37,15 @@ closest six degrees inside, and kernels fit to the same anisotropic targets
 would overlap by chance more than isotropic subspaces do, if anything --- the
 angles say what the Frobenius distance says; and a
 \emph{bootstrap} within bands puts the between-band
-distance \textbf{80--104 standard deviations} above within-band sampling
-spread. Crucially there is \emph{no clean phase boundary}: the three pairwise
-distances are equal to within 3\%, so adjacent bands differ as much as distant
-ones --- the depth dependence is \textbf{pervasive drift}, not segmentation.
+distance (1.39--1.42) far outside sampling spread: a kernel refit to
+a resample of its \emph{own} band's examples lies 0.53, 0.58 and 0.67 from the
+original fit at the 95th percentile (early, middle, late), \textbf{80--104
+standard deviations} below the between-band value. There is \emph{no sign of a phase boundary}, but this
+test could hardly show one: all three pairwise distances sit at the value
+unrelated kernels take, so the distance is saturated and cannot rank
+adjacent bands against distant ones. We read the result as depth dependence
+throughout the stack, not segmentation, and claim nothing about how gradually
+the kernel changes.
 
 What these comparisons reject is the \emph{transfer} of a kernel from one
 part of the stack to another, which is narrower than ``a shared kernel fits
@@ -66,9 +73,11 @@ argument that a stationary MA kernel implies a stationary best AR
 approximation; that implication needs the sources' own statistics to be the
 same at every depth, which per-layer dictionaries of different widths give
 no reason to assume, so the generative form is rejected on that assumption
-and was never tested directly. And the $\pm\vl$ shared term biases the
-comparison \emph{toward} stationarity, so rejection is the conservative
-outcome.
+and was never tested directly. And the share of the predictability that lies along the
+persistent directions (\cref{sec:phase1:pressure}) is not removed here; the
+attention and MLP writes, which carry no $\pm\vl$ term
+(\cref{sec:phase1:sublayer}), fail the same test in every off-diagonal cell
+($-0.44$ to $-3.09$).
 
 \begin{figure}[t]
   \centering
@@ -77,7 +86,7 @@ outcome.
   AR(5) kernels evaluated within and across depth bands. Positive diagonal,
   every off-diagonal negative --- a kernel from one depth band is worse than
   the target band's mean. Rank-robust; bands bootstrap-separated by 80--104
-  SD; no segment boundary.}
+  SD.}
   \label{fig:h2}
 \end{figure}
 
@@ -113,7 +122,7 @@ with the Granger reach of 20 (\cref{fig:h1-granger}):
 \textbf{long-range depth structure is statistically real but
 reconstruction-negligible} --- and \cref{sec:phase1:sublayer} locates the two
 halves of that sentence in different sublayers (deep reach: attention;
-reconstruction mass: MLP). $\kstar$ inherits the lag-1 tautology caveat, but
+reconstruction mass: MLP). $\kstar$ inherits the lag-1 shared-term caveat, but
 it is also exactly the model-order information Phase 3 needs, and the fitted
 model later supplies a candidate mechanism for it (a fast-attenuating state
 path, \cref{sec:evaluation:operator}). Stratifying by relation class leaves
@@ -129,8 +138,9 @@ being visibly noisier.
   \caption{Per-depth effective order $\kstar$ on \pythia{} (bars), with the
   per-depth lag-1 $\Rsq$ (purple line, right axis) and the Granger reach (20)
   for contrast. The
-  one $\kstar{=}2$ depth, $\ell{=}17$, is the answer-promotion write: the SSM's
-  per-layer reconstruction $\Rsq$ dips there (\cref{fig:prefix}, right panel),
+  one $\kstar{=}2$ depth, $\ell{=}17$, is the answer-promotion write: with
+  codes held fixed the SSM's per-layer reconstruction $\Rsq$ dips there
+  (\cref{fig:prefix}, right panel; with re-inferred codes it does not),
   and answer identity becomes readable from the stream one layer later, once
   the write has landed (\cref{sec:evaluation:probe}).}
   \label{fig:kstar}
@@ -152,8 +162,8 @@ orthogonality, with mean principal angles 57--60$^\circ$, three to six degrees
 inside the ${\approx}63^\circ$ chance level of
 \cref{sec:phase2:stationarity}: no transfer and little shared subspace, now
 across positions. The scrambled
-null collapses the diagonals, and the tautology, being shared by the diagonal
-and the off-diagonal alike, is discounted --- though, entering additively,
+null collapses the diagonals, and the persistent share, being common to the
+diagonal and the off-diagonal alike, is discounted --- though, entering additively,
 not exactly cancelled --- by the \emph{retention ratio}
 (cross-position $\Rsq$ divided by the target position's within-position
 $\Rsq$; worst $-2.88$). The Phase-1/2 characterisation is therefore scoped to
@@ -209,7 +219,7 @@ and $\kstar = 1$ at every band of every model.
   is added to keep a six-point grid --- giving
   43 cells (\cref{app:stats}). The cross-band column reports the sign pattern
   of the H2 transfer test. Datasets are per-model confidence-filtered
-  CounterFact (sizes 767--2{,}540). The tautology accounting of
+  CounterFact (sizes 767--2{,}540). The persistent/complement split of
   \cref{sec:phase1:pressure} was run on two of these models
   (\pythia{}, GPT-2-small), not all six; these AR levels are raw.}
   \label{tab:crossmodel}
@@ -248,13 +258,14 @@ negative, worst $-144$; bands separated by 39--188 bootstrap SD), and the
 effective order is low ($\kstar$ median 2). The raw generic AR level (0.935)
 is \emph{higher} than factual (0.650), and \cref{sec:phase1:pressure} is the
 reason that must not be read as ``more computation'': T5 shows the generic
-level is $\approx 0.94$ tautological $+\;{\approx}0$ genuine, and at a common
+level is $\approx 0.94$ persistent $+\;{\approx}0$ complement, and at a common
 lag order the persistence-stripped generic structure (0.07) is about six
 times \emph{weaker} than factual (0.44) within the stripped complement, and
 $0.003$ against $0.25$ as a share of total update variance
 (\cref{tab:commondepth}). So what generalises is H1's
 binary claim --- above-null, example-specific, depth-intrinsic structure
 exists in the updates of generic text too --- and emphatically not its
-magnitude, which on generic text is almost entirely running-sum drift. The
+magnitude, which on generic text is almost entirely drift along persistent
+directions. The
 phenomenon is general to transformer depth; the \emph{kernels}
 remain position- and circuit-specific per \cref{sec:phase2:scope}.

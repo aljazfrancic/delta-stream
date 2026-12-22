@@ -56,14 +56,14 @@ Conclusion.
 
 Figures are **not** stored here. The paper includes the curated SVGs from
 [`../figures/`](../figures/) by relative path (`\svgpath{{../figures/}}` in
-`paper.tex`), so the build must run from inside `paper/`. All 16 figures
+`paper.tex`), so the build must run from inside `paper/`. All 17 figures
 regenerate byte-identically from the tracked run tables:
 
 ```bash
 uv run python scripts/make_paper_figures.py   # from the repo root
 ```
 
-Note on numbering: the SVG file names (`fig01`…`fig16`) are stable pipeline
+Note on numbering: the SVG file names (`fig01`…`fig17`) are stable pipeline
 IDs and do **not** match the figure numbers LaTeX assigns in the PDF (floats
 are numbered by order of appearance; e.g. `fig14`/`fig15` render as Figures
 4–5). Match files to figures by caption/`\label`, not by number.

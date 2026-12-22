@@ -24,7 +24,7 @@ held without exception across the six models spanning 124M--774M
 parameters and depths 12--36 in three
 families; we expect the fast-attenuating state path to persist as well, though
 it is measured on the primary model only (\cref{sec:evaluation:operator}); the
-magnitudes (in particular the depth-graded reconstruction gain)
+magnitudes (in particular the size of the reconstruction gain)
 we make no prediction for. Independent evidence at that scale exists for the
 qualitative picture, though not for our statistics: per-layer Jacobian
 spectra of three production-scale models (Llama~3.1~8B, OLMo~3~7B,
@@ -34,13 +34,11 @@ separates what training installs from what the architecture supplies
 dynamics, but it is a different measurement: it neither tests H1/H2 nor
 estimates a reconstruction gain. Second, \emph{within a family, depth is confounded
 with width, parameter count and training-set size} on the depth-scaling series
-(\cref{sec:evaluation:depth}), and the trend itself appears under one of our
-two evaluation protocols and not the other. One contrast partially deconfounds it: the
-Qwen2 prefix comparison holds the model, the activations, the dataset and the
-dictionary
-type fixed and varies only how many layers the fit covers (24 vs 12), and the
-gain rises with covered depth ($+0.072$ vs $+0.043$) --- depth doing work at
-constant width. It is one contrast, on one model, without an interval. A clean
+(\cref{sec:evaluation:depth}), and two 12-layer models of other families gain as much as the
+24-layer one. Varying how many layers of one model the fit covers does not remove
+the confound either, because the pooled gap then scores different targets
+(\cref{sec:evaluation:depth}). At fixed targets the difference we measured on the primary model is mostly in the
+baseline's optimisation (\cref{app:protocol}, check~I). A clean
 in-family resolution (Pythia 1b/1.4b/2.8b, one
 dictionary type, matched $N$, three seeds) is specified and costed as future
 work, along with the two missing families.
@@ -74,14 +72,15 @@ beyond. What the test rejects is the transfer of a kernel between depth
 bands: a single kernel fit to all depths still scores well above the mean,
 and H2's generative form over sources was not tested directly
 (\cref{sec:phase2:stationarity}).
-The held-out protocol is reconstruction-at-matched-sparsity (codes re-inferred
-on test $\Delta$ with frozen operators), standard for dictionary learning but
-not out-of-sample forecasting; all arms are treated identically and
+The headline protocol updates the test codes against the test $\Delta$ with
+frozen operators, so it measures reconstruction at matched sparsity and is
+not out-of-sample forecasting; it also stops 100 steps into a problem that
+takes thousands (\cref{sec:decomposition:opt,app:solver}); all arms are treated identically and
 \cref{app:operating} tabulates the operating points. Some hyperparameter
 selection touched the test split: AR best-($k$, rank) is a max over
 symmetric real-vs-null evaluations (the contrast is the claim), and the CLT
 family's $\lambda_{\mathrm{reg}}$ was re-selected on a validation carve-out
-with the conclusion unchanged (\cref{sec:evaluation:clt}); the Granger F
+with the same conclusion (\cref{sec:evaluation:clt}); the Granger F
 approximation is empirically calibrated rather than assumed
 (\cref{app:stats}). Worse, that AR max ranges over fits scored on
 \emph{different depth sets} ($\ell \ge k$), so a larger $k$ can win by landing
@@ -92,9 +91,7 @@ first reported. Finally, the fitted state operator's spectral radius is
 \emph{not} a gauge-invariant quantity in a depth-indexed SSM
 (\cref{sec:evaluation:operator}); we report it as a property of the
 minimum-Frobenius representative the regulariser selects, and rest the
-mechanism claim on the invariant state-path decay instead. An earlier version
-of this work asserted the invariance, and the correction is one of the reasons
-the operator section is phrased the way it is. That decay is measured in a
+mechanism claim on the invariant state-path decay instead. That decay is measured in a
 fit with sources at every layer and is conditional on it: where sources are
 withheld, a refit state carries signal two to four layers from early in the
 stack and some of it to the last layer from mid-stack
@@ -103,34 +100,35 @@ frozen shared sources with per-pair rank $\le 64$; a natively-trained,
 jointly-sourced CLT could behave differently and remains the right off-box
 follow-up, and the protocol's other feature baseline, a crosscoder or
 shared-dictionary MLSAE, was not run at all (\cref{app:prereg},
-deviation~9). The SSM's edge over that CLT in parameter and data efficiency
-is measured on the primary model; on the smaller replication models it
-recovers as little as 30\% of the CLT's gain, and the parameter edge is
-shared by a per-layer decoder of the SSM's size, with no cross-layer path
-(\cref{sec:evaluation:clt}).
+deviation~9). Rank, parameter budget and training-set size were varied on the
+primary model only, and we fit no CLT with fewer than 9.8M parameters, so how the
+families compare at the SSM's own sizes is open. Several of those fits end on a spike of the optimiser
+(\cref{app:bias}), and best-of-grid selection hides that only in part.
 The recorded state probe reads codes inferred against each example's whole
 update trajectory; with depth-causal codes the state keeps most of its lead
 over PCA of its codes, but the per-layer feedthrough's projection of the codes
 matches it, so the probe does not show that the cross-layer state carries
-anything a per-layer summary lacks (\cref{sec:evaluation:probe}). The
-parameter-matched margin of \cref{sec:evaluation:gate3} survives three refits
-and a second dictionary, but it was measured at one operating point, and its
-absence on the untrained network and at 12 layers rests on one fit and three
-refits respectively, at two depths in one family.
+anything a per-layer summary lacks (\cref{sec:evaluation:probe}). At equal parameter count we found no reconstruction advantage for the state that
+keeps its sign across refits, longer training and further-solved codes
+(\cref{sec:evaluation:gate3,app:solver}), so nothing here shows that propagating
+sources is worth more than a wider per-layer decoder. We compared the two at one
+size per rank, 4M parameters on the primary model, and at one penalty.
 The recorded source-prefix sweep's lower half is depressed by an under-fit
 bias, which a rerun with the bias started at the mean removes
 (\cref{sec:evaluation:prefix}). Untrained-network controls use a single
-random initialisation each.
+random initialisation each, except the primary model's AR level, which a second
+one reproduces ($0.503$ and $0.518$).
 Pythia's AR conclusion is far from any decision boundary (the untrained
 network \emph{exceeds} the trained one), but the quantified shares ---
-GPT-2-small's 47\% learned AR structure and the ${\approx}$half-learned
-reconstruction gains --- are single-initialisation point estimates with no
-seed-level spread attached, so we hold them at ``about half'' and claim
-nothing finer. They are also ratios of levels on two networks, not
+GPT-2-small's 47\% learned AR structure and the untrained shares of the
+reconstruction gain --- are single-initialisation point estimates with no
+seed-level spread attached, so we claim nothing finer than ``about half'' for the
+first and ``not smaller on the untrained network'' for the second. They are also ratios of levels on two networks, not
 decompositions of the trained one: ``architectural'' means available without
-training, and the two networks' AR kernels do not transfer to each other
-(\cref{sec:phase1:pressure}). The reconstruction shares are also taken at equal penalty, not
-equal sparsity, which favours the untrained network
+training. Whether the two networks share a kernel up to a change of basis is
+suggested by one post-hoc analysis and not established
+(\cref{sec:phase1:pressure}). The reconstruction gains of the two networks are compared at equal penalty; at
+equal sparsity the comparison covers fewer points and reads the same
 (\cref{sec:evaluation:depth}). The stability statistic of \cref{sec:evaluation:stability}
 re-initialises the SSM over a fixed dictionary; it does not retrain the
 dictionary. Our trained dictionaries sit in a regime with more latents than
@@ -147,10 +145,10 @@ with its own literature \citep{paulo2026seeds,song2026consistency}. Block-Toepli
 not a derivation from the nonlinear architecture; H2's failure retires it.
 
 \paragraph{Interpretive.}
-H1's headline numbers are partly tautological and substantially architectural
-(\cref{sec:phase1:pressure}); we consider the quantified version of that
-sentence a contribution, but it means raw AR-on-$\Delta$ levels from this or
-any similar pipeline should never be quoted as learned depth-computation. The
+H1's headline numbers are partly slow drift along a few state directions and
+substantially architectural (\cref{sec:phase1:pressure}), so raw
+AR-on-$\Delta$ levels from this or any similar pipeline should not be quoted
+as learned depth-computation. The
 causal null is a null for \emph{this} feature-ablation methodology at
 \emph{these} thresholds on \emph{this} circuit family; it constrains
 single-feature stories of recall, not all causal uses of sparse

@@ -70,7 +70,7 @@ Every paper figure regenerates byte-identically from the run tables tracked in `
 so no GPU or model download is needed for this step:
 
 ```bash
-bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 16 figures
+bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 17 figures
 cd paper && latexmk -pdf paper.tex        # rebuild the PDF (needs TeX Live + Inkscape; see paper/README.md)
 ```
 
@@ -98,60 +98,62 @@ uv run layer-dynamics      # or: python -m layer_dynamics.cli
 ## Status
 
 **Complete.** Paper v1.0 released 2026-11-06; the on-box research programme closed 2026-07-05.
-A post-hoc **v1.1** revision is in preparation: it rewords one finding (what is re-seeded in
-the stability result), corrects statements that the run tables and the repository history do
-not support (listed in the paper's App. H), adds related work and four post-hoc checks (App. G),
-and repackages the paper. It changes no
-pre-registered result — see the v1.1 section of [progress.md](progress.md).
+A post-hoc **v1.1** revision is in preparation. **It corrects an error in v1.0's fits:** the
+per-layer bias was under-trained, which inflated every reconstruction gap between the
+state-space model, the per-layer baseline and the transcoder. All of them were refit, and
+several v1.0 claims are withdrawn (App. I sets old and new values side by side). It also rewords
+the stability finding, corrects statements the run tables and the repository history do not
+support (App. J), and adds related work and post-hoc checks (App. G and H). The pre-registered
+H1 and H2 results do not use those fits and are unchanged — see the v1.1 section of
+[progress.md](progress.md).
 
 Four headline findings (pre-registered gates, frozen in an internal registration before data
 collection):
 
 1. **Structure is real but mostly architectural.** H1 (predictable-across-depth) holds
-   far above both nulls — but the tautology-free residual is substantially *architectural*:
-   an untrained network matches its level on the primary model, with a different kernel (about
-   half learned on GPT-2-small).
+   far above both nulls — but what is left of it outside a few slowly drifting state
+   directions is substantially *architectural*: an untrained network matches its level on the
+   primary model (about half learned on GPT-2-small).
 2. **The dynamics are non-stationary.** H2 (depth-stationary kernel) **fails** decisively, so
    the right abstraction is a first-order (k\*≈1), fully depth-indexed state-space model (SSM).
-3. **The SSM buys real value where it counts.** It beats the matched per-layer baseline
-   (+0.049 [+0.046, +0.052] R² rank-matched; +0.009 ± 0.001 param-matched over three refits when
-   codes are re-inferred against the update, a wash when they are held fixed, and negative on an
-   untrained network and at 12 layers); on the primary model it
-   lands within ~0.01 R² of a rank-matched cross-layer transcoder (CLT) at ~6× fewer params
-   and leads below ~1k examples (on the smaller replication models the CLT's edge is larger);
-   its state decodes the recalled answer better than dim-matched PCA of its own codes at
+3. **A cross-layer state helps at equal rank and not at equal size.** The SSM beats a per-layer
+   decoder of the same rank by +0.046 [+0.041, +0.053] R² (+0.043 ± 0.003 over three refits),
+   but not one with the same number of parameters (−0.002 ± 0.006), and not at equal sparsity
+   once the codes are fully solved. An untrained network shows the same gain. A free
+   cross-layer transcoder (CLT) stays ahead at every rank and training-set size tried (by 0.033
+   to 0.040 at rank 32); the SSM recovers 37–44% of its gain at a fifth of the parameters, and a wider
+   per-layer decoder does as well. (v1.0 reported +0.049, +0.008 at equal size, and an SSM that
+   nearly matched the CLT; the corrected fits do not support the last two.) The state decodes the recalled answer better than dim-matched PCA of its own codes at
    mid-depth, also without look-ahead in the codes, but no better than the per-layer
    feedthrough's projection of them (R7 probe and its post-hoc check).
-4. **The causal test returns a clean null.** No single feature's ablation clears threshold; the
-   group effect is reproduced by a norm-matched random direction — read through either
-   dictionary tried, recall is a distributed, magnitude-driven code.
+4. **The causal test returns a clean null.** No single feature's ablation clears threshold, over
+   either dictionary tried. Ablating ten to three hundred features at once does, and a random
+   direction of the same norm reproduces most of that effect (71% to 95%, depending on the fit).
+   Read this way, recall is a distributed code. (v1.0 called it magnitude-driven without the "most".)
 
 <details><summary>Full gate-by-gate record</summary>
 
 Gate 1 PASS (H1 holds, both
-nulls survive — but T4: the tautology-free AR-on-Δ structure is substantially
+nulls survive — but T4: the persistence-stripped AR-on-Δ structure is substantially
 *architectural* on the primary model, about half learned on GPT-2-small); Gate 2: H2 **fails**
 (kernels do not transfer between depth bands) → Branch B
-first-order state-space model, k\*≈1; Gate 3 **GO** (SSM beats the matched per-layer
-baseline, +0.049 [+0.046, +0.052] at the λ=1 knee on 410m; the stability clause —
+first-order state-space model, k\*≈1; Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after
+the v1.1 correction, level at equal sparsity with solved codes; the stability clause —
 per-feature write directions across SSM refits over one fixed dictionary — fails over
 the TopK source and passes over an L1 source); Phase 4: causal existence proof = clean **null**
-(distributed, magnitude-driven code); CLT comparison restated on three axes (fig08).
-Cross-model: 6 models / 3 families. The 4th-pass on-box action plan closed 2026-07-04:
-the Gate-3 state-path edge survives param-matching (+0.008 [+0.005, +0.010] beside the
-+0.049 rank-matched headline, under code re-inference only; post hoc, robust to refits and a
-second dictionary, absent on an untrained network and at 12 layers); the SSM state beats
+(distributed code; group ablations act mostly through their size); CLT comparison restated on three axes (fig08).
+Cross-model: 6 models / 3 families. The 4th-pass on-box action plan closed 2026-07-04
+(its param-matched edge of +0.008 is withdrawn in v1.1); the SSM state beats
 dimension-matched PCA of its own codes on answer identity at mid-depth, both dictionaries
 (R7 probe; post hoc, the lead survives depth-causal codes but a per-layer feedthrough
-projection matches it, see the paper's §6.7 and App. "Four post-hoc checks"); the
-reconstruction win's ~half-architectural
-/ ~half-learned split replicates on GPT-2 (R10).
+projection matches it, see the paper's §6.7 and App. "Four post-hoc checks"). The
+"half-learned" reading of the reconstruction win (T4, R10) is withdrawn in v1.1 on both networks.
 
 The **on-box research programme is fully closed** (2026-07-05): the two optional extras
-landed — **R8** (attn/mlp Δ split: both writes reproduce H1 tautology-free and H2
+landed — **R8** (attn/mlp Δ split: both writes, which carry no shared ±v term, reproduce H1 and H2
 non-stationarity; the MLP write is first-order while the smaller attention write carries
-the deep Granger reach) and **Programme C** (full-depth Qwen: the SSM's gain roughly
-doubles from the 12-layer SAE prefix to full 24-layer coverage, +0.043→+0.072). All 16
+the deep Granger reach) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
+layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 17
 paper figures (fig16 = the R7 state-probe panel) reproduce from the tracked run tables
 via `scripts/make_paper_figures.py`, verified end-to-end by `scripts/reproduce.sh`.
 Natural follow-ups that need a larger GPU (a bigger-Pythia depth deconfound,

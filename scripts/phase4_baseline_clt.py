@@ -31,6 +31,7 @@ import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.clt import ResidualWriteCLT
+from layer_dynamics.decompose import refit_bias
 from layer_dynamics.diagnostics.bootstrap import paired_gap_ci, per_example_ss
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
 from layer_dynamics.runlog import init_run
@@ -62,7 +63,7 @@ def _r2(model, u, d, *, bs, device) -> float:
 
 
 def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
-                eval_every: int = 0, eval_cb=None) -> None:
+                eval_every: int = 0, eval_cb=None, fit_bias: bool = False) -> None:
     """Adam-fit a decoder against frozen sources ``u_tr`` (no LASSO input phase).
 
     Sources/targets live on CPU and are moved minibatch-by-minibatch (the unconstrained
@@ -70,6 +71,9 @@ def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
     ``eval_every``/``eval_cb`` hook the R2 convergence curve (review item R2): every
     ``eval_every`` epochs (and at the end) ``eval_cb(epoch_done)`` is called.
     """
+    if fit_bias:  # v1.1 check J: b at the per-depth mean, then at its exact minimiser
+        with torch.no_grad():
+            model.b.copy_(d_tr.mean(0))
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     n = u_tr.shape[0]
     for ep in range(epochs):
@@ -83,6 +87,8 @@ def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
             opt.step()
         if eval_cb is not None and eval_every > 0 and (ep + 1) % eval_every == 0:
             eval_cb(ep + 1)
+    if fit_bias:
+        refit_bias(model, u_tr, d_tr, batch_size=bs)
     log(f"    fit done ({epochs} epochs, λ_reg={lambda_reg:g})")
 
 
@@ -137,6 +143,9 @@ def main(argv: list[str] | None = None) -> int:
                              "(R2 convergence curve; 0 = off).")
     parser.add_argument("--n-boot", type=int, default=10_000,
                         help="Paired-bootstrap resamples for the gap CIs (R0).")
+    parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
+                        help="recorded: b starts at zero under Adam (every run before v1.1 "
+                             "check J). fitted: b at its exact minimiser, every family.")
     parser.add_argument("--val-frac", type=float, default=0.0,
                         help="Carve this fraction of the train split into a validation "
                              "set and select each family's λ_reg on it instead of on "
@@ -218,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
 
             _fit_frozen(model, u_tr, d_tr, lambda_reg=lam, epochs=args.epochs,
                         lr=args.lr, bs=args.batch_size, device=device, log=run.log,
-                        eval_every=args.eval_every,
+                        eval_every=args.eval_every, fit_bias=args.bias == "fitted",
                         eval_cb=_conv_cb if args.eval_every > 0 else None)
             tr_r2 = _r2(model, u_tr, d_tr, bs=args.batch_size, device=device)
             te_r2 = _r2(model, u_te, d_te, bs=args.batch_size, device=device)
@@ -261,6 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "rank": r, "n_layers": L, "d_model": D, "n_sources": M,
         "sources": src_name, "epochs": args.epochs, "reg_grid": args.reg_grid,
+        "bias": args.bias,
         "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,

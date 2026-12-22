@@ -56,13 +56,19 @@ class ResidualWriteCLT(nn.Module):
             i += n
 
     def forward(self, u: Tensor) -> Tensor:
-        """``u[B, L, M]`` → ``Δ̂[B, L, D]``."""
+        """``u[B, L, M]`` → ``Δ̂[B, L, D]``.
+
+        ``U``/``V`` are split into their target-major blocks once; slicing them per target
+        would allocate a full-size zero gradient each time (bit-identical, tested).
+        """
+        sizes = [sl.stop - sl.start for _, sl in self._tgt_slices]
+        U, V = self.U.split(sizes), self.V.split(sizes)
         out = self.b[None].expand(u.shape[0], self.L, self.D).clone()
         for ell, sl in self._tgt_slices:
             srcs = self.src_index[sl]                                   # [S]
             us = u[:, srcs, :]                                          # [B, S, M]
-            proj = torch.einsum("bsm,smr->bsr", us, self.V[sl])         # [B, S, r]
-            out[:, ell] = out[:, ell] + torch.einsum("bsr,sdr->bd", proj, self.U[sl])
+            proj = torch.einsum("bsm,smr->bsr", us, V[ell])             # [B, S, r]
+            out[:, ell] = out[:, ell] + torch.einsum("bsr,sdr->bd", proj, U[ell])
         return out
 
     def operator_fro2(self) -> Tensor:

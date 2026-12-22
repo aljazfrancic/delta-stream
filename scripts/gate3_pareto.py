@@ -79,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--test-frac", type=float, default=0.2)
     parser.add_argument("--no-learn-z0", action="store_true")
+    parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
+                        help="recorded: b starts at zero under Adam (every run before v1.1 "
+                             "check J). fitted: b at its exact minimiser, both variants.")
     parser.add_argument("--h5", type=Path, default=None,
                         help="Override residual-stream HDF5 (e.g. the untrained-model "
                              "store for the T4 reconstruction control; pair with the "
@@ -159,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             lambda_l1=lam, lambda_reg=args.lambda_reg, outer_iters=args.outer_iters,
             operator_steps=args.operator_steps, operator_lr=args.operator_lr,
             input_steps=args.input_steps, batch_size=args.batch_size,
+            fit_bias=args.bias == "fitted",
         )
         for vname, use_state in variants.items():
             run.log(f"=== {vname}  λ_L1={lam:g} ===")
@@ -191,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     stats = {
         "model": mcfg.get("name"), "device": device, "sae_repo": args.sae_repo,
         "dims": vars(dims), "lambdas": lambdas, "lambda_reg": args.lambda_reg,
-        "outer_iters": args.outer_iters, "sae_init_l0": sae_l0,
+        "outer_iters": args.outer_iters, "sae_init_l0": sae_l0, "bias": args.bias,
         "split_by": args.split_by,
         "n_train": len(train_idx), "n_test": len(test_idx),
         "rows": rows, "matched_l0_gaps": gaps,

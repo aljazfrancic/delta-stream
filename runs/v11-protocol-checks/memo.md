@@ -160,3 +160,110 @@ uninformative" (−0.20 both ways), G "not a matter of scale".
 One quantity is added to F's secondary, no-verdict part *after* seeing it. The aligned
 transfer came out high (0.62–0.87), and a rotation might produce some of that by itself, so
 the script now also scores the kernel under a Procrustes map fit with the prompts mispaired.
+
+---
+
+## Addendum J, 2026-12-22 — the per-layer baseline never reached its bias
+
+**Frozen before any fit with the corrected bias exists.**
+
+**What is wrong.** Every decoder here has an unpenalised per-depth bias `b`, there to carry the
+mean update. It starts at zero and Adam trains it for a fixed number of steps: 400 at rate 1e-2
+in the alternating fit, about 900 at 3e-3 in the frozen-source fits. That moves a coordinate by
+about 4 and 2.7 at most. The mean update at layer 0 has a coordinate of 9.4 on the primary
+model. Layer 0 has no sources, so the per-layer decoder can predict it with `b` alone and
+misses. The SSM has a second constant there, `C_0 z_0`, and reaches it. Part of every
+"SSM − per-layer" gap is therefore an optimisation artefact that has nothing to do with
+propagation.
+
+**Seen before this was frozen** (all from check E's first step and scratch simulation):
+
+- L1 dictionary, per layer: the per-layer decoders score R² = −0.7988 on layer 0, the SSM
+  −0.0044. Adam on `b_0` alone, no codes, reproduces −0.7988 exactly, so it holds for every
+  rank, dictionary, λ and seed of the 410m alternating fits.
+- That layer adds +0.021 to each of those gaps. Taking it out leaves the recorded L1
+  parameter-matched gap at −0.016 (solved codes −0.005) and the rank-matched one at +0.028
+  (+0.018); on the MLSAE dictionary, by subtraction, about −0.013 and +0.028.
+- Simulated layer-0 offset elsewhere: untrained 410m 0.000, Pythia-160m 0.001, frozen-source
+  fits on 410m 0.032 at the recorded batch size. Not simulated: 70m, GPT-2, Qwen2.
+- Layer 23 also has 18 mean coordinates above 4. Its share has not been measured.
+
+So the expected reading of J1 is "no margin", and nothing below is blind to that.
+
+**Procedure.** `--bias fitted`: `b` starts at the train split's per-depth mean and is set to its
+exact minimiser (current value + mean residual) after every operator phase, and at the end of a
+frozen-source fit. Same rule for every decoder. All else as recorded: rank, λ, step budgets,
+seeds, splits, 100-step held-out codes. `scripts/run_v11_fitted_bias.sh`.
+
+Check E2 (deep refit) had not started. It would have trained all arms with the faulty bias, so it
+is stopped and run with the fitted one instead. E1 stands as run; **E's rows are read on the four
+fitted-bias cells** (solved codes and deep refit, two dictionaries), with the recorded-bias E1
+cells reported beside them. Check I runs both ways.
+
+### J1 — parameter-matched gap (SSM rank 32 − per-layer rank 64), λ = 1, seed 0
+
+Answers resampled; MLSAE and trained-L1 dictionaries.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **margin stands** | both intervals above 0 | The corrected number replaces +0.008. |
+| **no margin** | neither interval above 0 | The +0.008 leaves the abstract, introduction, contributions and conclusion. The paper says that at equal parameters a per-layer decoder reconstructs as well or better, and gives the size. The readings built on the margin (learned, present at 24 layers and not at 12) go with it. |
+| **dictionary-dependent** | one of the two | Reported per dictionary; out of the abstract. |
+
+### J2 — rank-matched gap (SSM rank 32 − per-layer rank 32), same fits
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **gain stands, corrected** | both intervals above 0 | The corrected value replaces +0.049 everywhere, with the recorded value and the reason in §6.1 and the appendix. |
+| **gain falls** | otherwise | The reconstruction headline is withdrawn. |
+
+**Three refits** (seeds 0–2) of both gaps on the MLSAE dictionary; **object-disjoint split**; the
+**trained-TopK dictionary**; the **λ sweep** (0.3–30): corrected values replace recorded ones, no
+row. **Long fits** (30 outer iterations instead of 10, both dictionaries): if either gap changes
+sign, the paper says the gap depends on training length and leads with neither.
+
+### J3 — growth with depth (Pythia, 6 / 12 / 24 layers, three seeds, λ = 1)
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **growth stands** | both steps positive, each with a Welch 95% interval above 0 | The section keeps its claim with corrected values. |
+| **growth falls** | otherwise | "Grows with depth" leaves the section title, abstract, introduction and conclusion; the series is reported as it is. |
+
+GPT-2-small and the Qwen2 prefix are refit too; a sign that flips is said to have flipped.
+
+### J4 — untrained share (410m and GPT-2-small, L1 dictionaries)
+
+Share = untrained / trained rank-matched gap, averaged over λ = 0.3, 1, 3, 10 as recorded.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **part of the gain is learned** | share < 0.8 on both networks | The corrected shares replace 53% and 44%. |
+| **not shown to be learned** | share ≥ 0.8 on either | "About half learned" is withdrawn for that network, and from the abstract if it is the primary one. |
+
+### J5 — the CLT axes (frozen sources, λ_reg grid 0.1–10 for every model and size)
+
+| Claim | Stands if | Otherwise |
+|---|---|---|
+| CLT ahead at matched rank 32 | SSM − CLT interval below 0 with λ_reg chosen on validation | withdrawn or reversed as the interval says |
+| sample-efficiency flip | N = 300 interval above 0 **and** N = 1,244 interval below 0 | withdrawn; the N series is reported as it is |
+| SSM dominates the CLT to 19M parameters | SSM rank 64 ≥ CLT rank 32 in test R² | withdrawn |
+| per-layer decoder does as well at 4M and 8M | \|difference\| ≤ 0.01 at both | restated with the sign and size found |
+
+### Rebuilt inputs and gates
+
+The 6- and 12-layer stores were not on disk except Pythia-160m's. They are rebuilt from the
+recorded configs (`v11_top_confidence.py` for the 70m prompt set, a step once done by hand).
+Gate, per model: row counts equal the recorded ones, and the per-layer rank-32 decoder **with the
+recorded bias** reproduces its recorded test R² to 2e-3. A model whose gate fails is reported as
+a rebuild, not as a correction.
+
+### Not refit
+
+Everything read off the SSM alone: the operator spectrum and state path, the causal test, the
+probe, refit stability, checks F, G and H. The SSM's own fit reaches its means at layer 0.
+
+### A speed change
+
+`LowRankSSM.forward` and `ResidualWriteCLT.forward` now split their tensors along depth once.
+Outputs and gradients are bit-identical to the indexed form on GPU and CPU
+(`tests/test_forward_split.py`), about 6× and 3× faster.

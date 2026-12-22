@@ -60,6 +60,10 @@ class AltMinConfig:
     operator_lr: float = 1e-2
     input_steps: int = 25  # FISTA steps per outer iteration (operators fixed)
     batch_size: int | None = None  # examples per minibatch (None → full batch)
+    # Start b at the per-depth mean and reset it to its exact minimiser after every operator
+    # phase. Off in every run before v1.1 check J: there b starts at zero and Adam moves a
+    # coordinate by at most ~lr per step, which can leave it short of the mean.
+    fit_bias: bool = False
 
 
 @dataclass
@@ -206,6 +210,19 @@ def evaluate(
     }
 
 
+@torch.no_grad()
+def refit_bias(model, u: Tensor, delta: Tensor, *, batch_size: int | None = None) -> None:
+    """Set the unpenalised per-depth bias ``model.b`` to its exact minimiser given the rest.
+
+    The squared loss is quadratic in ``b``, so the minimiser is the current value plus the
+    mean residual. Works for every decoder here with a ``b[L, D]`` and ``forward(u)``.
+    """
+    total = torch.zeros_like(model.b)
+    for sl in _batches(u.shape[0], batch_size):
+        total += (delta[sl].to(total.device) - model(u[sl].to(total.device))).sum(0)
+    model.b += total / u.shape[0]
+
+
 def alternating_minimize(
     model: LowRankSSM,
     u_init: Tensor,
@@ -229,6 +246,9 @@ def alternating_minimize(
     u = u_init.to(device).clone()
     delta = delta.to(device)
     n = u.shape[0]
+    if cfg.fit_bias:
+        with torch.no_grad():
+            model.b.copy_(delta.mean(0))
     opt = torch.optim.Adam(model.parameters(), lr=cfg.operator_lr)
     lip = 1.0
     history: list[dict[str, float]] = []
@@ -254,6 +274,8 @@ def alternating_minimize(
             lam_state = cfg.lambda_reg if cfg.lambda_reg_state is None else cfg.lambda_reg_state
             (lam_state * state_fro2 + cfg.lambda_reg * feed_fro2).backward()
             opt.step()
+        if cfg.fit_bias:
+            refit_bias(model, u, delta, batch_size=cfg.batch_size)
 
         # --- input update: FISTA on {u_ℓ}, operators fixed ---
         _set_requires_grad(model, False)

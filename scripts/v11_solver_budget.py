@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.1 checks E and I — do the reconstruction gaps depend on how far the LASSO is solved?
+"""v1.1 checks E, I and J — do the reconstruction gaps depend on how far the LASSO is solved?
 
 The recorded evaluation infers held-out codes with 100 FISTA steps from the SAE codes. This
 script scores the same frozen operators with the codes solved to a certified duality gap,
@@ -15,6 +15,8 @@ Modes (criteria: ``runs/v11-protocol-checks/memo.md``, frozen before any run):
   instead of 25, all arms refit. Check E2.
 * ``--n-layers 12`` — both fits restricted to the first 12 layers. Check I: its gap is
   compared, at the same layers, with the 24-layer fit's.
+* ``--bias fitted`` — every arm refit with its bias at the exact minimiser instead of under
+  Adam from zero. Check J. ``--no-solve`` stops at the recorded 100-step codes.
 
 Per-example, per-layer sums of squares go to ``tables/ss_by_layer.npz`` (git-ignored); the
 tracked tables hold the summaries, with example- and answer-clustered intervals.
@@ -34,7 +36,12 @@ from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.decompose import AltMinConfig, alternating_minimize, infer_inputs
 from layer_dynamics.diagnostics.bootstrap import cluster_ratio_ci, paired_gap_ci
 from layer_dynamics.diagnostics.code_solver import ReducedLasso
-from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
+from layer_dynamics.diagnostics.dataset import (
+    deltas,
+    entity_split_idx,
+    load_residual_stream,
+    train_test_split_idx,
+)
 from layer_dynamics.runlog import init_run
 from layer_dynamics.ssm import LowRankSSM, SSMDims
 
@@ -51,6 +58,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ssm-checkpoint", type=Path, default=None,
                         help="Run dir with the rebuilt SSM checkpoint (recorded fit only; "
                              "omit to refit the SSM too).")
+    parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded")
+    parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(ARMS))
+    parser.add_argument("--no-solve", action="store_true",
+                        help="Score the recorded 100-step codes only.")
+    parser.add_argument("--h5", type=Path, default=None,
+                        help="Residual store (default: the config model's).")
+    parser.add_argument("--split-by", choices=["random", "object"], default="random")
     parser.add_argument("--gate", type=str, nargs="*", default=[], metavar="ARM=R2")
     parser.add_argument("--gate-tol", type=float, default=1e-4)
     parser.add_argument("--n-layers", type=int, default=None)
@@ -68,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     name = run.config["model"]["name"]
     lam = args.lambda_l1
+    if args.bias == "fitted" and args.ssm_checkpoint is not None:
+        parser.error("--bias fitted refits every arm; drop --ssm-checkpoint")
 
     z = np.load(args.sources_npz)
     alive_count = z["alive_count"]
@@ -75,14 +91,18 @@ def main(argv: list[str] | None = None) -> int:
     width = int(alive_count[:n_l].max())
     u0 = torch.from_numpy(z["u"][:, :n_l, :width])
     alive = torch.from_numpy(z["feat_index"][:n_l, :width] >= 0)
-    rs, _, _ = load_residual_stream(Path("data") / name / "residual_stream.h5")
+    rs, _, _ = load_residual_stream(args.h5 or Path("data") / name / "residual_stream.h5")
     delta = torch.from_numpy(deltas(rs))[:, :n_l]
-    tr, te = train_test_split_idx(len(delta), test_frac=0.2, seed=args.seed)
+    pq = Path("data") / name / "filtered_triples.parquet"
+    if args.split_by == "random":
+        tr, te = train_test_split_idx(len(delta), test_frac=0.2, seed=args.seed)
+    else:
+        tr, te = entity_split_idx(len(delta), pq, args.split_by, test_frac=0.2, seed=args.seed)
     d_te, u_te = delta[te], u0[te]
     ss_tot = ((d_te - d_te.mean(0, keepdim=True)) ** 2).sum(2).numpy()          # [n, L]
-    triples = pd.read_parquet(Path("data") / name / "filtered_triples.parquet")
-    answers = triples["object"].astype(str).to_numpy()[te]
-    run.log(f"sources {tuple(u0.shape)}, alive {int(alive.sum())}, fit={args.fit}")
+    answers = pd.read_parquet(pq)["object"].astype(str).to_numpy()[te]
+    run.log(f"sources {tuple(u0.shape)}, alive {int(alive.sum())}, fit={args.fit}, "
+            f"bias={args.bias}, λ={lam:g}, split {len(tr)}/{len(te)} by {args.split_by}")
 
     def deep_solver(model, u, d):
         red = ReducedLasso(model, alive)
@@ -97,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
                            use_state=use_state, seed=args.seed).to(dev)
         cfg = AltMinConfig(lambda_l1=lam, lambda_reg=1e-4, outer_iters=args.outer_iters,
                            operator_steps=40, operator_lr=1e-2, input_steps=25,
-                           batch_size=args.batch_size)
+                           batch_size=args.batch_size, fit_bias=args.bias == "fitted")
         res = alternating_minimize(model, u0[tr], delta[tr], cfg, log=run.log,
                                    input_solver=deep_solver if args.fit == "deep" else None)
         for p in model.parameters():
@@ -129,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
 
     gates = {g.split("=")[0]: float(g.split("=")[1]) for g in args.gate}
     ss, rows, solves, gate_out, train_loss = {}, [], {}, {}, {}
-    for arm in ARMS:
+    for arm in args.arms:
         run.log(f"=== {arm} ===")
         ck = args.ssm_checkpoint
         if arm == "ssm_r32" and args.fit == "recorded" and ck is not None:
@@ -156,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
                 if not gate_out[arm]["ok"]:
                     run.save_json("tables/gate_failed.json", gate_out)
                     raise SystemExit(f"gate failed for {arm}")
+            run.log(f"  recorded-budget codes: R² {r2:+.4f}")
+        if args.no_solve:
+            del model
+            torch.cuda.empty_cache()
+            continue
 
         red = ReducedLasso(model, alive)
         kept = {m: torch.zeros_like(u_te) for m in args.marks}
@@ -188,8 +213,10 @@ def main(argv: list[str] | None = None) -> int:
 
     gaps, by_layer = {}, []
     stages = [s for s in ["recorded", *map(str, args.marks), "solved"]
-              if all(f"{a}/{s}" in ss for a in ARMS)]
+              if all(f"{a}/{s}" in ss for a in args.arms)]
     for gname, (a, b) in GAPS.items():
+        if not {a, b} <= set(args.arms):
+            continue
         for s in stages:
             sa, sb = ss[f"{a}/{s}"], ss[f"{b}/{s}"]
             gaps[f"{gname}/{s}"] = {
@@ -210,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     pd.DataFrame(by_layer).to_csv(run.path("tables/gap_by_layer.csv"), index=False)
     run.save_json("tables/solver_budget.json", {
         "sources": str(args.sources_npz), "fit": args.fit, "n_layers": n_l,
+        "bias": args.bias, "seed": args.seed, "split_by": args.split_by,
+        "arms": {r["arm"]: r["r2"] for r in rows if r["codes"] == "recorded"},
         "lambda_l1": lam, "tol": args.tol, "deep_steps": args.deep_steps,
         "alive_slots": int(alive.sum()), "slots": int(alive.numel()),
         "gates": gate_out, "solves": solves, "gaps": gaps, "train_loss": train_loss})

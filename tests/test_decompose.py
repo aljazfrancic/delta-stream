@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
 
 from layer_dynamics.decompose import (
@@ -10,6 +11,7 @@ from layer_dynamics.decompose import (
     alternating_minimize,
     evaluate,
     infer_inputs,
+    refit_bias,
     soft_threshold,
 )
 from layer_dynamics.ssm import LowRankSSM, SSMDims, reconstruction_r2
@@ -209,3 +211,41 @@ def test_infer_inputs_freezes_and_restores_operators():
     for n, p in m.named_parameters():
         assert torch.equal(p, before[n]), f"operator {n} changed during infer_inputs"
     assert [p.requires_grad for p in m.parameters()] == flags_before
+
+
+def test_fitted_bias_reaches_the_mean_that_adam_cannot():
+    """v1.1 check J: a mean far from zero is out of reach of a few Adam steps from zero."""
+    d = SSMDims(n_layers=3, d_model=8, d_input=5, d_state=2, rank=2)
+    delta = torch.randn(64, 3, 8, generator=torch.Generator().manual_seed(0)) * 0.1 + 9.0
+    u = torch.zeros(64, 3, 5)                                   # no codes: only b can act
+    out = {}
+    for flag in (False, True):
+        m = LowRankSSM(d, seed=0, use_state=False)
+        cfg = AltMinConfig(lambda_l1=1e6, outer_iters=2, operator_steps=10, input_steps=1,
+                           batch_size=16, fit_bias=flag)
+        alternating_minimize(m, u, delta, cfg)
+        out[flag] = m.b.detach().clone()
+    assert torch.allclose(out[True], delta.mean(0), atol=1e-4)
+    assert (delta.mean(0) - out[False]).min() > 5.0
+
+
+@pytest.mark.parametrize("use_state", [True, False])
+def test_refit_bias_is_the_exact_minimiser(use_state):
+    d = SSMDims(n_layers=3, d_model=6, d_input=5, d_state=2, rank=2)
+    g = torch.Generator().manual_seed(1)
+    m = LowRankSSM(d, seed=0, use_state=use_state)
+    u, delta = torch.randn(40, 3, 5, generator=g), torch.randn(40, 3, 6, generator=g) + 2
+    refit_bias(m, u, delta, batch_size=7)
+    with torch.no_grad():
+        assert (delta - m(u)).mean(0).abs().max() < 1e-5
+
+
+def test_refit_bias_works_for_the_residual_write_clt():
+    from layer_dynamics.clt import ResidualWriteCLT
+
+    g = torch.Generator().manual_seed(2)
+    m = ResidualWriteCLT(3, 6, 5, 2)
+    u, delta = torch.randn(40, 3, 5, generator=g), torch.randn(40, 3, 6, generator=g) - 3
+    refit_bias(m, u, delta, batch_size=16)
+    with torch.no_grad():
+        assert (delta - m(u)).mean(0).abs().max() < 1e-5

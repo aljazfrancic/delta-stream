@@ -249,3 +249,39 @@ def test_refit_bias_works_for_the_residual_write_clt():
     refit_bias(m, u, delta, batch_size=16)
     with torch.no_grad():
         assert (delta - m(u)).mean(0).abs().max() < 1e-5
+
+
+def _keep_best_problem():
+    torch.manual_seed(0)
+    u = torch.rand(24, 4, 6) * (torch.rand(24, 4, 6) < 0.4)
+    delta = torch.randn(24, 4, 5) * 0.1 + u @ torch.randn(6, 5)
+    return u, delta
+
+
+def _keep_best_fit(lr, iters, keep_best):
+    u, delta = _keep_best_problem()
+    model = LowRankSSM(SSMDims(4, 5, 6, 2, 2), seed=0)
+    cfg = AltMinConfig(lambda_l1=0.05, outer_iters=iters, operator_steps=10, operator_lr=lr,
+                       input_steps=5, fit_bias=True, keep_best=keep_best)
+    return model, alternating_minimize(model, u, delta, cfg)
+
+
+def test_keep_best_is_the_last_iterate_of_a_monotone_fit():
+    m0, r0 = _keep_best_fit(1e-2, 4, False)
+    losses = [h["loss"] for h in r0.history]
+    assert all(b < a for a, b in zip(losses, losses[1:], strict=False))
+    m1, r1 = _keep_best_fit(1e-2, 4, True)
+    assert r1.best_iter == 4 and r0.best_iter is None
+    torch.testing.assert_close(r0.u, r1.u, rtol=0, atol=0)
+    for a, b in zip(m0.parameters(), m1.parameters(), strict=True):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+
+def test_keep_best_returns_the_lowest_loss_of_a_diverging_fit():
+    model, res = _keep_best_fit(3.0, 6, True)
+    losses = [h["loss"] for h in res.history[1:]]
+    assert losses[-1] > min(losses)
+    assert res.best_iter == 1 + int(np.argmin(losses))
+    u, delta = _keep_best_problem()
+    got = evaluate(model, res.u, delta, lambda_l1=0.05, lambda_reg=1e-4)["loss"]
+    assert got == pytest.approx(min(losses), rel=1e-4)

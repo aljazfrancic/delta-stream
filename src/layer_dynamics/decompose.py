@@ -64,6 +64,10 @@ class AltMinConfig:
     # phase. Off in every run before v1.1 check J: there b starts at zero and Adam moves a
     # coordinate by at most ~lr per step, which can leave it short of the mean.
     fit_bias: bool = False
+    # Return the outer iterate with the lowest training loss instead of the last one, and stop
+    # at a non-finite one. For fits that can diverge (v1.1 check N2, amendment); the same as
+    # the last iterate whenever the loss falls monotonically.
+    keep_best: bool = False
 
 
 @dataclass
@@ -73,6 +77,7 @@ class AltMinResult:
     u: Tensor  # [N, L, M] refined inputs on the model device
     history: list[dict[str, float]] = field(default_factory=list)
     lipschitz: float = 1.0  # final backtracking Lipschitz estimate (reuse for held-out)
+    best_iter: int | None = None  # the iterate returned, with keep_best
 
 
 def _batches(n: int, batch_size: int | None) -> Iterator[slice]:
@@ -125,6 +130,8 @@ def _fista(
             if f_next <= q + 1e-6:
                 break
             lip *= eta_inc
+            if not lip < 1e30:  # a NaN never satisfies the bound: fail instead of looping
+                raise FloatingPointError("FISTA found no step size: the fit has diverged")
         t_next = 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * t * t))
         y = u_next + ((t - 1.0) / t_next) * (u_next - u)
         u, t = u_next, t_next
@@ -257,6 +264,7 @@ def alternating_minimize(
                     batch_size=cfg.batch_size)
     rec0["iter"] = 0
     history.append(rec0)
+    best: tuple[float, int, dict[str, Tensor], Tensor, float] | None = None
     if log:
         log(f"  init      loss={rec0['loss']:.3e} recon={rec0['recon']:.3e} "
             f"R²={rec0['r2']:+.3f} L0={rec0['l0']:.3f}")
@@ -279,12 +287,17 @@ def alternating_minimize(
 
         # --- input update: FISTA on {u_ℓ}, operators fixed ---
         _set_requires_grad(model, False)
-        if input_solver is not None:
-            u.copy_(input_solver(model, u, delta))
-        else:
-            for sl in _batches(n, cfg.batch_size):
-                u[sl], lip = _fista(model, u[sl], delta[sl], lambda_l1=cfg.lambda_l1,
-                                    n_steps=cfg.input_steps, lipschitz=lip)
+        try:
+            if input_solver is not None:
+                u.copy_(input_solver(model, u, delta))
+            else:
+                for sl in _batches(n, cfg.batch_size):
+                    u[sl], lip = _fista(model, u[sl], delta[sl], lambda_l1=cfg.lambda_l1,
+                                        n_steps=cfg.input_steps, lipschitz=lip)
+        except FloatingPointError:
+            if best is None:
+                raise
+            break
         _set_requires_grad(model, True)
 
         rec = evaluate(model, u, delta, lambda_l1=cfg.lambda_l1, lambda_reg=cfg.lambda_reg,
@@ -295,5 +308,19 @@ def alternating_minimize(
             log(f"  iter {it:>3} loss={rec['loss']:.3e} recon={rec['recon']:.3e} "
                 f"R²={rec['r2']:+.3f} L0={rec['l0']:.3f} |b|={rec['b_norm']:.2f} "
                 f"|D|={rec['op_D']:.2f}")
+        if cfg.keep_best:
+            if not math.isfinite(rec["loss"]):
+                break
+            if best is None or rec["loss"] < best[0]:
+                state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                best = (rec["loss"], it, state, u.cpu().clone(), lip)
 
+    if best is not None:
+        _, best_iter, state, u_best, lip = best
+        model.load_state_dict(state)
+        u.copy_(u_best)
+        _set_requires_grad(model, True)
+        if log:
+            log(f"  kept iterate {best_iter} of {len(history) - 1}")
+        return AltMinResult(u=u, history=history, lipschitz=lip, best_iter=best_iter)
     return AltMinResult(u=u, history=history, lipschitz=lip)

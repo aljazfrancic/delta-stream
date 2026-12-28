@@ -82,12 +82,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded")
     parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=DEFAULT_ARMS)
     parser.add_argument("--scramble-depths", action="store_true")
+    parser.add_argument("--keep-best", action="store_true",
+                        help="keep the outer iterate with the lowest training loss")
     parser.add_argument("--no-solve", action="store_true",
                         help="Score the recorded 100-step codes only.")
     parser.add_argument("--h5", type=Path, default=None,
                         help="Residual store (default: the config model's).")
     parser.add_argument("--split-by", default="random",
                         choices=["random", "object", "relation_template"])
+    parser.add_argument("--split-seed", type=int, default=None,
+                        help="Seed of the train/test split. Default: --seed, so fits at two "
+                             "seeds differ in their split as well as their initial weights.")
     parser.add_argument("--gate", type=str, nargs="*", default=[], metavar="ARM=R2")
     parser.add_argument("--gate-tol", type=float, default=1e-4)
     parser.add_argument("--n-layers", type=int, default=None)
@@ -117,10 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     rs, _, _ = load_residual_stream(args.h5 or Path("data") / name / "residual_stream.h5")
     delta = torch.from_numpy(deltas(rs))[:, :n_l]
     pq = Path("data") / name / "filtered_triples.parquet"
+    split_seed = args.seed if args.split_seed is None else args.split_seed
     if args.split_by == "random":
-        tr, te = train_test_split_idx(len(delta), test_frac=0.2, seed=args.seed)
+        tr, te = train_test_split_idx(len(delta), test_frac=0.2, seed=split_seed)
     else:
-        tr, te = entity_split_idx(len(delta), pq, args.split_by, test_frac=0.2, seed=args.seed)
+        tr, te = entity_split_idx(len(delta), pq, args.split_by, test_frac=0.2, seed=split_seed)
     if args.scramble_depths:
         u0, delta = scramble_depths(u0, delta, [tr, te], args.seed)
     d_te, u_te = delta[te], u0[te]
@@ -143,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
                            use_state=use_state, tie_output=tied, seed=args.seed).to(dev)
         cfg = AltMinConfig(lambda_l1=lam, lambda_reg=1e-4, outer_iters=args.outer_iters,
                            operator_steps=40, operator_lr=1e-2, input_steps=25,
-                           batch_size=args.batch_size, fit_bias=args.bias == "fitted")
+                           batch_size=args.batch_size, fit_bias=args.bias == "fitted",
+                           keep_best=args.keep_best)
         res = alternating_minimize(model, u0[tr], delta[tr], cfg, log=run.log,
                                    input_solver=deep_solver if args.fit == "deep" else None)
         for p in model.parameters():
@@ -263,8 +270,9 @@ def main(argv: list[str] | None = None) -> int:
     pd.DataFrame(by_layer).to_csv(run.path("tables/gap_by_layer.csv"), index=False)
     run.save_json("tables/solver_budget.json", {
         "sources": str(args.sources_npz), "fit": args.fit, "n_layers": n_l,
-        "bias": args.bias, "seed": args.seed, "split_by": args.split_by,
-        "scramble_depths": args.scramble_depths,
+        "bias": args.bias, "seed": args.seed, "split_seed": split_seed,
+        "split_by": args.split_by,
+        "scramble_depths": args.scramble_depths, "keep_best": args.keep_best,
         "arms": {r["arm"]: r["r2"] for r in rows if r["codes"] == "recorded"},
         "lambda_l1": lam, "tol": args.tol, "deep_steps": args.deep_steps,
         "alive_slots": int(alive.sum()), "slots": int(alive.numel()),

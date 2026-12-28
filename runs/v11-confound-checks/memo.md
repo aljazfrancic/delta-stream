@@ -177,3 +177,49 @@ repeated. No threshold above will be adjusted after the fact.
 steps are skipped. Then `scripts/v11_confound_summary.py`.
 
 ---
+
+## Addendum A — "three refits" (2026-12-29, 00:10, written before its runs)
+
+**Found while running N1.** `v11_solver_budget.py` and, since version 1.0, `gate3_pareto.py` take the train/test
+split and the initial weights from the same `--seed`. The "three refits" behind every ± on a reconstruction
+gap (tab. 2, tab. 6, fig. 6, the Welch intervals of the depth series, the recorded values beside them) are
+therefore three fits that differ in **split and initialisation**. Read off the saved `ss_tot` arrays: the test sets of seeds 0,
+1 and 2 differ on all models. Within a seed every arm has the same split, so no gap is affected, and N1 pairs tied, untied and
+per-layer fits seed by seed. The stability statistic (`step4_sanity.py`, `phase4_checkpoint.py`) keeps the split
+fixed and is not affected. The transcoder refits of X1 keep it fixed as well.
+
+**Fixed in the text regardless:** these are called three fits, each with its own split and initialisation. The sentence that the
+sign of the equal-parameter margin changes "from one refit to the next, so what separates the arms is the fit" goes.
+
+**Added, descriptive, no row:** seeds 1 and 2 of all three arms on the seed-0 split, MLSAE dictionary
+(`--split-seed 0`, `run_v11_fixed_split.sh`), to say how much of the spread is refitting alone. Seen when this was
+written: `tied-mlsae-s0` (R² 0.8281 against 0.8296 per-layer and 0.8758 untied), the template runs of the 410m
+model and its first untrained copy.
+
+**Also added, descriptive:** the gauge analysis (fig. 11), which the plan above listed as not repeated, on the corrected fits. A first
+pass over the seed 0–2 fits of check J gave match@0.7 0.277 (write directions) and 0.190 (gauge-invariant), but those fits
+differ in their split. The figure uses the fixed-split refits.
+
+**Where it ran.** The refits of X1 on Pythia-160m, GPT-2-small and Qwen2 run on the CPU, as their first fits did
+in check J, with the commands of the `gpu` lane. The other two models run on the GPU, as before.
+
+## Addendum B — the scrambled MLSAE fit diverged (2026-12-29, before any rerun)
+
+**What happened.** The frozen recipe of N2 diverged on the scrambled MLSAE data. Training R² rose to 0.885 at outer iteration 6,
+fell to 0.686 at 7 and was −9×10⁹ at 10 (`|b|` 66 → 1.3×10⁷). The run was stopped before it was scored; its training curve is in
+`runs/2026-12-29-v11h-scrambled-mlsae/tables/diverged_training.csv`. Read by the frozen rule, such a fit would give a ratio far below 0.2 and so
+"needs cross-layer structure", the row that favours the paper. A diverged fit says nothing about the data, so that row is not taken from it.
+
+**Has this touched a recorded number?** No. Of the 114 fits with a stored loss history (checks E, J, M, N1), 113 have a loss that falls at every
+iteration; the other (`v11e-p160-s0`, baseline arm) rises by 0.05% in its last one.
+
+**Amended procedure for N2 and V, MLSAE.** Same recipe, seed and scramble; both arms keep the outer iterate with the lowest *training*
+loss (`--keep-best`), which returns the last iterate, bit for bit, on a fit whose loss falls monotonically. The L1 fit runs as frozen, and gets the same
+treatment only if its loss rises too. Thresholds are unchanged. Two additions:
+
+* If the kept state-space iterate is `b` < 10, the ratio is also taken against a real pair stopped at `b`. A row is
+  reached only if both ratios are in it; otherwise "partial".
+* A second scrambled MLSAE fit (other initial weights and scramble, same split) is descriptive.
+
+**Seen when this was written:** the training curve above (0.885 at iteration 6; the real fit has 0.887 there), and for the scrambled L1 fit the training R² of its first
+two iterations. No held-out number of any scrambled fit.

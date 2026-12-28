@@ -61,9 +61,12 @@ class LowRankSSM(nn.Module):
     """
 
     def __init__(self, dims: SSMDims, *, learn_z0: bool = True, init_scale: float = 0.02,
-                 seed: int = 0, use_state: bool = True):
+                 seed: int = 0, use_state: bool = True, tie_output: bool = False):
         super().__init__()
+        if tie_output and not use_state:
+            raise ValueError("tie_output needs the state path (use_state=True)")
         self.dims = dims
+        self.tie_output = tie_output
         # use_state=False ablates the cross-layer state chain (A,B,C drop out of the
         # forward), leaving Δ_ℓ ≈ b_ℓ + D_ℓ u_ℓ — the per-layer sparse-dictionary
         # baseline for the Gate-3 Pareto (a per-layer SAE on Δ_ℓ, same optimiser/L1
@@ -83,6 +86,12 @@ class LowRankSSM(nn.Module):
         self.C2 = nn.Parameter(_factor(L, dz, D, r, s, g))
         self.D1 = nn.Parameter(_factor(L, D, M, r, s, g))
         self.D2 = nn.Parameter(_factor(L, M, D, r, s, g))
+        if tie_output:
+            # v1.1 check N: C_ℓ writes through D_ℓ's output factor, so a layer's prediction
+            # lies in the same r dimensions (plus b) as the per-layer decoder's; untied, the
+            # state path adds up to r more. One parameter under two names: every reader of
+            # C1 (penalty, solver, readouts) works unchanged.
+            self.C1 = self.D1
         self.b = nn.Parameter(torch.zeros(L, D))
         z0 = torch.zeros(dz)
         self.z0 = nn.Parameter(z0) if learn_z0 else None

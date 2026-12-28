@@ -323,3 +323,107 @@ def clt_axis_verdicts(matched_rank: dict, n300: dict, n1244: dict, ssm_r64: floa
         "ssm_dominates_to_19M": "stands" if ssm_r64 >= clt_r32 else "withdrawn",
         "width_does_as_well": "stands" if max(abs(width_4m), abs(width_8m)) <= 0.01
         else "restated"}
+
+
+# --- Third round (N–X): thresholds fixed in runs/v11-confound-checks/memo.md ----------------
+# check -> (high, low, row if every value >= high, row if every value <= low); else "partial"
+THREE_WAY = {
+    "N1": (0.8, 0.2, "cross-layer path", "output dimension"),
+    "N2": (0.8, 0.2, "needs no cross-layer structure", "needs cross-layer structure"),
+    "O": (0.9, 0.5, "insensitive to feature identity", "feature identity matters"),
+    "P1": (0.8, 0.5, "mostly between templates", "mostly within templates"),
+    "P3": (0.8, 0.5, "carries to new templates", "template-specific"),
+    "R": (0.9, 0.5, "approximately shared", "not shared"),
+}
+
+
+def three_way(check: str, values: list[float]) -> str:
+    """The row of a check whose cells are all shares: every cell has to agree."""
+    high, low, if_high, if_low = THREE_WAY[check]
+    if not values:
+        return "incomplete"
+    if min(values) >= high:
+        return if_high
+    if max(values) <= low:
+        return if_low
+    return "partial"
+
+
+def within_template_learned_verdict(trained: float, untrained: list[float]) -> dict:
+    """P2: AR R² on template residuals, untrained over trained."""
+    share = max(untrained) / trained
+    return {"share": share, "verdict": "within-template part is partly learned" if share <= 0.8
+            else "not shown to be learned"}
+
+
+def first_order_verdict(kstar: list[int]) -> dict:
+    """P4: k* per depth on template residuals."""
+    share = float(np.mean(np.asarray(kstar) <= 2))
+    return {"share_at_most_2": share, "verdict": "first-order within templates" if share >= 0.8
+            else "longer memory within templates"}
+
+
+def band_template_verdict(matrix: dict[str, dict[str, float]]) -> str:
+    """P5: the cross-band table on template residuals."""
+    off = [(matrix[f][e], matrix[e][e]) for f in matrix for e in matrix if f != e]
+    if all(v <= 0 for v, _ in off):
+        return "bands differ within templates too"
+    if any(v >= 0.5 * own for v, own in off):
+        return "partly a template effect"
+    return "partial"
+
+
+def crossclass_verdict(matrix: dict[str, dict[str, float]]) -> dict:
+    """Q1: cross-class transfer of the decomposition with the intercept refit."""
+    within = float(np.mean([matrix[c][c] for c in matrix]))
+    cross = float(np.mean([matrix[a][b] for a in matrix for b in matrix if a != b]))
+    return {"within": within, "cross": cross, "ratio": cross / within,
+            "verdict": "class-specific" if cross <= 0.2 * within else "withdrawn"}
+
+
+def class_or_template_verdict(within: float, other_template: float, other_class: float) -> dict:
+    """Q2: kernels from the same class at large, from its other templates, from other classes."""
+    t, c = other_template / within, other_class / within
+    if t <= 0 or c > 0.5 * t:
+        v = "not class-specific"
+    elif t >= 0.5:
+        v = "class-specific"
+    else:
+        v = "partial"
+    return {"other_templates_ratio": t, "other_class_ratio": c, "verdict": v}
+
+
+def reference_verdict(reference: float, statistic: float) -> str:
+    """S: is the trained–untrained map correlation as high as Null 2's?"""
+    return "uninformative" if reference >= statistic - 0.05 else "informative"
+
+
+def reach_verdict(drops: list[float], drops_confident: list[float], *,
+                  threshold: float = 0.20) -> str:
+    """T: does removing the SAE latent itself from the state reach the screen's threshold?"""
+    if max(drops + drops_confident) >= threshold:
+        return "a single latent is load-bearing"
+    return "the null extends to the latent itself"
+
+
+def state_path_verdict(ratio_gap2: list[float], tau: list[float]) -> str:
+    """V: do fits to data without cross-layer structure decay like the real ones (K2's band)?"""
+    inside = [0.35 <= r <= 0.60 and 1.0 <= t <= 1.5 for r, t in zip(ratio_gap2, tau, strict=True)]
+    if all(inside):
+        return "decay is a property of the fit"
+    return "decay needs the data" if not any(inside) else "partial"
+
+
+def refit_lead_verdict(gaps: list[float]) -> dict:
+    """X1: SSM − transcoder over refits on one split, 95% t interval."""
+    x = np.asarray(gaps, float)
+    half = float(stats.t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)))
+    lo, hi = float(x.mean()) - half, float(x.mean()) + half
+    v = "transcoder ahead" if hi < 0 else ("SSM ahead" if lo > 0 else "not separated over refits")
+    return {"mean": float(x.mean()), "ci_lo": lo, "ci_hi": hi, "n": len(x), "verdict": v}
+
+
+def same_size_verdict(per_layer_r2: float, clt_r2: float) -> str:
+    """X2: a per-layer decoder with the transcoder's parameter count against the transcoder."""
+    return ("matched by a per-layer decoder of its size" if per_layer_r2 >= clt_r2 - 0.01
+            else "its cross-layer terms add")

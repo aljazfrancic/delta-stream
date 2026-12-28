@@ -20,6 +20,13 @@ Gate-2 "circuit-general or -specific?" question that Step 4 left blocked on data
         --rank 32 --lambda-l1 1.0 --outer-iters 10 --device cuda
 
 One fit per train class (3 fits), GPU freed between them.
+
+The recorded run scores a decomposition on another class with the *training* class's
+intercept ``b``, so its off-diagonal mixes "the operators do not carry over" with "the
+classes have different mean updates". ``--refit-bias`` (v1.1 check Q) adds two tables: the
+same operators with ``b`` refit on the target class's train codes, and the same again with
+the latents' decoders shuffled (:func:`shuffle_latents`), which says how much of a refitted
+score needs the fitted features at all.
 """
 
 from __future__ import annotations
@@ -31,9 +38,16 @@ import numpy as np
 import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
-from layer_dynamics.decompose import AltMinConfig, alternating_minimize, evaluate, infer_inputs
+from layer_dynamics.decompose import (
+    AltMinConfig,
+    alternating_minimize,
+    evaluate,
+    infer_inputs,
+    refit_bias,
+)
 from layer_dynamics.device import describe, resolve_device
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
+from layer_dynamics.diagnostics.decompose_sanity import shuffle_latents
 from layer_dynamics.runlog import init_run
 from layer_dynamics.saes_mlsae import load_cached_u
 from layer_dynamics.ssm import LowRankSSM, SSMDims
@@ -64,6 +78,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--test-frac", type=float, default=0.2)
     parser.add_argument("--no-learn-z0", action="store_true")
+    parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded",
+                        help="fitted: b at its exact minimiser during the fit (v1.1 check J).")
+    parser.add_argument("--refit-bias", type=int, default=0, metavar="ROUNDS",
+                        help="Rounds of codes → bias on the target class (0: recorded test only).")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -98,10 +116,14 @@ def main(argv: list[str] | None = None) -> int:
         lambda_l1=args.lambda_l1, lambda_reg=args.lambda_reg, outer_iters=args.outer_iters,
         operator_steps=args.operator_steps, operator_lr=args.operator_lr,
         input_steps=args.input_steps, batch_size=args.batch_size,
+        fit_bias=args.bias == "fitted",
     )
+    alive = (u_all != 0).any(0)
 
     # transfer matrix: fit on train class c, frozen-infer + R² on every class's test split
     matrix = {c: {} for c in classes}
+    refit = {c: {} for c in classes}
+    shuffled = {c: {} for c in classes}
     for c in classes:
         run.log(f"=== fit on '{c}' ({len(cls_train[c])} train) ===")
         u_tr = torch.from_numpy(u_all[cls_train[c]])
@@ -120,6 +142,25 @@ def main(argv: list[str] | None = None) -> int:
             tag = "within" if c == c2 else "cross "
             run.log(f"  {tag} {c} -> {c2}: test R²={ev['r2']:+.3f} L0={ev['l0']:.4f}")
             _free_cuda(u_te, d_te, u_fit)
+        if args.refit_bias:
+            def codes(u, d, *, _m=model, _lip=result.lipschitz):
+                return infer_inputs(_m, u, d, lambda_l1=cfg.lambda_l1,
+                                    n_steps=max(cfg.input_steps * 4, 80), lipschitz=_lip,
+                                    batch_size=cfg.batch_size).cpu()
+
+            for tag, table in (("bias refit", refit), ("bias refit, latents shuffled", shuffled)):
+                if table is shuffled:
+                    shuffle_latents(model, alive, args.seed)
+                for c2 in classes:
+                    u2, d2, u_te, d_te = (torch.from_numpy(a[i[c2]]) for i in (cls_train, cls_test)
+                                          for a in (u_all, delta_all))
+                    with torch.no_grad():
+                        model.b.copy_(d2.mean(0))
+                    for _ in range(args.refit_bias):
+                        refit_bias(model, codes(u2, d2), d2, batch_size=cfg.batch_size)
+                    table[c][c2] = evaluate(model, codes(u_te, d_te), d_te,
+                                            batch_size=cfg.batch_size)["r2"]
+                    run.log(f"  {tag}: {c} -> {c2}: test R²={table[c][c2]:+.3f}")
         _free_cuda(model, result, u_tr, d_tr)
 
     within = [matrix[c][c] for c in classes]
@@ -128,7 +169,10 @@ def main(argv: list[str] | None = None) -> int:
     run.save_json("tables/crossclass.json", {
         "model": mcfg.get("name"), "classes": classes, "matrix": matrix,
         "within_mean": float(np.mean(within)), "cross_mean": float(np.mean(cross)),
-        "retention": retention, "dims": vars(dims), "hyperparams": cfg.__dict__,
+        "retention": retention, "bias": args.bias,
+        "matrix_bias_refit": refit if args.refit_bias else None,
+        "matrix_bias_refit_shuffled": shuffled if args.refit_bias else None,
+        "dims": vars(dims), "hyperparams": cfg.__dict__,
     })
 
     print(f"\n=== Phase 4 cross-class transfer ({mcfg.get('name')}) ===")

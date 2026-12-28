@@ -17,6 +17,11 @@ Modes (criteria: ``runs/v11-protocol-checks/memo.md``, frozen before any run):
   compared, at the same layers, with the 24-layer fit's.
 * ``--bias fitted`` — every arm refit with its bias at the exact minimiser instead of under
   Adam from zero. Check J. ``--no-solve`` stops at the recorded 100-step codes.
+* ``--arms ssm_r32_tied`` — the SSM with its state writing through the feedthrough's output
+  factor, so it has the per-layer decoder's output dimension. Check N
+  (``runs/v11-confound-checks/memo.md``).
+* ``--scramble-depths`` — codes and updates permuted together across examples, independently
+  at each depth: every layer keeps its own data, nothing links the layers. Check N.
 
 Per-example, per-layer sums of squares go to ``tables/ss_by_layer.npz`` (git-ignored); the
 tracked tables hold the summaries, with example- and answer-clustered intervals.
@@ -45,8 +50,24 @@ from layer_dynamics.diagnostics.dataset import (
 from layer_dynamics.runlog import init_run
 from layer_dynamics.ssm import LowRankSSM, SSMDims
 
-ARMS = {"ssm_r32": (32, True), "base_r32": (32, False), "base_r64": (64, False)}
-GAPS = {"rank_matched": ("ssm_r32", "base_r32"), "param_matched": ("ssm_r32", "base_r64")}
+# arm -> rank, state path, output factor shared between state path and feedthrough
+ARMS = {"ssm_r32": (32, True, False), "base_r32": (32, False, False),
+        "base_r64": (64, False, False), "ssm_r32_tied": (32, True, True)}
+DEFAULT_ARMS = ["ssm_r32", "base_r32", "base_r64"]
+GAPS = {"rank_matched": ("ssm_r32", "base_r32"), "param_matched": ("ssm_r32", "base_r64"),
+        "tied_rank_matched": ("ssm_r32_tied", "base_r32")}
+
+
+def scramble_depths(u: torch.Tensor, delta: torch.Tensor, parts: list[np.ndarray], seed: int
+                    ) -> tuple[torch.Tensor, torch.Tensor]:
+    """Permute examples within each part, independently per depth, ``(u_ℓ, Δ_ℓ)`` together."""
+    u, delta = u.clone(), delta.clone()
+    rng = np.random.default_rng(seed)
+    for ell in range(u.shape[1]):
+        for rows in parts:
+            src = rng.permutation(rows)
+            u[rows, ell], delta[rows, ell] = u[src, ell], delta[src, ell]
+    return u, delta
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,12 +80,14 @@ def main(argv: list[str] | None = None) -> int:
                         help="Run dir with the rebuilt SSM checkpoint (recorded fit only; "
                              "omit to refit the SSM too).")
     parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded")
-    parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=DEFAULT_ARMS)
+    parser.add_argument("--scramble-depths", action="store_true")
     parser.add_argument("--no-solve", action="store_true",
                         help="Score the recorded 100-step codes only.")
     parser.add_argument("--h5", type=Path, default=None,
                         help="Residual store (default: the config model's).")
-    parser.add_argument("--split-by", choices=["random", "object"], default="random")
+    parser.add_argument("--split-by", default="random",
+                        choices=["random", "object", "relation_template"])
     parser.add_argument("--gate", type=str, nargs="*", default=[], metavar="ARM=R2")
     parser.add_argument("--gate-tol", type=float, default=1e-4)
     parser.add_argument("--n-layers", type=int, default=None)
@@ -98,11 +121,14 @@ def main(argv: list[str] | None = None) -> int:
         tr, te = train_test_split_idx(len(delta), test_frac=0.2, seed=args.seed)
     else:
         tr, te = entity_split_idx(len(delta), pq, args.split_by, test_frac=0.2, seed=args.seed)
+    if args.scramble_depths:
+        u0, delta = scramble_depths(u0, delta, [tr, te], args.seed)
     d_te, u_te = delta[te], u0[te]
     ss_tot = ((d_te - d_te.mean(0, keepdim=True)) ** 2).sum(2).numpy()          # [n, L]
     answers = pd.read_parquet(pq)["object"].astype(str).to_numpy()[te]
     run.log(f"sources {tuple(u0.shape)}, alive {int(alive.sum())}, fit={args.fit}, "
-            f"bias={args.bias}, λ={lam:g}, split {len(tr)}/{len(te)} by {args.split_by}")
+            f"bias={args.bias}, λ={lam:g}, split {len(tr)}/{len(te)} by {args.split_by}"
+            + (", depths scrambled" if args.scramble_depths else ""))
 
     def deep_solver(model, u, d):
         red = ReducedLasso(model, alive)
@@ -112,9 +138,9 @@ def main(argv: list[str] | None = None) -> int:
         return out
 
     def fit(arm):
-        rank, use_state = ARMS[arm]
+        rank, use_state, tied = ARMS[arm]
         model = LowRankSSM(SSMDims(n_l, delta.shape[2], width, rank, rank),
-                           use_state=use_state, seed=args.seed).to(dev)
+                           use_state=use_state, tie_output=tied, seed=args.seed).to(dev)
         cfg = AltMinConfig(lambda_l1=lam, lambda_reg=1e-4, outer_iters=args.outer_iters,
                            operator_steps=40, operator_lr=1e-2, input_steps=25,
                            batch_size=args.batch_size, fit_bias=args.bias == "fitted")
@@ -238,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     run.save_json("tables/solver_budget.json", {
         "sources": str(args.sources_npz), "fit": args.fit, "n_layers": n_l,
         "bias": args.bias, "seed": args.seed, "split_by": args.split_by,
+        "scramble_depths": args.scramble_depths,
         "arms": {r["arm"]: r["r2"] for r in rows if r["codes"] == "recorded"},
         "lambda_l1": lam, "tol": args.tol, "deep_steps": args.deep_steps,
         "alive_slots": int(alive.sum()), "slots": int(alive.numel()),

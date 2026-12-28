@@ -114,12 +114,12 @@ def _per_example_ss(model, u_te, d_te, *, bs, device):
     return per_example_ss(pred, d_te.numpy(), mean.numpy())
 
 
-def _ssm_params(L, D, M, dz, r, *, use_state: bool) -> int:
-    """Effective (graph-reachable) parameter count of LowRankSSM at the given flag."""
+def _ssm_params(L, D, M, dz, r, *, use_state: bool, tied: bool = False) -> int:
+    """Effective (graph-reachable) parameter count of LowRankSSM at the given flags."""
     per_layer = L * (D + M) * r + L * D  # D_ℓ factors + b_ℓ
     if not use_state:
         return per_layer
-    state = 2 * (L - 1) * dz * r + (L - 1) * (dz + M) * r + L * (D + dz) * r
+    state = 2 * (L - 1) * dz * r + (L - 1) * (dz + M) * r + L * (dz if tied else D + dz) * r
     return per_layer + state
 
 
@@ -141,7 +141,12 @@ def main(argv: list[str] | None = None) -> int:
                         default=[1e-4, 1e-3, 1e-2, 1e-1])
     parser.add_argument("--models", type=str, nargs="+",
                         default=["per_layer", "ssm", "clt_full"],
-                        help="Subset of decoder families to fit (R3 runs ssm+clt only).")
+                        help="Subset of decoder families to fit (R3 runs ssm+clt only). "
+                             "ssm_tied: the state writes through the feedthrough's output "
+                             "factor (v1.1 check N).")
+    parser.add_argument("--init-seed", type=int, default=None,
+                        help="Seed of the initial weights and minibatch order; the split "
+                             "stays on --seed (v1.1 check X). Default: --seed.")
     parser.add_argument("--n-train", type=int, default=None,
                         help="Subsample the train split to this many examples "
                              "(R3 sample-efficiency curve); test split unchanged.")
@@ -199,6 +204,9 @@ def main(argv: list[str] | None = None) -> int:
         delta = delta[:, :L]
     D = delta.shape[2]
     r = args.rank
+    init_seed = args.seed if args.init_seed is None else args.init_seed
+    if args.init_seed is not None:
+        torch.manual_seed(args.init_seed)
     run.log(f"sources {tuple(u.shape)} from {src_name}, delta {tuple(delta.shape)}, "
             f"rank={r}, device={device}")
 
@@ -217,12 +225,14 @@ def main(argv: list[str] | None = None) -> int:
             + (f", validation carve-out {len(val)}" if val is not None else "") + ")")
 
     builders = {
-        "per_layer": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), use_state=False, seed=args.seed),
+        "per_layer": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), use_state=False, seed=init_seed),
                       _ssm_params(L, D, M, r, r, use_state=False)),
-        "ssm": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), use_state=True, seed=args.seed),
+        "ssm": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), use_state=True, seed=init_seed),
                 _ssm_params(L, D, M, r, r, use_state=True)),
-        "clt_full": (lambda: PackedResidualWriteCLT(L, D, widths, r, seed=args.seed)
-                     if widths else ResidualWriteCLT(L, D, M, r, seed=args.seed),
+        "ssm_tied": (lambda: LowRankSSM(SSMDims(L, D, M, r, r), tie_output=True, seed=init_seed),
+                     _ssm_params(L, D, M, r, r, use_state=True, tied=True)),
+        "clt_full": (lambda: PackedResidualWriteCLT(L, D, widths, r, seed=init_seed)
+                     if widths else ResidualWriteCLT(L, D, M, r, seed=init_seed),
                      L * (L + 1) // 2 * (D + M) * r + L * D),
     }
     builders = {k: v for k, v in builders.items() if k in args.models}
@@ -278,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # R0: paired bootstrap CIs over test examples for every fitted pair
     cis = {}
-    pairs = [("ssm", "clt_full"), ("ssm", "per_layer"), ("clt_full", "per_layer")]
+    pairs = [("ssm", "clt_full"), ("ssm", "per_layer"), ("clt_full", "per_layer"),
+             ("ssm_tied", "per_layer"), ("ssm", "ssm_tied")]
     for a, b in pairs:
         if a in ss_arrays and b in ss_arrays:
             cis[f"{a}_minus_{b}"] = paired_gap_ci(
@@ -295,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         "sources": src_name, "epochs": args.epochs, "reg_grid": args.reg_grid,
         "bias": args.bias, "batch_size": args.batch_size, "lr_decay": args.lr_decay,
         "packed_widths": widths,
-        "n_train": int(len(tr)), "n_test": int(len(te)),
+        "init_seed": init_seed, "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,
         "rows": rows,

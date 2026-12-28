@@ -232,3 +232,22 @@ def collapse_flags(stats: dict, *, op_tol: float = 1e-3, l0_tol: float = 1e-4) -
         "l0": float(stats["l0"]),
         "collapsed": collapsed,
     }
+
+
+@torch.no_grad()
+def shuffle_latents(model: LowRankSSM, alive: np.ndarray, seed: int) -> None:
+    """Give every alive latent another latent's decoder, in place (v1.1 check O).
+
+    Within each layer the rows of ``D2`` (what a latent writes locally) and ``B2`` (what it
+    writes into the state) are permuted together over the alive slots ``alive[L, M]``. The
+    operators keep their output factors, spectra and norms; only which latent owns which
+    direction changes. A score that survives this does not depend on feature identity.
+    """
+    rng = np.random.default_rng(seed)
+    for ell in range(model.dims.n_layers):
+        slots = np.flatnonzero(alive[ell])
+        src = torch.as_tensor(rng.permutation(slots))
+        slots = torch.as_tensor(slots)
+        model.D2[ell, slots] = model.D2[ell, src].clone()
+        if model.use_state and ell < model.dims.n_layers - 1:
+            model.B2[ell, slots] = model.B2[ell, src].clone()

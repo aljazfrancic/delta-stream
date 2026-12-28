@@ -33,6 +33,7 @@ def save_ssm(model: LowRankSSM, path: str | Path, *, meta: dict | None = None) -
             "dims": asdict(model.dims),
             "learn_z0": model.z0 is not None,
             "use_state": model.use_state,
+            "tie_output": model.tie_output,
             "meta": meta or {},
         },
         path,
@@ -46,6 +47,7 @@ def load_ssm(path: str | Path, *, device: str | torch.device = "cpu") -> LowRank
         SSMDims(**ckpt["dims"]),
         learn_z0=ckpt["learn_z0"],
         use_state=ckpt["use_state"],
+        tie_output=ckpt.get("tie_output", False),  # absent before v1.1 check N
     )
     model.load_state_dict(ckpt["state_dict"])
     return model.to(device).eval()

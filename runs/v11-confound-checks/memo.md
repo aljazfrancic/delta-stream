@@ -1,0 +1,179 @@
+# v1.1 post-hoc checks N–X — what the reconstruction, AR and transfer scores can be read as
+
+**Model:** Pythia-410m-deduped (L=24, D=1024), query-position residuals, N = 1,555
+(1,244 train / 311 test, seed 0), unless a row names another store.
+**Status:** design, statistics and verdict rows **frozen 2026-12-29, before any run named here
+exists**. Everything is **post hoc** relative to the pre-registered protocol (`docs/`,
+untouched) and to paper v1.0. Results are appended below under a dated heading; the sections
+above them stay as written.
+
+## Why
+
+A fifth whole-paper review (2026-12-28), written as a hostile referee would, asked of each
+headline what else could produce the same number. Five answers were not controlled for:
+
+1. the SSM can write into up to 64 output dimensions per layer, the per-layer decoder it is
+   compared with into 32;
+2. codes re-inferred against the test update may score well whatever the latents mean;
+3. every prompt of a template ends in the same token, so what a template shares is
+   predictable without following any example through depth;
+4. the cross-class test carried the training class's intercept to the other class;
+5. the causal threshold (0.20) cannot be met on prompts answered with p < 0.20.
+
+## What was already known when this was frozen
+
+The review measured the following in scratch, single runs, no criteria. **The checks were
+designed around them, so the cells named here are not blind.** Where a row's outcome is
+already decided by them, the check says so.
+
+- **N.** Per-layer PCA, held out, r = 16/32/64: 410m 0.772/0.841/0.889, untrained
+  0.660/0.719/0.774, GPT-2-small 0.773/0.848/0.902. The step from 32 to 64 (+0.048, +0.055, +0.054) is as
+  large as the SSM's equal-rank gain on the same stores (+0.046, +0.048, +0.048). The per-layer
+  rank-32 decoder scores 0.830, so a tied SSM has at most about +0.012 of room.
+- **O.** MLSAE, one shuffle, 100 steps: SSM 0.876 → 0.861, per-layer r32 0.830 → 0.820, r64
+  0.872 → 0.842, at 2.5 to 4.5 times as many active latents. At 0 steps the shuffled decoders
+  are far below zero.
+- **P.** 77 templates, none in two classes. Within-template derangement keeps 93% of the trained
+  AR(1) R² (GPT-2-small 88%, untrained 100%). AR(1) on template residuals 0.376 against 0.137 and 0.129
+  untrained (GPT-2-small 0.492 against 0.181); with 50 directions removed 0.298 against 0.134/0.126 (0.349
+  against 0.174). k* on residuals 2–3 at seven depths. A template's most common answer is right
+  for 28% of test prompts, the overall one for 11%. Granger still 112/112 on residuals.
+- **Q.** Refitting only the intercept takes the recorded off-diagonal from −0.19 to +0.37 on
+  average (recorded bias, no shuffle control per cell). An AR(1) kernel with refitted intercepts
+  still fails across classes (−0.09 to −0.43).
+- **R.** Pooled over own-band R²: 0.77/0.74/0.96 at rank 256, 0.89/0.88/0.96 at full rank.
+- **S.** Trained against untrained map correlation 0.964, Null 2's 0.964. Decided.
+- **T.** Clean probability: median 0.275, 28.6% of prompts below 0.20.
+- **V.** τ on the untrained fits 1.60 and 1.62, gap-2 ratios 0.55 and 0.57.
+- A smoke pass on toy data or one outer iteration, scores not looked at.
+
+**Not seen:** the tied SSM, the scrambled-depth fits, anything solved with shuffled latents, the L1 dictionary
+under O, Pythia-160m, Pythia-70m and Qwen2 under P, the template-disjoint kernel, probe and
+reconstruction gaps (P3, P6, P7), the cross-band table on residuals (P5), the class-or-template
+control (Q2), the latent ablation (T), the scrambled state path (V), transcoder refits and the
+rank-312 decoder (X).
+
+## Checks
+
+All shares are read by the same rule: every cell must agree, anything else is "partial" and is reported with
+its values. Thresholds are in `v11_checks.THREE_WAY`. Fits use the exact bias of check J.
+
+### N — is the equal-rank gain a matter of output dimensions?
+
+**N1.** The SSM refit with the state writing through the feedthrough's output factor (`tie_output`): the same
+state path, the per-layer decoder's 32 output dimensions. MLSAE seeds 0–2 and L1, re-inference protocol, against
+check J's fits. Share left = (tied − per-layer r32) / (SSM − per-layer r32).
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **output dimension** | share ≤ 0.2 in all four cells | The +0.046 is no longer read as evidence for a cross-layer state. Abstract, §6.1 and conclusion say that it is what a second set of output dimensions is worth, and that depth coverage and network growth inherit this. |
+| **cross-layer path** | ≥ 0.8 in all four | The reading stands; the control is added. |
+| partial | otherwise | Shares quoted wherever the gain is. |
+
+The same row, one cell, for frozen sources (check J's rank-32 protocol), where the codes cannot
+adapt and an earlier layer's codes are real extra input.
+
+**N2.** Codes and updates permuted together across examples, independently per depth: every layer keeps its data,
+nothing links the layers. Ratio = equal-rank gain there / real gain, MLSAE and L1.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **needs no cross-layer structure** | ≥ 0.8 on both | Said next to every equal-rank gain in the re-inference protocol. |
+| **needs cross-layer structure** | ≤ 0.2 on both | The reading stands on this control. |
+
+### O — do the re-inferred scores depend on which latent is which?
+
+Within each layer the alive latents' decoders are permuted (local write and state write together), the
+intercept refit on 384 train prompts, the test scored as in the paper. Three shuffles, three arms, two dictionaries.
+Retention = shuffled / fitted R² at 100 steps.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **insensitive to feature identity** | ≥ 0.9 in all six cells | The paper says that the re-inferred R² measures the span of the decoder, not its features, and names which claims rest on it. |
+| **feature identity matters** | ≤ 0.5 in all six | Reported as a control passed. |
+
+Reported beside it, no row: the 0-step scores, and the shuffled R² at the fitted decoder's sparsity (codes
+solved at λ = 1, 3, 10, 30, interpolated in log L0).
+
+### P — how much of H1 and the network comparisons is the template?
+
+Templates with ≥ 20 train and ≥ 5 test prompts for P1, P2, P4, P5; all prompts for P3, P6, P7.
+
+| | Statistic | Rows and consequence |
+|---|---|---|
+| **P1** | AR(1) R² after every depth is drawn from another prompt of the same template / real, per store | ≥ 0.8 **mostly between templates**: §3 says so next to the headline R², and "example-specific" goes. ≤ 0.5 **mostly within**. |
+| **P2** | AR(1) R² on template residuals, untrained / trained, 410m (two initialisations) and GPT-2-small, with 0 and 50 directions removed | ≤ 0.8 **within-template part is partly learned**: "architectural, not learned" is scoped to the part templates share. Else the T4 reading stands. |
+| **P3** | AR(1) kernel fit without a fold's templates / with them, both scored on the fold with intercepts refit there (5 folds, five trained stores) | ≥ 0.8 **carries to new templates**; ≤ 0.5 **template-specific**: said in §3 and in the limitations. |
+| **P4** | k* at every depth on template residuals, lags 1, 2, 3, 5, 8 | k* ≤ 2 at ≥ 80% of depths: **first-order** stands within templates. Else the reading is scoped to raw updates. Expected to fail. |
+| **P5** | cross-band table on template residuals | all off-diagonal ≤ 0: H2's failure stands within templates. Any ≥ half the target band's own R²: **partly a template effect**. |
+| **P6** | causal state − PCA of the same codes, answer identity, mid-depth, probe fit without the test fold's templates | interval above 0 on both dictionaries: the probe result stands. Else it is scoped to templates the probe has seen, or withdrawn if below 0. |
+| **P7** | equal-rank and equal-parameter gaps on a template-disjoint split | reported, no row. |
+
+### Q — "circuit-specific"
+
+**Q1.** The class-to-class table with the exact bias, then with the intercept refit on the target class (4 rounds), then with
+the latents shuffled as in O. **Class-specific** stands if the refitted off-diagonal mean is ≤ 0.2 of the
+diagonal; otherwise the claim read off fig. 10 is **withdrawn**. Expected to be withdrawn.
+
+**Q2.** An AR(1) kernel scored on half the templates of a class (intercepts refit there), fit on the same number of prompts from
+(i) the class at large, (ii) the class's *other* templates, (iii) another class. Five halvings, both ways.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **class-specific** | (ii) ≥ 0.5 of (i) and (iii) ≤ half of (ii) | The AR evidence replaces the SSM evidence for a class effect. |
+| **not class-specific** | (ii) ≤ 0, or (iii) > half of (ii) | "Circuit-specific" and "finely tuned" leave the paper. |
+
+Read without the gain refit; the version with it is reported.
+
+### R — what one shared kernel costs
+
+One AR(5) kernel pooled over depths / the band's own, scored on the band, raw and template residual, rank 256 and full.
+≥ 0.9 in all three bands: **approximately shared**, and H2's answer says that a shared kernel loses little although no band's kernel
+fits another. ≤ 0.5 in all: **not shared**. Partial: both facts are given side by side. H2's
+cross-band criterion and its "no" are not reopened.
+
+### S — a scale for Null 2
+
+Granger-map correlation, trained against untrained, 863 prompts. Within 0.05 of Null 2's 0.964: **uninformative**, and "a property of
+subject–relation processing" goes.
+
+### T — could the causal screen have found a bottleneck?
+
+The twelve screened candidates of check K. Reported: the share of prompts below the threshold, drops on prompts with clean p ≥ 0.30, drops relative to
+clean p. New: the SAE latent itself removed from the state entering its home layer, at the query token.
+
+| Row | Criterion | Consequence |
+|---|---|---|
+| **a single latent is load-bearing** | mean drop ≥ 0.20 for any candidate, on all prompts or on the confident ones | "No single-feature bottleneck" is limited to contributions to the updates. |
+| **the null extends to the latent itself** | otherwise | Said so, with the reach. |
+
+### V — is "halves per layer" a finding about the network?
+
+The state-path kernel of the scrambled-depth fits (N2). Gap-2 ratio in 0.35–0.60 and τ in 1.0–1.5 (check K's band) on both:
+**a property of the fit**, and the sentence leaves the abstract. On neither: **needs the data**.
+
+### X — the transcoder
+
+**X1.** Two more refits (initial weights and minibatch order; same split, each family at the penalty its first fit chose) on five models. The transcoder is "ahead" on a model only if the
+95% t interval over the three refits is below 0. **X2.** A per-layer decoder of rank 312, which has the rank-32
+transcoder's 19.5M parameters over alive latents, λ_reg 0.3–10. Within 0.01 of the transcoder or above: its lead is **matched by a
+per-layer decoder of its size**. Else its cross-layer terms add.
+
+## Fixed in the text without a check
+
+These need no new numbers: App. A's "NULL at all four" (the controls passed, the effect did not); "71–95%" as a share of recall
+explained by a random direction (the ratio is not constant in k; all group sizes are shown instead); the pooled 0.59
+compared with full-rank own-band scores; k* defined on the peak and not the asymptote (a deviation from the plan, listed); "at equal
+total parameters" for pairs that differ by 20%; tab. 3's level comparison (two normalisations); version history in the body.
+
+## Not in scope
+
+No other positions, no new model sizes. The three-dictionary-seed experiment, the gauge analysis and the generic-text stores are not
+repeated. No threshold above will be adjusted after the fact.
+
+## Running it
+
+`systemd-run --user --unit=v11-confound-gpu … scripts/run_v11_confound_checks.sh gpu`, and `cpu` beside it. Finished
+steps are skipped. Then `scripts/v11_confound_summary.py`.
+
+---

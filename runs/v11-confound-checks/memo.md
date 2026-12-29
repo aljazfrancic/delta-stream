@@ -223,3 +223,13 @@ treatment only if its loss rises too. Thresholds are unchanged. Two additions:
 
 **Seen when this was written:** the training curve above (0.885 at iteration 6; the real fit has 0.887 there), and for the scrambled L1 fit the training R² of its first
 two iterations. No held-out number of any scrambled fit.
+
+## Addendum C — the size of the latents in check T (2026-12-29, after T, before these runs)
+
+**Seen:** all of T. Over MLSAE the largest mean drop is 0.124; over L1 five of six latents reach 0.20 (up to 0.319), so T's row is
+**a single latent is load-bearing**, and that verdict stays whatever comes out here. But the L1 latents hold 67–87% of the squared norm
+of the state they are removed from, and T's random latents are far smaller.
+
+**Added, descriptive, no row** (`v11_causal_reach.py --size-controls 5`, both dictionaries, same candidates and prompts):
+the drop from removing the same amount along a random direction (five draws), and the drop from setting the latent to its mean
+over all prompts instead of to zero. If the second is small, what the answer needs is a component all prompts share, and the text says that.

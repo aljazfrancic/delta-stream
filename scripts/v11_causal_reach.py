@@ -14,6 +14,10 @@ limit what that null says, both measured here for the same candidates:
   stream entering the home layer, at the query token. Random latents of the same layer
   that are active on the same prompts give the scale.
 
+``--size-controls N`` adds two readings of a latent that is a large part of the state (memo,
+Addendum C): N random directions, each removed in the same amount per prompt, and the latent
+set to its mean over all prompts instead of to zero.
+
 The recorded update ablation is repeated first and must reproduce the recorded drop.
 Criteria: ``runs/v11-confound-checks/memo.md``.
 """
@@ -75,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sae", choices=["mlsae", "trained"], required=True)
     parser.add_argument("--weights", type=Path, default=None, help="Trained SAE .weights.pkl.")
     parser.add_argument("--n-random", type=int, default=5)
+    parser.add_argument("--size-controls", type=int, default=0)
     parser.add_argument("--n-candidates", type=int, default=None, help="Smoke only.")
     parser.add_argument("--gate-tol", type=float, default=2e-3)
     parser.add_argument("--model-batch", type=int, default=4)
@@ -112,10 +117,13 @@ def main(argv: list[str] | None = None) -> int:
         x = rs[top, ell].astype(np.float32)
         z, sigma, w_dec = latent_writer(args.sae, args.weights, ell)(x)
 
-        def latent_edit(j, z=z, sigma=sigma, w_dec=w_dec, ell=ell, x=x):
-            edit = torch.zeros(len(x), rs.shape[1] - 1, x.shape[1])
-            edit[:, ell - 1] = torch.from_numpy(z[:, [j]] * sigma * w_dec[:, j][None])
+        def state_edit(removed, ell=ell):
+            edit = torch.zeros(len(removed), rs.shape[1] - 1, removed.shape[1])
+            edit[:, ell - 1] = torch.from_numpy(removed.astype(np.float32))
             return edit
+
+        def latent_edit(j, z=z, sigma=sigma, w_dec=w_dec):
+            return state_edit(z[:, [j]] * sigma * w_dec[:, j][None])
 
         j = int(feat_index[ell, m])
         d_latent = drop(latent_edit(j))
@@ -137,6 +145,24 @@ def main(argv: list[str] | None = None) -> int:
             r[f"{tag}_relative"] = float(d.mean() / clean.mean())
         r["random_latent_drop_mean"] = float(np.mean(d_rand))
         r["random_latent_drop_max"] = float(np.max(d_rand))
+        if args.size_controls:
+            amount = z[:, [j]] * sigma                              # [n, 1], along W_dec[:, j]
+            size = np.abs(amount) * np.linalg.norm(w_dec[:, j])
+            same = []
+            for _ in range(args.size_controls):
+                g = rng.standard_normal(x.shape[1])
+                same.append(float(drop(state_edit(size * (g / np.linalg.norm(g))[None])).mean()))
+            z_all, sigma_all, _ = latent_writer(args.sae, args.weights, ell)(
+                rs[:, ell].astype(np.float32))
+            amount_all = z_all[:, j] * sigma_all[:, 0]
+            to_mean = drop(state_edit((amount - amount_all.mean()) * w_dec[:, j][None]))
+            r |= {"same_size_random_drop_mean": float(np.mean(same)),
+                  "same_size_random_drop_max": float(np.max(same)),
+                  "to_mean_drop": float(to_mean.mean()),
+                  "to_mean_drop_confident": float(to_mean[sure].mean()) if sure.any()
+                  else float("nan"),
+                  "active_share_all_prompts": float((amount_all > 0).mean()),
+                  "amount_cv_all_prompts": float(amount_all.std() / amount_all.mean())}
         rows.append(r)
         per_prompt.append(pd.DataFrame({"feature": m, "home_layer": ell, "example": top,
                                         "clean": clean, "update": d_update, "latent": d_latent}))

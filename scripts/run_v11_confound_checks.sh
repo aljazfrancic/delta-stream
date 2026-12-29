@@ -45,7 +45,8 @@ if [ "$LANE" = gpu ]; then
   # N: the state path without its own output dimensions; data without cross-layer structure
   for s in 0 1 2; do fit tied-mlsae-s$s $MLSAE --arms ssm_r32_tied --seed $s; done
   fit tied-l1-s0 $L1 --arms ssm_r32_tied
-  fit scrambled-mlsae $MLSAE --arms ssm_r32 base_r32 --scramble-depths
+  # diverged on 2026-12-29; repeated by run_v11_scrambled_rerun.sh (memo, Addendum B)
+  # fit scrambled-mlsae $MLSAE --arms ssm_r32 base_r32 --scramble-depths
   fit scrambled-l1 $L1 --arms ssm_r32 base_r32 --scramble-depths
   clt frozen-tied $C410 --sources-npz $MLSAE --rank 32 --models ssm_tied --reg-grid 0.3 1 3 10
   # O: latents with each other's decoders

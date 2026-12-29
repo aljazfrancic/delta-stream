@@ -233,3 +233,13 @@ of the state they are removed from, and T's random latents are far smaller.
 **Added, descriptive, no row** (`v11_causal_reach.py --size-controls 5`, both dictionaries, same candidates and prompts):
 the drop from removing the same amount along a random direction (five draws), and the drop from setting the latent to its mean
 over all prompts instead of to zero. If the second is small, what the answer needs is a component all prompts share, and the text says that.
+
+## Addendum D — a spiked transcoder fit in X1 (2026-12-29, after X1, before these runs)
+
+**Seen:** X1 on all five models. On the primary model SSM − CLT is −0.0334, −0.0323 and +0.0011. The third transcoder fit ends on a spike of its
+last iterate (training R² 0.864; 0.927 and 0.925 in the other two), the problem of check M. By the rule the primary model is **not separated over
+refits**, and that stays its row. On Qwen2 the row is the same for a related reason: its first fit chose λ_reg = 3 for the transcoder because its fit at 0.3 had spiked.
+Neither refit spikes at 0.3, and there the transcoder is ahead by 0.026 and 0.024.
+
+**Added, descriptive, no row** (`scripts/run_v11_decay_refits.sh`): two more refits of the primary model's rank-32 SSM and transcoder with the learning rate taken to
+zero, each at the penalty check M's fit chose (1 and 3). With check M's fit that makes three; their t interval is reported beside X1's.

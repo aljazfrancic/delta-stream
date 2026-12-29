@@ -1,0 +1,61 @@
+{
+  "checkpoints": [
+    "runs/2026-12-22-v11e-gpt2-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-gpt2-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-gpt2-s2/checkpoints/ssm_r32.pt"
+  ],
+  "n_latents": 13905,
+  "ranked_by": "data/gpt2/sources_resjb.npz",
+  "strata": {
+    "0-0.02": {
+      "match": 0.22014685480323484,
+      "match_top100": 0.5066666666666667,
+      "n": 9851
+    },
+    "0.02-0.6": {
+      "match": 0.5922216658320815,
+      "match_top100": 0.9133333333333333,
+      "n": 3994
+    },
+    "0.6-0.9": {
+      "match": 0.6950354609929079,
+      "match_top100": 0.6950354609929079,
+      "n": 47
+    },
+    "0.9-1": {
+      "match": 0.6923076923076923,
+      "match_top100": 0.6923076923076923,
+      "n": 13
+    }
+  },
+  "top": {
+    "100": {
+      "always_on_share": 0.0,
+      "fires_median": 0.40500736236572266,
+      "match": 0.8633333333333333,
+      "match_slot_ranking": 0.88,
+      "shared_with_slot_ranking": 0.85
+    },
+    "1000": {
+      "always_on_share": 0.003,
+      "fires_median": 0.18814432621002197,
+      "match": 0.7426666666666666,
+      "match_slot_ranking": 0.7216666666666667,
+      "shared_with_slot_ranking": 0.779
+    },
+    "200": {
+      "always_on_share": 0.0,
+      "fires_median": 0.3578792214393616,
+      "match": 0.8316666666666667,
+      "match_slot_ranking": 0.8233333333333334,
+      "shared_with_slot_ranking": 0.84
+    },
+    "3000": {
+      "always_on_share": 0.001,
+      "fires_median": 0.08689248561859131,
+      "match": 0.6243333333333333,
+      "match_slot_ranking": 0.5986046511627907,
+      "shared_with_slot_ranking": 0.523
+    }
+  }
+}

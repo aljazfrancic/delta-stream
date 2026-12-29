@@ -1,0 +1,61 @@
+{
+  "checkpoints": [
+    "runs/2026-12-22-v11e-qwen-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-qwen-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-qwen-s2/checkpoints/ssm_r32.pt"
+  ],
+  "n_latents": 10766,
+  "ranked_by": "data/Qwen/Qwen2-0.5B/sources_qwen.npz",
+  "strata": {
+    "0-0.02": {
+      "match": 0.1270144189991518,
+      "match_top100": 0.26999999999999996,
+      "n": 7860
+    },
+    "0.02-0.6": {
+      "match": 0.3971458405847546,
+      "match_top100": 0.8233333333333333,
+      "n": 2873
+    },
+    "0.6-0.9": {
+      "match": 0.6315789473684209,
+      "match_top100": 0.6315789473684209,
+      "n": 19
+    },
+    "0.9-1": {
+      "match": 0.7142857142857142,
+      "match_top100": 0.7142857142857142,
+      "n": 14
+    }
+  },
+  "top": {
+    "100": {
+      "always_on_share": 0.03,
+      "fires_median": 0.3559055030345917,
+      "match": 0.8233333333333333,
+      "match_slot_ranking": 0.7666666666666667,
+      "shared_with_slot_ranking": 0.87
+    },
+    "1000": {
+      "always_on_share": 0.003,
+      "fires_median": 0.15314960479736328,
+      "match": 0.5983333333333333,
+      "match_slot_ranking": 0.5226666666666666,
+      "shared_with_slot_ranking": 0.716
+    },
+    "200": {
+      "always_on_share": 0.015,
+      "fires_median": 0.29980313777923584,
+      "match": 0.775,
+      "match_slot_ranking": 0.7583333333333333,
+      "shared_with_slot_ranking": 0.825
+    },
+    "3000": {
+      "always_on_share": 0.001,
+      "fires_median": 0.05275590717792511,
+      "match": 0.3807777777777778,
+      "match_slot_ranking": 0.4101876675603217,
+      "shared_with_slot_ranking": 0.427
+    }
+  }
+}

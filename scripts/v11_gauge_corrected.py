@@ -5,7 +5,9 @@
 on disk (check J's first and the two of addendum A), so this only compares them: raw write
 directions, gauge-invariant per-feature contributions, and the overlap of the top-100
 subspaces, over the 200 features with the most activation mass on the corrected seed-0 codes.
-Descriptive, no verdict. CPU, under a minute.
+Descriptive, no verdict. CPU, under a minute. ``--rank-by latents`` ranks (layer, latent) pairs
+(v1.1 check Y8; fig. 11); ``slots`` is the ranking of the earlier runs, which adds up the mass of
+unrelated latents that share a slot index.
 
     uv run python scripts/v11_gauge_corrected.py --config configs/pythia-410m-deduped.yaml \
         --desc v11h-gauge-fixedsplit
@@ -29,6 +31,7 @@ from layer_dynamics.diagnostics.decompose_sanity import (
     match_rate,
     subspace_overlap,
     top_features,
+    top_latents,
 )
 from layer_dynamics.runlog import init_run
 
@@ -45,12 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     add_common_args(ap)
     ap.add_argument("--checkpoints", type=Path, nargs="+", default=CKPTS)
     ap.add_argument("--codes", type=Path, default=CODES)
+    ap.add_argument("--rank-by", choices=["slots", "latents"], default="slots")
     ap.add_argument("--top-n", type=int, default=200)
     ap.add_argument("--top-k-subspace", type=int, default=100)
     args = ap.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
-    feats = top_features(torch.from_numpy(np.load(args.codes)), top_n=args.top_n)
+    rank = top_latents if args.rank_by == "latents" else top_features
+    feats = rank(torch.from_numpy(np.load(args.codes)), top_n=args.top_n)
     fidx, flayer = [f["feature"] for f in feats], [f["home_layer"] for f in feats]
     raw, imp = [], []
     for p in args.checkpoints:

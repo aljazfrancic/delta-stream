@@ -1,0 +1,61 @@
+{
+  "checkpoints": [
+    "runs/2026-12-22-v11e-p160-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-p160-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-p160-s2/checkpoints/ssm_r32.pt"
+  ],
+  "n_latents": 10972,
+  "ranked_by": "data/pythia-160m-deduped/v11c/sources_mlsae.npz",
+  "strata": {
+    "0-0.02": {
+      "match": 0.32129146967309163,
+      "match_top100": 0.23999999999999996,
+      "n": 8249
+    },
+    "0.02-0.6": {
+      "match": 0.3963254593175853,
+      "match_top100": 0.21333333333333332,
+      "n": 2667
+    },
+    "0.6-0.9": {
+      "match": 0.7777777777777779,
+      "match_top100": 0.7777777777777779,
+      "n": 27
+    },
+    "0.9-1": {
+      "match": 0.6436781609195401,
+      "match_top100": 0.6436781609195401,
+      "n": 29
+    }
+  },
+  "top": {
+    "100": {
+      "always_on_share": 0.21,
+      "fires_median": 0.35593220591545105,
+      "match": 0.3466666666666666,
+      "match_slot_ranking": 0.2966666666666667,
+      "shared_with_slot_ranking": 0.81
+    },
+    "1000": {
+      "always_on_share": 0.021,
+      "fires_median": 0.16818773746490479,
+      "match": 0.46366666666666667,
+      "match_slot_ranking": 0.4676666666666667,
+      "shared_with_slot_ranking": 0.656
+    },
+    "200": {
+      "always_on_share": 0.105,
+      "fires_median": 0.35593220591545105,
+      "match": 0.43666666666666665,
+      "match_slot_ranking": 0.4266666666666667,
+      "shared_with_slot_ranking": 0.83
+    },
+    "3000": {
+      "always_on_share": 0.007,
+      "fires_median": 0.05475880205631256,
+      "match": 0.3905555555555556,
+      "match_slot_ranking": 0.49484266875571226,
+      "shared_with_slot_ranking": 0.4156666666666667
+    }
+  }
+}

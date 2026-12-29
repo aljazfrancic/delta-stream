@@ -1,0 +1,18 @@
+{
+  "answer": {
+    "ar_real": 0.1372948376687264,
+    "ar_same_answer": [
+      0.1046650345866339,
+      0.10427122439916992,
+      0.1040623298333877,
+      0.10411232796867154,
+      0.10439653245587877
+    ],
+    "n_cells": 39,
+    "n_test": 134,
+    "n_train": 408,
+    "retention": 0.7596898151437677
+  },
+  "h5": "data/pythia-410m-deduped-untrained-seed1/residual_stream.h5",
+  "n_templates": 15
+}

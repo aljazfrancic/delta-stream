@@ -141,3 +141,157 @@ examples, not 100 as the appendix says. App. J's list of what had been seen befo
 No other positions and no new model sizes. Version 1.0's fits are not repeated. No threshold above will be adjusted after the fact.
 
 ---
+
+## Addendum A (2026-12-29, before the runs it names)
+
+Y8 replaces the primary model's match@0.7 values. The other models' values (GPT-2-small 0.95, Qwen2 0.81, Pythia-160m 0.38) come from
+version 1.0's fits, whose checkpoints are gone, and use the slot ranking too. Descriptive, no row: `v11_refit_strata.py` on the three corrected fits of
+each (`2026-12-22-v11e-{gpt2,qwen,p160}-s{0,1,2}`), ranked both ways. These fits differ in the train/test split as well as the initial weights, so their
+agreement is a lower bound on that of refits with one split.
+
+Seen when this was written: the Y1 cell of 410m MLSAE, and `v11i-gauge-latents` (0.325 write direction, 0.25 gauge-invariant), which repeats a scratch value listed above.
+
+---
+
+## Results (2026-12-29)
+
+Every named run finished; none failed or was repeated. Verdicts come from `scripts/v11_attribution_summary.py`
+(`runs/2026-12-29-v11i-summary/tables/summary.json`), which applies the frozen rows. Brackets are 95% intervals over test prompts unless they say otherwise.
+
+| Check | Row that applies |
+|---|---|
+| Y1 | **partial**: one cell of nine misses its threshold |
+| Y2 | **matched by a second look at the same layer** |
+| Y3 | **ahead at equal size** (both models, three initialisations) |
+| Y4 | **the default for independently drawn layers** |
+| Y5 | **partial** (0.775 and 0.749; the row asked for 0.8) |
+| Y6 | **a partial view of the state** |
+| Y7 | **the score is blind** |
+| Y8 | **confounded with firing rate** |
+| Y9 | **extends to features that vary**, with little room to fail over the L1 dictionary (below) |
+
+### Y1
+
+Pooled held-out R² of the ridges. "Share" is S, the second dictionary's gain over that of all earlier layers.
+
+| Store, codes | template | own | + earlier | + second dictionary | v_ℓ | v_ℓ + earlier | S |
+|---|---|---|---|---|---|---|---|
+| 410m, MLSAE | 0.693 | 0.832 | 0.865 | L1 0.861, TopK 0.873 | 0.921 | 0.922 | 0.86, 1.23 |
+| 410m, L1 | 0.693 | 0.843 | 0.865 | MLSAE 0.861, TopK 0.872 | 0.921 | 0.923 | 0.82, 1.33 |
+| 410m untrained, L1 | 0.673 | 0.783 | 0.817 | – | 0.915 | 0.919 | – |
+| GPT-2-small, res-jb | 0.659 | 0.854 | 0.875 | L1 0.872 | 0.899 | 0.904 | 0.85 |
+| GPT-2-small, L1 | 0.659 | 0.814 | 0.839 | res-jb 0.852 | 0.899 | 0.902 | 1.55 |
+| GPT-2-small untrained, L1 | 0.226 | 0.618 | 0.665 | – | 0.783 | 0.781 | – |
+| Pythia-160m | 0.511 | 0.876 | 0.901 | – | 0.938 | 0.939 | – |
+| Pythia-70m | 0.829 | 0.809 | 0.820 | – | 0.933 | 0.934 | – |
+| Qwen2-0.5B | 0.831 | 0.826 | 0.847 | – | 0.929 | 0.931 | – |
+
+S ≥ 0.8 in all six pairs. What earlier codes add to v_ℓ is −0.05 to 0.14 of what they add to the codes in eight cells and **0.25 over res-jb**
+(allowed: 0.2), so the row is partial. The absolute amount there is +0.005 [0.004, 0.007].
+Within templates on 410m the state ridge reaches 0.74, the rank-32 SSM 0.60, the per-layer decoder 0.45 (rank 32) and 0.58 (rank 64); on frozen
+codes the transcoder 0.51, the SSM 0.38 and the per-layer decoder of the transcoder's size 0.42 (constant rate).
+
+### Y2, Y3
+
+Sizes are equal over alive latents (19.5M on 410m, 3.9M on GPT-2-small). `n_params` of the transcoder in the tables counts its empty slots too.
+
+| | transcoder | one dictionary | gap (Y3) | two dictionaries | gap (Y2) |
+|---|---|---|---|---|---|
+| 410m | 0.8484 | 0.8298 | +0.0186 [0.0179, 0.0193] | 0.8566 | −0.0083 [−0.0090, −0.0076] |
+| GPT-2-small | 0.8589 | 0.8448 | +0.0140 [0.0137, 0.0144] | 0.8536 | +0.0053 [0.0050, 0.0056] |
+
+Means of three initialisations on one split, with t intervals over them; these leave out the split and the prompts. Per fit, the answer-clustered interval over test
+prompts excludes zero in all twelve comparisons. The two-dictionary decoder has more inputs per layer and the same number of parameters (rank 240 and 121).
+
+Without a row:
+
+- Constant rate, 410m: gaps +0.019, +0.017, −0.007 (mean +0.010 ± 0.014). The third is the transcoder fit that ended on a spike (0.805).
+- New templates, one fit per arm: transcoder 0.662, one dictionary 0.655 (gap +0.007, answer-clustered [−0.002, 0.014]), two dictionaries 0.678 (gap −0.016 [−0.024, −0.010]).
+- L1 codes, 410m: +0.016 [0.012, 0.020]. **Untrained 410m, L1 codes: +0.011 [0.009, 0.013]** (both answer-clustered). An untrained network gives more than half the gain. The best penalty is
+  the smallest one tried in both trained L1 arms, so these two are lower bounds.
+
+### Y4
+
+Off-diagonal R² of the cross-band test:
+
+| | off-diagonals | pooled / own kernel (early, middle, late) |
+|---|---|---|
+| 410m trained | −0.53 to −1.89 | 0.77, 0.74, 0.96 |
+| 410m untrained, two | −0.49 to −0.84 | 0.90–0.92 |
+| 410m planted | +0.11 to +0.73 | 1.01–1.03 |
+| GPT-2-small trained | −1.00 to −2.83 | 0.54, 0.75, 0.97 |
+| GPT-2-small untrained | −0.47 to −0.52 | 0.61–0.65 |
+| GPT-2-small planted | +0.53 to +1.00 | 1.00–1.02 |
+
+### Y5
+
+| | real | same answer | kept |
+|---|---|---|---|
+| 410m | 0.401 | 0.311 | 0.775 |
+| GPT-2-small | 0.513 | 0.384 | 0.749 |
+| Qwen2-0.5B | 0.452 | 0.309 | 0.683 |
+| 410m untrained, two | 0.140, 0.137 | 0.117, 0.104 | 0.836, 0.760 |
+| GPT-2-small untrained | 0.189 | 0.090 | 0.476 |
+
+### Y6
+
+| | lag 1 | lags 1–3 | lags 1–5 | v_ℓ | v_ℓ + lags | depths where v_ℓ ≥ 0.95 of the best lag fit |
+|---|---|---|---|---|---|---|
+| 410m | 0.767 | 0.802 | 0.801 | 0.803 | 0.819 | 18 of 19 |
+| GPT-2-small | 0.755 | 0.774 | 0.767 | 0.774 | 0.785 | 6 of 7 |
+
+### Y7
+
+| | per-layer r32 | SSM r32 | tied SSM r32 | tied − per-layer |
+|---|---|---|---|---|
+| frozen, planted | 0.671 | 0.802 | 0.805 | **+0.134** (0.89 of the planted 0.15) |
+| frozen, no signal | 0.795 | 0.752 | 0.762 | −0.033 |
+| re-inferred, planted | 0.861 | 0.875 | 0.861 | **+0.0002** |
+| re-inferred, no signal | 0.839 | 0.873 | 0.839 | −0.0001 |
+
+The re-inference score gives the tied SSM nothing for a signal worth 0.15 of the variance that the same model finds on frozen codes. Re-inferring the codes from the
+updates lets the per-layer decoder absorb it.
+
+### Y8
+
+match@0.7 with latents ranked as (layer, latent) pairs; three initialisations, one split.
+
+| | L1 | trained TopK | MLSAE |
+|---|---|---|---|
+| 100 heaviest | 0.95 | 0.03 | 0.30 |
+| share of them firing on ≥ 99% of prompts | 0.23 | 1.00 | 0.34 |
+| 200 heaviest | 0.97 | 0.05 | 0.33 |
+| 1,000 heaviest | 0.91 | 0.32 | 0.49 |
+| **all firing on 2–60% (row)** | **0.59** | **0.66** | 0.71 |
+| 100 heaviest of those (no row) | 1.00 | 0.12 | 0.31 |
+| all firing on ≥ 90% | 0.79 | 0.06 | 0.26 |
+
+The row says confounded: over all latents of the middle stratum there is no contrast. Among its heaviest there is one, 1.00 against 0.12, and none of those is always on. That line was
+computed with the row and carries no criterion.
+Addendum A: GPT-2-small 0.86, Qwen2-0.5B 0.82, Pythia-160m 0.35 (top 200, fits that also differ in split). `v11i-gauge-latents`: MLSAE, top 200, 0.325 on write directions, 0.25 on the gauge-invariant
+operator column.
+
+### Y9
+
+Twelve candidates per dictionary, all purity 1.00, firing on 15–49% of prompts (pools: 3,616 MLSAE, 2,026 L1).
+
+| | contribution to the updates | latent removed from the state |
+|---|---|---|
+| MLSAE | −0.035 to +0.015; 0 of 12 reach 0.20 | −0.058 to +0.180; 0 of 12 |
+| L1 | −0.096 to +0.137; 0 of 12 | +0.157 to +0.340; **4 of 12** |
+
+**The L1 half has little room to fail.** On the top 100 prompts of ten of its twelve candidates the clean answer probability averages 0.20–0.27, so a mean drop of 0.20 would need nearly all of it
+removed. The largest drops relative to the clean probability are 0.46 (layer 15, latent 205), 0.39 (23, 536) and 0.37 (9, 802); for the first and the third they exceed the 95th percentile over
+random features of similar mass (0.097 against 0.086 and 0.076 against 0.068). The threshold is not lowered; the paper gives both numbers. The random-feature criterion fails for two L1 candidates (2, 776 and 23, 536), which changes nothing as neither passes on effect.
+Removing the latent itself takes away 0.44–0.97 of the clean probability over L1 and at most 0.48 over MLSAE. Of the four that reach 0.20, a random direction of the same size does at most 0.14, 0.06, 0.13 and **0.31** (for the drop of 0.34).
+
+## What changes in the paper
+
+1. The transcoder's gain is reported as reproducible at equal size and **not** as evidence for reads across layers: a second dictionary of the same layer gives as much, and an untrained network gives over half of it.
+2. A table of simple baselines (template, ridge on codes, ridge on v_ℓ) opens the comparison of decoders.
+3. H2's rejection is no longer read as a finding about computation.
+4. "Follows individual examples" goes; three quarters of the within-template part is shared by prompts with the same answer.
+5. "Not first-order" is limited to regressions on Δ; the extra lags stand in for v_ℓ.
+6. The zero of the tied SSM is no evidence against propagation; what the paper says about the state rests on frozen codes.
+7. Refit stability uses the pair ranking, and the L1/TopK contrast is limited to the heaviest latents.
+8. The causal null covers features that vary, with the L1 caveat above.

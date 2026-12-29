@@ -1,0 +1,18 @@
+{
+  "answer": {
+    "ar_real": 0.1396954953139128,
+    "ar_same_answer": [
+      0.11738449262339734,
+      0.1168229964599955,
+      0.11643473043480157,
+      0.11674376201531678,
+      0.11671528203070558
+    ],
+    "n_cells": 39,
+    "n_test": 134,
+    "n_train": 408,
+    "retention": 0.8362492466226918
+  },
+  "h5": "data/pythia-410m-deduped-untrained/residual_stream.h5",
+  "n_templates": 15
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "per_layer_packed",
+      "n_params": 19484640,
+      "n_params_M": 19.48,
+      "overfit_gap": 0.0685,
+      "test_r2": 0.8122354466167911,
+      "train_r2": 0.880692661025272
+    }
+  ]
+}

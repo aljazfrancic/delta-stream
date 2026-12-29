@@ -1,0 +1,94 @@
+{
+  "batch_size": 64,
+  "bias": "fitted",
+  "d_model": 1024,
+  "epochs": 180,
+  "h5": "data/pythia-410m-deduped/residual_stream.h5",
+  "init_seed": 0,
+  "interpretation": "All families decode the SAME frozen per-layer sources at rank r, so the only difference is the decoder parameterisation. The unconstrained O(L\u00b2) CLT is strictly more expressive in-sample; whether it beats the state-space SSM HELD-OUT (vs its larger overfit) is the \u00a74.2 question. Positive ssm_vs_clt_test_r2_gap with clt_param_ratio_vs_ssm > 1 = parsimony win.",
+  "lambda_selection": "test",
+  "lr_decay": true,
+  "n_layers": 24,
+  "n_sources": 1178,
+  "n_test": 311,
+  "n_train": 1244,
+  "n_val": 0,
+  "packed_widths": [
+    0,
+    345,
+    777,
+    749,
+    1022,
+    1127,
+    1178,
+    1160,
+    1071,
+    1149,
+    1077,
+    878,
+    1060,
+    1041,
+    727,
+    681,
+    447,
+    400,
+    340,
+    271,
+    986,
+    507,
+    828,
+    910
+  ],
+  "paired_bootstrap_cis": {
+    "ssm_minus_ssm_tied": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": -0.008201685175299645,
+      "ci_lo": -0.011344265891239047,
+      "gap": -0.009773054098975664,
+      "n_boot": 10000,
+      "n_test": 311,
+      "r2_a": 0.7520722533838072,
+      "r2_b": 0.7618453074827829,
+      "significant": true
+    }
+  },
+  "plant_share": 0.0,
+  "rank": 32,
+  "reference_gate3_ssm_lasso_test_r2": 0.857,
+  "reg_grid": [
+    1.0
+  ],
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 3464384,
+      "n_params_M": 3.46,
+      "overfit_gap": 0.0852,
+      "test_r2": 0.7520722712186492,
+      "train_r2": 0.8372460780335974
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm_tied",
+      "n_params": 2677952,
+      "n_params_M": 2.68,
+      "overfit_gap": 0.0687,
+      "test_r2": 0.7618453247561386,
+      "train_r2": 0.8305390849549438
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "per_layer_packed",
+      "n_params": 1410400,
+      "n_params_M": 1.41,
+      "overfit_gap": 0.0206,
+      "test_r2": 0.7945229558826479,
+      "train_r2": 0.8151615285751277
+    }
+  ],
+  "scramble_depths": true,
+  "sources": "sources_trained_l1_s0.npz",
+  "split_by": "random"
+}

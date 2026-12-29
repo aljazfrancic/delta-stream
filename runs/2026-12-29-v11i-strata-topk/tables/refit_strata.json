@@ -1,0 +1,61 @@
+{
+  "checkpoints": [
+    "runs/2026-12-22-v11e-topk-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-29-v11i-fixedsplit-topk-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-29-v11i-fixedsplit-topk-s2/checkpoints/ssm_r32.pt"
+  ],
+  "n_latents": 8869,
+  "ranked_by": "data/pythia-410m-deduped/v11/sources_trained_topk_s0.npz",
+  "strata": {
+    "0-0.02": {
+      "match": 0.42855877402781467,
+      "match_top100": 0.6666666666666665,
+      "n": 3763
+    },
+    "0.02-0.6": {
+      "match": 0.6632471618109699,
+      "match_top100": 0.12,
+      "n": 4874
+    },
+    "0.6-0.9": {
+      "match": 0.11764705882352941,
+      "match_top100": 0.11764705882352941,
+      "n": 68
+    },
+    "0.9-1": {
+      "match": 0.058943089430894303,
+      "match_top100": 0.03,
+      "n": 164
+    }
+  },
+  "top": {
+    "100": {
+      "always_on_share": 1.0,
+      "fires_median": 1.0,
+      "match": 0.03,
+      "match_slot_ranking": 0.006666666666666667,
+      "shared_with_slot_ranking": 0.71
+    },
+    "1000": {
+      "always_on_share": 0.154,
+      "fires_median": 0.3704180121421814,
+      "match": 0.323,
+      "match_slot_ranking": 0.4222222222222222,
+      "shared_with_slot_ranking": 0.416
+    },
+    "200": {
+      "always_on_share": 0.765,
+      "fires_median": 1.0,
+      "match": 0.04666666666666666,
+      "match_slot_ranking": 0.07833333333333334,
+      "shared_with_slot_ranking": 0.795
+    },
+    "3000": {
+      "always_on_share": 0.051333333333333335,
+      "fires_median": 0.11575562506914139,
+      "match": 0.5966666666666667,
+      "match_slot_ranking": 0.4222222222222222,
+      "shared_with_slot_ranking": 0.17766666666666667
+    }
+  }
+}

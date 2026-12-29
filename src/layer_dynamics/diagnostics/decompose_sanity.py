@@ -52,6 +52,11 @@ def top_features(u: Tensor, top_n: int = 20) -> list[dict[str, float]]:
     ``|u_ℓ|`` coordinate-wise across examples and layers") and tags each with its
     **home layer** ``ℓ*`` = the layer carrying the most of that feature's mass.
     Returns a list of ``{feature, home_layer, mass, home_mass}`` dicts, mass-descending.
+
+    The sum over layers is meaningful only if ``j`` names the same latent at every layer. The
+    sources of this study are one dictionary per layer, so it adds up unrelated latents that
+    share a slot, and at most one latent per slot can be picked. Kept as it is because the
+    recorded runs used it; new analyses use :func:`top_latents` (v1.1 check Y8).
     """
     mass = feature_mass(u)  # [L, M]
     per_feature = mass.sum(dim=0)  # [M]
@@ -67,6 +72,17 @@ def top_features(u: Tensor, top_n: int = 20) -> list[dict[str, float]]:
         }
         for j in order.tolist()
     ]
+
+
+def top_latents(u: Tensor, top_n: int = 20) -> list[dict[str, float]]:
+    """The ``top_n`` (layer, latent) pairs with the most activation mass, in the format of
+    :func:`top_features`. The right ranking when every layer has its own dictionary."""
+    mass = feature_mass(u)
+    top_n = min(top_n, int((mass > 0).sum()))
+    order = torch.argsort(mass.flatten(), descending=True, stable=True)[:top_n]
+    return [{"feature": int(i % mass.shape[1]), "home_layer": int(i // mass.shape[1]),
+             "mass": float(mass.flatten()[i]), "home_mass": float(mass.flatten()[i])}
+            for i in order]
 
 
 def feature_top_examples(u: Tensor, feature: int, layer: int, top_e: int = 10) -> list[int]:

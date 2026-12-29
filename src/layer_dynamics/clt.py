@@ -131,3 +131,30 @@ class PackedResidualWriteCLT(nn.Module):
 
     def n_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
+
+
+class PackedPerLayer(nn.Module):
+    """The per-layer decoder ``b_ℓ + D_ℓ u_ℓ`` of a no-state ``LowRankSSM`` without its empty
+    slots: the same initial draws for the slots kept, about 3x fewer weights."""
+
+    def __init__(self, n_layers: int, d_model: int, widths: list[int], rank: int, *, seed: int = 0):
+        super().__init__()
+        from layer_dynamics.ssm import LowRankSSM, SSMDims
+
+        full = LowRankSSM(SSMDims(n_layers, d_model, max(widths), rank, rank),
+                          use_state=False, seed=seed)
+        self.widths = list(widths)
+        self.D1 = nn.ParameterList(nn.Parameter(x.detach().clone()) for x in full.D1)
+        self.D2 = nn.ParameterList(nn.Parameter(x.detach()[:w].clone())
+                                   for x, w in zip(full.D2, widths, strict=True))
+        self.b = nn.Parameter(torch.zeros(n_layers, d_model))
+
+    def forward(self, u: Tensor) -> Tensor:
+        return torch.stack([self.b[ell] + (u[:, ell, :w] @ self.D2[ell]) @ self.D1[ell].T
+                            for ell, w in enumerate(self.widths)], dim=1)
+
+    def operator_fro2(self) -> Tensor:
+        return sum(((a.T @ a) * (b.T @ b)).sum() for a, b in zip(self.D1, self.D2, strict=True))
+
+    def n_params(self) -> int:
+        return sum(p.numel() for p in self.parameters())

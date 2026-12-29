@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     add_common_args(parser)
     parser.add_argument("--checkpoint-dir", type=Path, required=True,
                         help="Run dir from scripts/phase4_checkpoint.py (checkpoints/ + tables/).")
+    parser.add_argument("--pool", type=Path, default=None,
+                        help="Candidate pool to use instead of the checkpoint's (check Y9).")
     parser.add_argument("--device", type=str, default=None)
     parser.add_argument("--n-candidates", type=int, default=6)
     parser.add_argument("--feature", type=int, default=None, help="Ablate this feature only.")
@@ -85,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     ck = args.checkpoint_dir
     import json
 
-    pool_stats = json.loads((ck / "tables" / "candidate_pool.json").read_text())
+    pool_stats = json.loads((args.pool or ck / "tables" / "candidate_pool.json").read_text())
     pool = pool_stats["candidate_pool"]
     u_full = np.load(ck / "checkpoints" / "u_infer_full.npy")
     ssm = load_ssm(ck / "checkpoints" / "ssm_seed0.pt", device=device)

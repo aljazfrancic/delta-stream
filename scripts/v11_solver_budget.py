@@ -22,6 +22,9 @@ Modes (criteria: ``runs/v11-protocol-checks/memo.md``, frozen before any run):
   (``runs/v11-confound-checks/memo.md``).
 * ``--scramble-depths`` — codes and updates permuted together across examples, independently
   at each depth: every layer keeps its own data, nothing links the layers. Check N.
+* ``--plant-share q`` — a signal that depends on earlier layers' codes only, added to every
+  update (after the scramble, if both are given). Check Y7
+  (``runs/v11-attribution-checks/memo.md``).
 
 Per-example, per-layer sums of squares go to ``tables/ss_by_layer.npz`` (git-ignored); the
 tracked tables hold the summaries, with example- and answer-clustered intervals.
@@ -47,6 +50,7 @@ from layer_dynamics.diagnostics.dataset import (
     load_residual_stream,
     train_test_split_idx,
 )
+from layer_dynamics.diagnostics.v11_attribution import plant_signal, scramble_depths
 from layer_dynamics.runlog import init_run
 from layer_dynamics.ssm import LowRankSSM, SSMDims
 
@@ -56,18 +60,6 @@ ARMS = {"ssm_r32": (32, True, False), "base_r32": (32, False, False),
 DEFAULT_ARMS = ["ssm_r32", "base_r32", "base_r64"]
 GAPS = {"rank_matched": ("ssm_r32", "base_r32"), "param_matched": ("ssm_r32", "base_r64"),
         "tied_rank_matched": ("ssm_r32_tied", "base_r32")}
-
-
-def scramble_depths(u: torch.Tensor, delta: torch.Tensor, parts: list[np.ndarray], seed: int
-                    ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Permute examples within each part, independently per depth, ``(u_ℓ, Δ_ℓ)`` together."""
-    u, delta = u.clone(), delta.clone()
-    rng = np.random.default_rng(seed)
-    for ell in range(u.shape[1]):
-        for rows in parts:
-            src = rng.permutation(rows)
-            u[rows, ell], delta[rows, ell] = u[src, ell], delta[src, ell]
-    return u, delta
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bias", choices=["recorded", "fitted"], default="recorded")
     parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=DEFAULT_ARMS)
     parser.add_argument("--scramble-depths", action="store_true")
+    parser.add_argument("--plant-share", type=float, default=0.0)
     parser.add_argument("--keep-best", action="store_true",
                         help="keep the outer iterate with the lowest training loss")
     parser.add_argument("--no-solve", action="store_true",
@@ -129,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         tr, te = entity_split_idx(len(delta), pq, args.split_by, test_frac=0.2, seed=split_seed)
     if args.scramble_depths:
         u0, delta = scramble_depths(u0, delta, [tr, te], args.seed)
+    if args.plant_share:
+        delta, planted = plant_signal(u0, delta, tr, args.plant_share)
+        run.log(f"planted {args.plant_share:g} of the variance at layers {planted}")
     d_te, u_te = delta[te], u0[te]
     ss_tot = ((d_te - d_te.mean(0, keepdim=True)) ** 2).sum(2).numpy()          # [n, L]
     answers = pd.read_parquet(pq)["object"].astype(str).to_numpy()[te]

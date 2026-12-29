@@ -31,10 +31,16 @@ import numpy as np
 import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
-from layer_dynamics.clt import PackedResidualWriteCLT, ResidualWriteCLT
+from layer_dynamics.clt import PackedPerLayer, PackedResidualWriteCLT, ResidualWriteCLT
 from layer_dynamics.decompose import refit_bias
 from layer_dynamics.diagnostics.bootstrap import paired_gap_ci, per_example_ss
-from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
+from layer_dynamics.diagnostics.dataset import (
+    deltas,
+    entity_split_idx,
+    load_residual_stream,
+    train_test_split_idx,
+)
+from layer_dynamics.diagnostics.v11_attribution import plant_signal, scramble_depths
 from layer_dynamics.runlog import init_run
 from layer_dynamics.ssm import LowRankSSM, SSMDims
 
@@ -133,6 +139,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sae-repo", type=str, default=None,
                         help="Build full-width sources from this SAE repo when no "
                              "--sources-npz is given (same path as gate3_pareto).")
+    parser.add_argument("--extra-sources-npz", type=Path, nargs="*", default=[],
+                        help="Further dictionaries of the same layers, appended to each "
+                             "layer's codes (v1.1 check Y2; needs --packed).")
+    parser.add_argument("--h5", type=Path, default=None,
+                        help="Residual store (default: the config model's).")
+    parser.add_argument("--split-by", default="random",
+                        choices=["random", "object", "relation_template"])
+    parser.add_argument("--scramble-depths", action="store_true", help="As in check N2.")
+    parser.add_argument("--plant-share", type=float, default=0.0, help="As in check Y7.")
     parser.add_argument("--rank", type=int, default=32)
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--lr", type=float, default=3e-3)
@@ -143,7 +158,8 @@ def main(argv: list[str] | None = None) -> int:
                         default=["per_layer", "ssm", "clt_full"],
                         help="Subset of decoder families to fit (R3 runs ssm+clt only). "
                              "ssm_tied: the state writes through the feedthrough's output "
-                             "factor (v1.1 check N).")
+                             "factor (v1.1 check N). per_layer_packed: per_layer without "
+                             "its empty slots (needs --packed; check Y).")
     parser.add_argument("--init-seed", type=int, default=None,
                         help="Seed of the initial weights and minibatch order; the split "
                              "stays on --seed (v1.1 check X). Default: --seed.")
@@ -176,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     mcfg = cfg["model"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    h5 = Path("data") / mcfg["name"] / "residual_stream.h5"
+    h5 = args.h5 or Path("data") / mcfg["name"] / "residual_stream.h5"
     rs, _, _ = load_residual_stream(h5)
     delta = torch.tensor(deltas(rs), dtype=torch.float32)
     if args.sources_npz is not None:
@@ -190,6 +206,12 @@ def main(argv: list[str] | None = None) -> int:
         src_name = args.sae_repo
     else:
         raise SystemExit("need --sources-npz or --sae-repo")
+    if args.extra_sources_npz:
+        if not args.packed:
+            parser.error("--extra-sources-npz needs --packed")
+        more = [torch.from_numpy(np.load(p)["u"]).float() for p in args.extra_sources_npz]
+        u = torch.cat([u, *more], dim=2)
+        src_name = " + ".join([src_name, *(p.name for p in args.extra_sources_npz)])
     widths = None
     if args.packed:  # latents some example uses, moved to the front of each layer
         used = (u != 0).any(0)
@@ -210,7 +232,16 @@ def main(argv: list[str] | None = None) -> int:
     run.log(f"sources {tuple(u.shape)} from {src_name}, delta {tuple(delta.shape)}, "
             f"rank={r}, device={device}")
 
-    tr, te = train_test_split_idx(N, test_frac=0.2, seed=args.seed)
+    if args.split_by == "random":
+        tr, te = train_test_split_idx(N, test_frac=0.2, seed=args.seed)
+    else:
+        tr, te = entity_split_idx(N, Path("data") / mcfg["name"] / "filtered_triples.parquet",
+                                  args.split_by, test_frac=0.2, seed=args.seed)
+    if args.scramble_depths:
+        u, delta = scramble_depths(u, delta, [tr, te], args.seed)
+    if args.plant_share:
+        delta, planted = plant_signal(u, delta, tr, args.plant_share)
+        run.log(f"planted {args.plant_share:g} of the variance at layers {planted}")
     if args.n_train is not None:  # R3: tr is already a random permutation → prefix is random
         tr = tr[: args.n_train]
     val = None
@@ -235,6 +266,10 @@ def main(argv: list[str] | None = None) -> int:
                      if widths else ResidualWriteCLT(L, D, M, r, seed=init_seed),
                      L * (L + 1) // 2 * (D + M) * r + L * D),
     }
+    if widths:
+        builders["per_layer_packed"] = (
+            lambda: PackedPerLayer(L, D, widths, r, seed=init_seed),
+            r * (L * D + sum(widths)) + L * D)
     builders = {k: v for k, v in builders.items() if k in args.models}
 
     rows = []
@@ -306,7 +341,9 @@ def main(argv: list[str] | None = None) -> int:
         "sources": src_name, "epochs": args.epochs, "reg_grid": args.reg_grid,
         "bias": args.bias, "batch_size": args.batch_size, "lr_decay": args.lr_decay,
         "packed_widths": widths,
-        "init_seed": init_seed, "n_train": int(len(tr)), "n_test": int(len(te)),
+        "init_seed": init_seed, "split_by": args.split_by, "h5": str(h5),
+        "scramble_depths": args.scramble_depths, "plant_share": args.plant_share,
+        "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,
         "rows": rows,

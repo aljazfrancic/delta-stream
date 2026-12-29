@@ -243,3 +243,14 @@ Neither refit spikes at 0.3, and there the transcoder is ahead by 0.026 and 0.02
 
 **Added, descriptive, no row** (`scripts/run_v11_decay_refits.sh`): two more refits of the primary model's rank-32 SSM and transcoder with the learning rate taken to
 zero, each at the penalty check M's fit chose (1 and 3). With check M's fit that makes three; their t interval is reported beside X1's.
+
+## Addendum E — the second scrambled MLSAE fit diverged too (2026-12-29, after that fit, before this run)
+
+**Seen.** The descriptive second fit of Addendum B (other initial weights and scramble, same split): its state-space arm diverged at the same place, iteration 7,
+and keeps iterate 5. Its per-layer arm runs to 10. Scores 0.8519 and 0.8291, a gain of +0.0228, which is 0.49 of the recorded real gain. Its state path is like the first one's
+(gap-2 ratio 0.281, τ 0.76). So the state-space model diverges on scrambled MLSAE data in two scrambles of two, and on real data in none of our fits. For the first fit, both state-space
+arms at iterate 6 score 0.8613 (scrambled) and 0.8618 (real).
+
+**Added, descriptive, no row** (`scripts/run_v11_real_it5.sh`): the real pair with the same initial weights and split, stopped at iterate 5. Reported whatever it shows: (a) the scrambled gain over the
+real pair's with both real arms at 5; (b) the same with the per-layer arms at 10 on both sides (the real one is `v11h-fixedsplit-mlsae-s1`), so that each arm meets its own like. (b) is
+also given for the first fit, where it is known to be 0.98. N2 stays **partial**. The paper gives 0.49 beside 0.69 and 0.84 wherever it quotes those.

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Per-feature refit stability on the corrected fits, from saved checkpoints (fig. 11).
 
-``phase4_gauge_stability.py`` refits the SSM; the three corrected refits of v1.1 check J are
-already on disk, so this only compares them: raw write directions, gauge-invariant per-feature
-contributions, and the overlap of the top-100 subspaces, over the 200 features with the most
-activation mass on the corrected seed-0 codes. Descriptive, no verdict. CPU, under a minute.
+``phase4_gauge_stability.py`` refits the SSM; three corrected refits on one split are already
+on disk (check J's first and the two of addendum A), so this only compares them: raw write
+directions, gauge-invariant per-feature contributions, and the overlap of the top-100
+subspaces, over the 200 features with the most activation mass on the corrected seed-0 codes.
+Descriptive, no verdict. CPU, under a minute.
 
     uv run python scripts/v11_gauge_corrected.py --config configs/pythia-410m-deduped.yaml \
-        --desc v11h-gauge-corrected
+        --desc v11h-gauge-fixedsplit
 """
 
 from __future__ import annotations
@@ -31,7 +32,10 @@ from layer_dynamics.diagnostics.decompose_sanity import (
 )
 from layer_dynamics.runlog import init_run
 
-CKPTS = [Path(f"runs/2026-12-22-v11e-mlsae-s{s}/checkpoints/ssm_r32.pt") for s in range(3)]
+# three initialisations on one train/test split; v11e-mlsae-s1 and -s2 have a split of their own
+CKPTS = [Path(f"runs/{d}/checkpoints/ssm_r32.pt") for d in (
+    "2026-12-22-v11e-mlsae-s0", "2026-12-29-v11h-fixedsplit-mlsae-s1",
+    "2026-12-29-v11h-fixedsplit-mlsae-s2")]
 CODES = Path("runs/2026-12-22-v11f-checkpoint-mlsae/checkpoints/u_infer_full.npy")
 
 

@@ -19,10 +19,22 @@ from layer_dynamics.checkpoint import load_ssm
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics import v11_checks as v
 from layer_dynamics.diagnostics.bootstrap import cluster_ratio_ci, paired_gap_ci
+from layer_dynamics.diagnostics.dataset import train_test_split_idx
 from layer_dynamics.diagnostics.operator_spectrum import state_path_decay, state_path_tau
 from layer_dynamics.runlog import init_run
 
 ROOT = Path(__file__).resolve().parent.parent / "runs"
+
+
+def equal_rank_gap(budget: dict) -> float:
+    return budget["gaps"]["rank_matched/recorded"]["example"]["gap"]
+
+
+def kept_iterate(budget: dict) -> int:
+    """Outer iterate of the state-space arm with the lowest training loss (the last, if the
+    loss falls monotonically). A NaN counts as infinite."""
+    loss = np.nan_to_num(np.asarray(budget["train_loss"]["ssm_r32"][1:], float), nan=np.inf)
+    return 1 + int(loss.argmin())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -79,15 +91,54 @@ def main(argv: list[str] | None = None) -> int:
         r2 = {r["model"]: r["test_r2"] for r in base["rows"] + frozen["rows"]}
         share = (r2["ssm_tied"] - r2["per_layer"]) / (r2["ssm"] - r2["per_layer"])
         out["N1_frozen"] = {**r2, "share_left": share, "verdict": v.three_way("N1", [share])}
-    ratios = {}
-    for d in ("mlsae", "l1"):
-        s, r = js(new(f"scrambled-{d}") / "tables/solver_budget.json"), js(
-            old(f"{d}-s0") / "tables/solver_budget.json")
-        if s and r:
-            g_s, g_r = (j["gaps"]["rank_matched/recorded"]["example"]["gap"] for j in (s, r))
-            ratios[d] = {"scrambled": g_s, "real": g_r, "ratio": g_s / g_r}
-    out["N2"] = {"cells": ratios, "verdict": v.three_way(
-        "N2", [c["ratio"] for c in ratios.values()]) if len(ratios) == 2 else "incomplete"}
+        t, b = (np.load(d / "tables/per_example_ss.npz")
+                for d in (new("frozen-tied"), old("clt-410-r32")))
+        ref = np.load(old("mlsae-s0") / "tables/ss_by_layer.npz", allow_pickle=True)
+        assert np.array_equal(t["test_idx"], b["test_idx"])
+        assert np.array_equal(t["test_idx"], ref["test_idx"])
+        tied, tot = t["ss_res_ssm_tied"], b["ss_tot"]
+        out["N1_frozen"] |= {
+            "tied_minus_per_layer": cluster_ratio_ci(b["ss_res_per_layer"] - tied, tot,
+                                                     ref["answers"]),
+            "ssm_minus_tied": cluster_ratio_ci(tied - b["ss_res_ssm"], tot, ref["answers"])}
+    ratios, scrambled_dir = {}, {}
+    for d in ("mlsae", "l1"):           # amended after a fit diverged: memo, Addendum B
+        folder = new(f"scrambled-{d}")
+        s = js(folder / "tables/solver_budget.json")
+        if not s or kept_iterate(s) < 10:
+            folder = new(f"scrambled-{d}-best")
+            s = js(folder / "tables/solver_budget.json")
+        r = js(old(f"{d}-s0") / "tables/solver_budget.json")
+        if not s or not r:
+            continue
+        scrambled_dir[d], kept = folder, kept_iterate(s)
+        g_s, g_r = equal_rank_gap(s), equal_rank_gap(r)
+        ratios[d] = {"scrambled": g_s, "real": g_r, "ratio": g_s / g_r, "kept_iterate": kept}
+        if kept < 10:
+            m = js(new(f"real-{d}-it{kept}") / "tables/solver_budget.json")
+            ratios[d] |= {"real_at_kept": m and equal_rank_gap(m),
+                          "ratio_at_kept": m and g_s / equal_rank_gap(m)}
+    both = [c[k] for c in ratios.values() for k in ("ratio", "ratio_at_kept") if k in c]
+    out["N2"] = {"cells": ratios, "verdict": v.three_way("N2", both)
+                 if len(ratios) == 2 and None not in both else "incomplete"}
+    again = js(new("scrambled-mlsae-best-i1") / "tables/solver_budget.json")
+    if again:
+        g, b = equal_rank_gap(again), kept_iterate(again)
+        out["N2"]["second_mlsae_fit"] = {"scrambled": g, "kept_iterate": b,
+                                         "ratio": g / ratios["mlsae"]["real"]}
+        # addendum E: each arm against its own like (state-space arms at the kept iterate,
+        # per-layer arms at 10), and both real arms at the kept iterate
+        for key, fit, stopped, full in (
+                ("first_mlsae_fit", js(scrambled_dir["mlsae"] / "tables/solver_budget.json"),
+                 f"real-mlsae-it{ratios['mlsae']['kept_iterate']}", old("mlsae-s0")),
+                ("second_mlsae_fit", again, f"real-mlsae-i1-it{b}", new("fixedsplit-mlsae-s1"))):
+            m, f = (js(d / "tables/solver_budget.json") for d in (new(stopped), full))
+            if m and f:
+                like = m["arms"]["ssm_r32"] - f["arms"]["base_r32"]
+                out["N2"].setdefault(key, {}).update(
+                    scrambled_arms=fit["arms"], real_ssm_at_kept=m["arms"]["ssm_r32"],
+                    ratio_at_kept=equal_rank_gap(fit) / equal_rank_gap(m),
+                    ratio_like_for_like=equal_rank_gap(fit) / like)
     out["N_pca"] = js(new("output-dimension") / "tables/output_dimension.json")
     if out["N_pca"] and "ridge" in out["N_pca"]:
         out["N_pca"]["ridge"].pop("per_layer")
@@ -144,8 +195,8 @@ def main(argv: list[str] | None = None) -> int:
         if j:
             probes[d] = j
     key = "state_causal−prefix_pca_causal"
-    out["P6"] = {"probes": probes, "verdict": v.probe_overall(
-        {d: v.probe_verdict(j["contrasts"]["template_disjoint"][key]) for d, j in probes.items()})
+    out["P6"] = {"probes": probes, "verdict": v.unseen_template_verdict(
+        {d: j["contrasts"]["template_disjoint"][key] for d, j in probes.items()})
         if len(probes) == 2 else "incomplete"}
     out["P7"] = {d: {k: g for k, g in j["gaps"].items() if k.endswith("/recorded")}
                  | {"arms": j["arms"]} for d in ("mlsae", "l1")
@@ -184,7 +235,9 @@ def main(argv: list[str] | None = None) -> int:
                 if len(reach) == 2 else "incomplete"}
     fits = {"mlsae": old("mlsae-s0"), "l1": old("l1-s0"), "untrained-l1": old("untrained-l1"),
             "gpt2-l1": old("gpt2-l1-lam1"), "gpt2-untrained-l1": old("gpt2-untrained-l1-lam1"),
-            "scrambled-mlsae": new("scrambled-mlsae"), "scrambled-l1": new("scrambled-l1")}
+            **{f"scrambled-{d}": folder for d, folder in scrambled_dir.items()}}
+    if again:                             # descriptive, outside the verdict
+        fits["scrambled-mlsae-i1"] = new("scrambled-mlsae-best-i1")
     path = {}
     for n, folder in fits.items():
         ck = folder / "checkpoints/ssm_r32.pt"
@@ -194,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         m = load_ssm(ck)
         d = state_path_decay(m)
         path[n] = {"gap2_ratio": d["decay_gap2_over_gap1"], "tau": state_path_tau(d),
+                   "ratio_to_gap1": np.asarray(d["ratio_to_gap1"]).tolist(),
                    "gap1_norm": float(d["mean_fro"][0]),
                    "feedthrough_norm": m.operator_norms()["D"] / m.dims.n_layers ** 0.5}
     out["V"] = {"fits": path}
@@ -217,12 +271,71 @@ def main(argv: list[str] | None = None) -> int:
             gaps.append(r2["ssm"] - r2["clt_full"])
         lead[n] = {"gaps": gaps, **v.refit_lead_verdict(gaps)}
     out["X1"] = lead
+    # addendum D: the primary model with the learning rate taken to zero, so no fit ends on a spike
+    first = pd.read_csv(ROOT / "2026-12-22-v11g-clt-r32-decay/tables/lambda_grid.csv")
+    grids = [(first, first)]
+    for s in (1, 2):
+        pair = [new(f"clt-410-decay-{m}-i{s}") / "tables/lambda_grid.csv"
+                for m in ("ssm", "clt_full")]
+        if all(f.exists() for f in pair):
+            grids.append(tuple(pd.read_csv(f) for f in pair))
+
+    def at(grid, model, lam):
+        return float(grid[(grid["model"] == model) & np.isclose(grid["lambda_reg"], lam)]
+                     ["test_r2"].iloc[0])
+    gaps = [at(a, "ssm", 1) - at(b, "clt_full", 3) for a, b in grids]
+    out["X1_decay"] = {"gaps": gaps, **(v.refit_lead_verdict(gaps) if len(gaps) == 3 else {})}
+    out["X1_qwen_at_0.3"] = {"gaps": [
+        at(g, "ssm", 0.3) - at(g, "clt_full", 0.3) for s in (1, 2)
+        if (f := new(f"clt-qwen-i{s}") / "tables/lambda_grid.csv").exists()
+        and (g := pd.read_csv(f)) is not None]}
     wide = js(new("per-layer-r312") / "tables/baseline_clt.json")
     if wide and base:
         a, b = wide["rows"][0]["test_r2"], next(r["test_r2"] for r in base["rows"]
                                                 if r["model"] == "clt_full")
         out["X2"] = {"per_layer_r312": a, "lambda_reg": wide["rows"][0]["lambda_reg"],
                      "clt_r32": b, "verdict": v.same_size_verdict(a, b)}
+        w, c = (np.load(d / "tables/per_example_ss.npz")
+                for d in (new("per-layer-r312"), old("clt-410-r32")))
+        ref = np.load(old("mlsae-s0") / "tables/ss_by_layer.npz", allow_pickle=True)
+        assert np.array_equal(w["test_idx"], c["test_idx"])
+        assert np.array_equal(w["test_idx"], ref["test_idx"])
+        out["X2"]["clt_minus_per_layer"] = cluster_ratio_ci(
+            w["ss_res_per_layer"] - c["ss_res_clt_full"], c["ss_tot"], ref["answers"])
+
+    # --- Addendum A and other descriptive rows: no verdict ------------------------------------
+    arms = ("ssm_r32", "base_r32", "base_r64")
+    spread = {}
+    own = [old(f"mlsae-s{s}") for s in range(3)]
+    one = [own[0], *(new(f"fixedsplit-mlsae-s{s}") for s in (1, 2))]
+    for label, folders in (("own split each", own), ("one split", one)):
+        r2 = [j["arms"] for f in folders if (j := js(f / "tables/solver_budget.json"))]
+        if len(r2) == 3:
+            gaps = {b: [r[arms[0]] - r[b] for r in r2] for b in arms[1:]}
+            spread[label] = {b: {"gaps": g, "mean": float(np.mean(g)),
+                                 "sd": float(np.std(g, ddof=1))} for b, g in gaps.items()}
+    out["A_refits"] = spread
+    d410 = ROOT.parent / "data/pythia-410m-deduped/filtered_triples.parquet"
+    meta = pd.read_parquet(d410)
+    _, te = train_test_split_idx(len(meta), test_frac=0.2, seed=0)
+    clusters = {c: meta[c].astype(str).to_numpy()[te] for c in ("object", "relation_template")}
+    out["A_headline_clustered"] = {}
+    for d in ("mlsae", "l1"):
+        s = {a: ss(old(f"{d}-s0"), a) for a in arms}
+        out["A_headline_clustered"] |= {
+            f"{d}/{b}/{c}": cluster_ratio_ci(s[b][0] - s["ssm_r32"][0], s[b][1], names)
+            for b in arms[1:] for c, names in clusters.items()}
+    probe = {}
+    pairs = (("state_causal", "prefix_pca_causal"), ("state_causal", "feed_prev_causal"),
+             ("state", "code_prefix_pca"), ("state", "feed_image"))
+    for d in ("mlsae", "l1"):
+        with np.load(ROOT / f"{args.fit_date}-v11f-probe-{d}/tables/probe_correct_test.npz") as z:
+            assert (z["test_idx"] == te).all()
+            for a, b in pairs:
+                diff = (z[f"obj_{a}"].astype(float) - z[f"obj_{b}"])[:, 8:16].mean(1)
+                probe |= {f"{d}/{a}-{b}/{c}": cluster_ratio_ci(diff, np.ones(len(te)), names)
+                          for c, names in clusters.items()}
+    out["A_probe_clustered"] = probe
     out["missing"] = sorted(set(missing))
     run.save_json("tables/summary.json", out)
     for k, o in out.items():

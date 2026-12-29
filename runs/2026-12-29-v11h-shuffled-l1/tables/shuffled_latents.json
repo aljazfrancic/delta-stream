@@ -1,0 +1,443 @@
+{
+  "fit_dir": "runs/2026-12-22-v11e-l1-s0",
+  "retention": {
+    "base_r32": 0.9896109575025624,
+    "base_r64": 0.9680446405676001,
+    "ssm_r32": 0.965508671548736
+  },
+  "rows": [
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": 0.6954392767411324,
+      "shuffle": -1
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.08140398991235019,
+      "lambda_l1": 1.0,
+      "r2": 0.8797172396004629,
+      "shuffle": -1
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.05408576081640543,
+      "lambda_l1": 1.0,
+      "r2": 0.8691493128353627,
+      "rel_duality_gap": 0.0009052589389778098,
+      "shuffle": -1,
+      "solver_steps": 2900
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.04466399477730145,
+      "lambda_l1": 3.0,
+      "r2": 0.8364779430899337,
+      "rel_duality_gap": 0.0009336298628797178,
+      "shuffle": -1,
+      "solver_steps": 1200
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.03109963863059691,
+      "lambda_l1": 10.0,
+      "r2": 0.7462167401517337,
+      "rel_duality_gap": 0.0004766997775161006,
+      "shuffle": -1,
+      "solver_steps": 600
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.014262512700973212,
+      "lambda_l1": 30.0,
+      "r2": 0.520269520476651,
+      "rel_duality_gap": 1.896980045347564e-05,
+      "shuffle": -1,
+      "solver_steps": 400
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -69.3202962272597,
+      "shuffle": 0
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.3289402285634438,
+      "lambda_l1": 1.0,
+      "r2": 0.8486047458157434,
+      "shuffle": 0
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.05381367374030121,
+      "lambda_l1": 1.0,
+      "r2": 0.8693588509889912,
+      "rel_duality_gap": 0.000982270593412794,
+      "shuffle": 0,
+      "solver_steps": 2800
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.0443524250340023,
+      "lambda_l1": 3.0,
+      "r2": 0.8375819498514006,
+      "rel_duality_gap": 0.0007273687664749606,
+      "shuffle": 0,
+      "solver_steps": 1200
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.03076146100288378,
+      "lambda_l1": 10.0,
+      "r2": 0.7489748323974852,
+      "rel_duality_gap": 8.851120826435695e-05,
+      "shuffle": 0,
+      "solver_steps": 700
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.013908198678841289,
+      "lambda_l1": 30.0,
+      "r2": 0.5268411069356886,
+      "rel_duality_gap": 2.8918567804339296e-05,
+      "shuffle": 0,
+      "solver_steps": 400
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -36.176187178555196,
+      "shuffle": 1
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.3580171529872672,
+      "lambda_l1": 1.0,
+      "r2": 0.8480303575144003,
+      "shuffle": 1
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -69.37084980914719,
+      "shuffle": 2
+    },
+    {
+      "arm": "ssm_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.36410366363102176,
+      "lambda_l1": 1.0,
+      "r2": 0.8514887667053485,
+      "shuffle": 2
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": 0.7034334834346273,
+      "shuffle": -1
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.06980535560064209,
+      "lambda_l1": 1.0,
+      "r2": 0.8393571325854611,
+      "shuffle": -1
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.036426022098963826,
+      "lambda_l1": 1.0,
+      "r2": 0.8355996240137672,
+      "rel_duality_gap": 0.0008353244201104782,
+      "shuffle": -1,
+      "solver_steps": 2500
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.03227227384628643,
+      "lambda_l1": 3.0,
+      "r2": 0.8163349652804639,
+      "rel_duality_gap": 0.0007886753413723475,
+      "shuffle": -1,
+      "solver_steps": 1200
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.024608001488668218,
+      "lambda_l1": 10.0,
+      "r2": 0.7479675145608271,
+      "rel_duality_gap": 0.00022070267947355197,
+      "shuffle": -1,
+      "solver_steps": 600
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.012926625239621166,
+      "lambda_l1": 30.0,
+      "r2": 0.5479826267162455,
+      "rel_duality_gap": 0.0002391819144448682,
+      "shuffle": -1,
+      "solver_steps": 300
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -64.59438615779133,
+      "shuffle": 0
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.21502930043065288,
+      "lambda_l1": 1.0,
+      "r2": 0.8306447250685056,
+      "shuffle": 0
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.036290064392796924,
+      "lambda_l1": 1.0,
+      "r2": 0.8356306357825908,
+      "rel_duality_gap": 0.000942429779390962,
+      "shuffle": 0,
+      "solver_steps": 2500
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.032117433125374115,
+      "lambda_l1": 3.0,
+      "r2": 0.8172837605896761,
+      "rel_duality_gap": 0.0006737304816217062,
+      "shuffle": 0,
+      "solver_steps": 1300
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.024332137809614924,
+      "lambda_l1": 10.0,
+      "r2": 0.7506931533397081,
+      "rel_duality_gap": 0.0002823646485097057,
+      "shuffle": 0,
+      "solver_steps": 600
+    },
+    {
+      "arm": "base_r32",
+      "codes": "solved",
+      "l0_of_alive": 0.012439271795419359,
+      "lambda_l1": 30.0,
+      "r2": 0.5555422736604445,
+      "rel_duality_gap": 8.576313351435108e-06,
+      "shuffle": 0,
+      "solver_steps": 400
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -33.243642330650424,
+      "shuffle": 1
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.22650365017258217,
+      "lambda_l1": 1.0,
+      "r2": 0.8316296759384525,
+      "shuffle": 1
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -51.81213520371398,
+      "shuffle": 2
+    },
+    {
+      "arm": "base_r32",
+      "codes": "steps 100",
+      "l0_of_alive": 0.2669443728701891,
+      "lambda_l1": 1.0,
+      "r2": 0.8296366459865525,
+      "shuffle": 2
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": 0.7327364073835507,
+      "shuffle": -1
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 100",
+      "l0_of_alive": 0.08470113595066794,
+      "lambda_l1": 1.0,
+      "r2": 0.8848187500806131,
+      "shuffle": -1
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.0659128796065329,
+      "lambda_l1": 1.0,
+      "r2": 0.8703707847729454,
+      "rel_duality_gap": 0.0008874679280893246,
+      "shuffle": -1,
+      "solver_steps": 3400
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.053037066842953916,
+      "lambda_l1": 3.0,
+      "r2": 0.8197937838202971,
+      "rel_duality_gap": 0.0006559234750207832,
+      "shuffle": -1,
+      "solver_steps": 1400
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.03614243355024196,
+      "lambda_l1": 10.0,
+      "r2": 0.7092143227526653,
+      "rel_duality_gap": 0.00013469967495523144,
+      "shuffle": -1,
+      "solver_steps": 600
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.01659147507416304,
+      "lambda_l1": 30.0,
+      "r2": 0.49954908424919997,
+      "rel_duality_gap": 0.00020243225517890844,
+      "shuffle": -1,
+      "solver_steps": 300
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -68.76227550409448,
+      "shuffle": 0
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 100",
+      "l0_of_alive": 0.3606561401298225,
+      "lambda_l1": 1.0,
+      "r2": 0.856734780932707,
+      "shuffle": 0
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.06544509583215814,
+      "lambda_l1": 1.0,
+      "r2": 0.8709480169718058,
+      "rel_duality_gap": 0.0009844475773822768,
+      "shuffle": 0,
+      "solver_steps": 3100
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.05259760759069726,
+      "lambda_l1": 3.0,
+      "r2": 0.8227904115610927,
+      "rel_duality_gap": 0.000941400285751423,
+      "shuffle": 0,
+      "solver_steps": 1300
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.03575825003205821,
+      "lambda_l1": 10.0,
+      "r2": 0.7154255601063342,
+      "rel_duality_gap": 5.124696840967765e-05,
+      "shuffle": 0,
+      "solver_steps": 600
+    },
+    {
+      "arm": "base_r64",
+      "codes": "solved",
+      "l0_of_alive": 0.01618428861074399,
+      "lambda_l1": 30.0,
+      "r2": 0.5105316993887717,
+      "rel_duality_gap": 8.699589722905288e-07,
+      "shuffle": 0,
+      "solver_steps": 400
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -42.702040548175894,
+      "shuffle": 1
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 100",
+      "l0_of_alive": 0.3528347954222766,
+      "lambda_l1": 1.0,
+      "r2": 0.8559766829560712,
+      "shuffle": 1
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 0",
+      "l0_of_alive": 0.04884074597521416,
+      "lambda_l1": 0.0,
+      "r2": -76.32826456956707,
+      "shuffle": 2
+    },
+    {
+      "arm": "base_r64",
+      "codes": "steps 100",
+      "l0_of_alive": 0.4006162042702736,
+      "lambda_l1": 1.0,
+      "r2": 0.8569206827790027,
+      "shuffle": 2
+    }
+  ],
+  "sources": "data/pythia-410m-deduped/v11/sources_trained_l1_s0.npz"
+}

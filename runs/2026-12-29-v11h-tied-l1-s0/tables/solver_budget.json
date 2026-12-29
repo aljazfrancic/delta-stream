@@ -1,0 +1,36 @@
+{
+  "alive_slots": 18731,
+  "arms": {
+    "ssm_r32_tied": 0.8392567783594131
+  },
+  "bias": "fitted",
+  "deep_steps": 400,
+  "fit": "recorded",
+  "gaps": {},
+  "gates": {},
+  "lambda_l1": 1.0,
+  "n_layers": 24,
+  "scramble_depths": false,
+  "seed": 0,
+  "slots": 28272,
+  "solves": {},
+  "sources": "data/pythia-410m-deduped/v11/sources_trained_l1_s0.npz",
+  "split_by": "random",
+  "split_seed": 0,
+  "tol": 0.001,
+  "train_loss": {
+    "ssm_r32_tied": [
+      3965534.9609782286,
+      1999663.7978760253,
+      1848150.1409675782,
+      1775745.2760535157,
+      1722473.4329882814,
+      1678977.7266765626,
+      1650502.7234054687,
+      1632157.2070414063,
+      1615224.1910984374,
+      1599395.3135640626,
+      1584488.36875
+    ]
+  }
+}

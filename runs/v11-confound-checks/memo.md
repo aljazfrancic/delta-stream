@@ -254,3 +254,55 @@ arms at iterate 6 score 0.8613 (scrambled) and 0.8618 (real).
 **Added, descriptive, no row** (`scripts/run_v11_real_it5.sh`): the real pair with the same initial weights and split, stopped at iterate 5. Reported whatever it shows: (a) the scrambled gain over the
 real pair's with both real arms at 5; (b) the same with the per-layer arms at 10 on both sides (the real one is `v11h-fixedsplit-mlsae-s1`), so that each arm meets its own like. (b) is
 also given for the first fit, where it is known to be 0.98. N2 stays **partial**. The paper gives 0.49 beside 0.69 and 0.84 wherever it quotes those.
+
+## Results (2026-12-29)
+
+All tables are in `runs/2026-12-29-v11h-*/tables/`; `runs/2026-12-29-v11h-summary/tables/summary.json` holds every statistic and verdict below, computed by
+`scripts/v11_confound_summary.py` from the committed criteria.
+
+| | Result | Row |
+|---|---|---|
+| **N1** | tied / per-layer / SSM: MLSAE 0.8281 / 0.8296 / 0.8758, 0.8291 / 0.8299 / 0.8715, 0.8258 / 0.8266 / 0.8667; L1 0.8393 / 0.8394 / 0.8797. Shares −0.031, −0.019, −0.020, −0.003 | **output dimension** |
+| N1, frozen sources | tied 0.7860, per-layer 0.7799, SSM 0.8063: share 0.233; tied − per-layer +0.0062 [+0.0041, +0.0082] | partial |
+| **N2** | MLSAE (kept iterate 6) +0.0317 against +0.0462: 0.686, and 0.845 against a real pair stopped at 6 (+0.0375); second MLSAE fit, no row, 0.49 (kept iterate 5); L1 +0.0341 against +0.0404: 0.844 | partial |
+| **O** | retention 0.966–0.990 in six cells, with 2.6–4.4× as many active latents; at 0 steps R² falls below −6 | **insensitive to feature identity** |
+| **P1** | 0.93 (410m), 0.93 (70m), 0.88 (GPT-2); 0.70 (Qwen2), 0.55 (160m) | mostly between templates on three; partial on two |
+| **P2** | 0.36 / 0.37 (0 directions removed), 0.45 / 0.50 (50) | **within-template part is partly learned** |
+| **P3** | 0.78, 0.58, 0.75, 0.83, 0.80 (410m, 70m, GPT-2, Qwen2, 160m); 50 removed 0.70, 0.18, 0.49, 0.76, 0.37 | carries on two; partial or template-specific on the rest |
+| **P4** | k\* ≤ 2 at 8 of 23 depths; 3 at fourteen, 5 at ℓ=17 | **scoped to raw updates** (as expected) |
+| **P5** | off-diagonal −0.095 to −1.04 | **H2's failure stands within templates** |
+| **P6** | MLSAE +0.035 [−0.002, +0.072]; L1 +0.041 [+0.003, +0.077] | **scoped to templates the probe has seen** |
+| P7 | MLSAE +0.054 [+0.049, +0.059], −0.0074; L1 +0.051 [+0.046, +0.056], −0.0100 | no row; same picture |
+| **Q1** | off-diagonal −0.161 as fitted, +0.392 with the intercept refit, over 0.862 within: 0.454. Latents shuffled: 0.459 | **withdrawn** (as expected) |
+| **Q2** | 0.461 / 0.181 / −0.355. With a gain refit 0.465 / 0.279 / 0.055, which would read class-specific | partial |
+| **R** | raw r256 0.77 / 0.74 / 0.96, full 0.89 / 0.88 / 0.96; residual r256 0.19 / 0.16 / 0.99, full 0.30 / 0.34 / 0.97 | partial |
+| **S** | 0.964 and 0.956 against 0.964 | **uninformative** |
+| **T** | largest latent drop 0.124 (MLSAE), 0.319 (L1; five of six ≥ 0.20) | **a single latent is load-bearing** |
+| **V** | scrambled MLSAE (kept iterate 6): gap-2 0.276, τ 0.71; scrambled L1: 0.300, 0.74. Real: 0.43–0.49, 1.13–1.17; untrained L1 0.549, 1.60 | **needs the data**; the sentence stays in the abstract |
+| **X1** | 70m −0.0138 [−0.0149, −0.0126], 160m −0.0174 [−0.0208, −0.0141], GPT-2 −0.0317 [−0.0348, −0.0286]; Qwen2 −0.0064 [−0.0146, +0.0019]; 410m −0.0216 [−0.0703, +0.0272] | ahead on three; Qwen2 and 410m not separated |
+| **X2** | 0.8211 (λ_reg = 1) against 0.8396; transcoder − per-layer +0.0185 [+0.0146, +0.0226] | **its cross-layer terms add** |
+
+**Addendum A.** Three initialisations on one split: equal rank +0.0462 / +0.0471 / +0.0452 (0.0462 ± 0.0009), equal size +0.0039 / +0.0044 / +0.0027
+(0.0037 ± 0.0009). With a split of its own per fit: 0.0427 ± 0.0032 and −0.0022 ± 0.0058. The sign changes at equal size come from the split. Gauge analysis on the three fixed-split fits
+(`v11h-gauge-fixedsplit`): raw match@0.7 0.293 (the recorded pool's value), gauge-invariant 0.217, subspace overlaps 0.60 and 0.54. Operator statistics (`v11h-operator-fixedsplit`): modulus difference 0.085;
+the 0.143 quoted in the bias appendix compared fits on different splits. `v11h-gauge-corrected` used the split-varying fits and is superseded.
+
+**Addendum B.** The rerun diverged at the same iteration, with the same losses. At six iterations the state-space model scores 0.8613 on the scrambled and 0.8618 on the real data. The real pair's
+baseline is stopped at 6 too (0.8244) while the scrambled one kept its tenth iterate (0.8297), so 0.845 leans against the row. The second scrambled fit
+(other initial weights and scramble) diverged at iteration 7 as well and keeps iterate 5: 0.8519 and 0.8291, a gain of +0.0228, 0.49 of the recorded one. Its state path agrees with the first fit's (0.281, τ 0.76).
+
+**Addendum E.** For the first fit, each arm against its own like (state-space arms at iterate 6, per-layer arms at 10) gives 0.98. For the second, the real pair stopped at 5 scores 0.8571 and 0.8220: 0.65 with both real arms at 5, and 0.81 with each arm against its own like
+(real state-space arm at 5, 0.8571 against 0.8519 scrambled; per-layer arms at 10).
+
+**Addendum C.** L1: removing the same amount along a random direction costs 0.07–0.24 (31–80% of the latent's drop); setting the latent to its mean over
+all prompts costs −0.02 to +0.02. All six L1 latents are active on all 1,555 prompts (coefficient of variation 0.08–0.19). MLSAE: the one sizeable
+drop (0.124) is below a random direction's (0.148); five of six candidates are active on at least 90% of prompts. What the L1 latents supply is a component every prompt shares, and
+the screen chose features that are nearly always on.
+
+**Addendum D.** SSM − transcoder on the primary model with the learning rate taken to zero: −0.0401 (check M's fit), −0.0404 and −0.0401, mean −0.0402 [−0.0407, −0.0398].
+No fit spikes (transcoder training R² 0.924, 0.925, 0.924). On Qwen2 at λ_reg = 0.3 the two refits give −0.0256 and −0.0240. The X1 rows stay as they are: not separated on both.
+
+**O, solved codes.** The solved R² of fitted and shuffled decoders agree at equal sparsity. This was planned as a statistic and is none: permuting decoders within a layer
+renames the LASSO's unknowns, so the optimum can only differ through the refit intercept. Only the 100-step numbers say something.
+
+**Where the results went against the paper's reading:** N1, O, P1, P4, P6, Q1, S and T. **For it:** P2, P5, P7, and X2 for cross-layer reads.

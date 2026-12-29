@@ -35,6 +35,7 @@ from layer_dynamics.diagnostics.v11_checks import (
     same_size_verdict,
     state_path_verdict,
     three_way,
+    unseen_template_verdict,
     within_template_learned_verdict,
 )
 from layer_dynamics.ssm import LowRankSSM, SSMDims
@@ -201,3 +202,57 @@ def test_remaining_rows():
     assert refit_lead_verdict([-0.01, 0.01, -0.012])["verdict"] == "not separated over refits"
     assert same_size_verdict(0.835, 0.84).startswith("matched")
     assert same_size_verdict(0.82, 0.84) == "its cross-layer terms add"
+
+
+# --- figures of the round ---------------------------------------------------------------------
+
+def test_group_ablation_draws_t_intervals_and_the_ceiling():
+    from layer_dynamics import figures
+
+    ks = [1, 10, 100]
+    rng = np.random.default_rng(0)
+    cand = [{"clean_prob": 0.3, **{f"drop_{k}": rng.uniform(0, 0.3, 3).tolist() for k in
+                                    ("top", "normrand_iso", "normrand_shaped", "random")}}
+            for _ in range(8)]
+    fig = figures.group_ablation({"a": {"ks": ks, "per_candidate": cand},
+                                  "b": {"ks": ks, "per_candidate": cand}})
+    ax = fig.axes[0]
+    drawn = ax.containers[0].lines[0].get_ydata()
+    assert np.allclose(drawn, np.mean([c["drop_top"] for c in cand], axis=0))
+    assert any(np.allclose(ln.get_ydata(), 0.3) for ln in ax.lines)      # mean clean probability
+    figures.plt.close(fig)
+
+
+def test_output_dimension_figure_marks_untrained_networks_open():
+    from layer_dynamics import figures
+
+    cells = {"fit": {"base": 0.83, "tied": 0.828, "ssm": 0.876, "base64": 0.872}}
+    points = [{"x": 0.05, "y": 0.046, "sd": 0.003, "trained": True, "label": "t"},
+              {"x": 0.13, "y": 0.10, "trained": False, "label": "u"}]
+    fig = figures.output_dimension(cells, points)
+    left, right = fig.axes
+    assert {round(float(ln.get_ydata()[0]), 3) for ln in left.lines} == {0.83, 0.828, 0.876, 0.872}
+    assert [c.lines[0].get_markerfacecolor() for c in right.containers] == ["C2", "white"]
+    figures.plt.close(fig)
+
+
+def test_kept_iterate_spots_a_diverged_fit():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).parents[1] / "scripts" / "v11_confound_summary.py"
+    spec = importlib.util.spec_from_file_location("v11_confound_summary", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    falling = {"train_loss": {"ssm_r32": [9.0, 5.0, 4.0, 3.0]}}
+    diverged = {"train_loss": {"ssm_r32": [9.0, 5.0, 4.0, 7.0, float("nan"), float("inf")]}}
+    assert mod.kept_iterate(falling) == 3
+    assert mod.kept_iterate(diverged) == 2
+
+
+def test_unseen_template_verdict_needs_both_dictionaries():
+    above, across, below = ({"ci_lo": a, "ci_hi": b}
+                            for a, b in ((.01, .09), (-.01, .07), (-.09, -.01)))
+    assert unseen_template_verdict({"a": above, "b": above}) == "probe result stands"
+    assert unseen_template_verdict({"a": across, "b": above}).startswith("scoped")
+    assert unseen_template_verdict({"a": below, "b": above}) == "withdrawn"

@@ -1,0 +1,40 @@
+{
+  "correlations": {
+    "trained / untrained-s0": 0.9641290961831237,
+    "trained / untrained-s1": 0.9562030249102311,
+    "untrained-s0 / untrained-s1": 0.99279726512224
+  },
+  "counts": {
+    "trained": {
+      "cells": 112,
+      "n_prompts": 863,
+      "significant": 111
+    },
+    "trained, template means removed": {
+      "cells": 112,
+      "n_prompts": 779,
+      "significant": 112
+    },
+    "untrained-s0": {
+      "cells": 112,
+      "n_prompts": 863,
+      "significant": 112
+    },
+    "untrained-s0, template means removed": {
+      "cells": 112,
+      "n_prompts": 779,
+      "significant": 112
+    },
+    "untrained-s1": {
+      "cells": 112,
+      "n_prompts": 863,
+      "significant": 112
+    },
+    "untrained-s1, template means removed": {
+      "cells": 112,
+      "n_prompts": 779,
+      "significant": 112
+    }
+  },
+  "null2": 0.9640782151016625
+}

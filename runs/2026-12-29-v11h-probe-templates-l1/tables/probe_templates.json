@@ -1,0 +1,60 @@
+{
+  "accuracy": {
+    "random": {
+      "feed_image": 0.5815916398713826,
+      "prefix_pca_causal": 0.38384244372990356,
+      "state": 0.5590836012861736,
+      "state_causal": 0.5028135048231511
+    },
+    "template_disjoint": {
+      "feed_image": 0.29983922829581994,
+      "prefix_pca_causal": 0.13745980707395497,
+      "state": 0.20217041800643087,
+      "state_causal": 0.17805466237942122
+    }
+  },
+  "baseline": {
+    "majority": 0.10610932475884244,
+    "template_majority": 0.2765273311897106
+  },
+  "contrasts": {
+    "random": {
+      "state_causal\u2212prefix_pca_causal": {
+        "ci_hi": 0.15916398713826366,
+        "ci_lo": 0.08038585209003216,
+        "diff": 0.1189710610932476,
+        "significant": true
+      },
+      "state\u2212feed_image": {
+        "ci_hi": -0.00522508038585209,
+        "ci_lo": -0.039790996784565914,
+        "diff": -0.022508038585209004,
+        "significant": true
+      }
+    },
+    "template_disjoint": {
+      "state_causal\u2212prefix_pca_causal": {
+        "ci_hi": 0.0767684887459807,
+        "ci_lo": 0.0028135048231511255,
+        "diff": 0.040594855305466235,
+        "significant": true
+      },
+      "state\u2212feed_image": {
+        "ci_hi": -0.07233721864951782,
+        "ci_lo": -0.12419614147909967,
+        "diff": -0.09766881028938906,
+        "significant": true
+      }
+    }
+  },
+  "layers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

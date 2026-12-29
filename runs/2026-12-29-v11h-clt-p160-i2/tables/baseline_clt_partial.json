@@ -1,0 +1,22 @@
+{
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 2524128,
+      "n_params_M": 2.52,
+      "overfit_gap": 0.0566,
+      "test_r2": 0.8711150882629234,
+      "train_r2": 0.9276705274864494
+    },
+    {
+      "lambda_reg": 3.0,
+      "model": "clt_full",
+      "n_params": 8298432,
+      "n_params_M": 8.3,
+      "overfit_gap": 0.0623,
+      "test_r2": 0.8900063990441801,
+      "train_r2": 0.952338429793666
+    }
+  ]
+}

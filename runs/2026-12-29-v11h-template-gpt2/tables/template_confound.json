@@ -1,0 +1,44 @@
+{
+  "h5": "data/gpt2/residual_stream.h5",
+  "n_templates": 68,
+  "n_test": 185,
+  "n_train": 751,
+  "strip": {
+    "0": {
+      "ar_deranged": [
+        0.6104830803417058,
+        0.6207187102790193,
+        0.6183128680017558
+      ],
+      "ar_real": 0.7020882758292546,
+      "ar_real_rank": 128,
+      "ar_residual": 0.4921854866523042,
+      "ar_residual_share_of_total": 0.15851610220814905,
+      "fold_r2_disjoint": 0.44823099191459737,
+      "fold_r2_seen": 0.5977069613756909,
+      "fold_retention": 0.7499176367010056,
+      "retention": 0.8781016681688978,
+      "template_r2": 0.6779342209248644,
+      "variance_share_of_raw": 1.0
+    },
+    "50": {
+      "ar_deranged": [
+        0.46488586094517403,
+        0.4669505623731546,
+        0.46587577388405277
+      ],
+      "ar_real": 0.5527418038550069,
+      "ar_real_rank": 128,
+      "ar_residual": 0.3489976068013443,
+      "ar_residual_share_of_total": 0.1585381947882094,
+      "fold_r2_disjoint": 0.19851334245933938,
+      "fold_r2_seen": 0.40608076618637035,
+      "fold_retention": 0.48885187132510455,
+      "retention": 0.8428963803438707,
+      "template_r2": 0.5457327165041215,
+      "variance_share_of_raw": 0.37187143431827274
+    }
+  },
+  "templates_in_several_classes": 0,
+  "usable": 17
+}

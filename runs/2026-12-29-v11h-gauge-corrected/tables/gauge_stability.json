@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    "runs/2026-12-22-v11e-mlsae-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-mlsae-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-22-v11e-mlsae-s2/checkpoints/ssm_r32.pt"
+  ],
+  "summary": {
+    "impulse_match@0.7": 0.19,
+    "impulse_mean_cos": 0.42395398020744324,
+    "impulse_subspace_overlap_mean": 0.5323471426963806,
+    "n_features": 200,
+    "n_refits": 3,
+    "raw_D_match@0.7": 0.27666666666666667,
+    "raw_D_mean_cos": 0.4492543935775757,
+    "raw_D_subspace_overlap_mean": 0.5919424295425415
+  }
+}

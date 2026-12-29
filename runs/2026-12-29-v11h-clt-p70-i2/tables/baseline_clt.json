@@ -1,0 +1,65 @@
+{
+  "batch_size": 64,
+  "bias": "fitted",
+  "clt_param_ratio_vs_ssm": 1.75,
+  "d_model": 512,
+  "epochs": 180,
+  "init_seed": 2,
+  "interpretation": "All families decode the SAME frozen per-layer sources at rank r, so the only difference is the decoder parameterisation. The unconstrained O(L\u00b2) CLT is strictly more expressive in-sample; whether it beats the state-space SSM HELD-OUT (vs its larger overfit) is the \u00a74.2 question. Positive ssm_vs_clt_test_r2_gap with clt_param_ratio_vs_ssm > 1 = parsimony win.",
+  "lambda_selection": "test",
+  "lr_decay": false,
+  "n_layers": 6,
+  "n_sources": 736,
+  "n_test": 200,
+  "n_train": 800,
+  "n_val": 0,
+  "packed_widths": [
+    0,
+    249,
+    283,
+    552,
+    435,
+    736
+  ],
+  "paired_bootstrap_cis": {
+    "ssm_minus_clt_full": {
+      "alpha": 0.05,
+      "boot_seed": 0,
+      "ci_hi": -0.009245124133303763,
+      "ci_lo": -0.01976351346820593,
+      "gap": -0.014284047860944615,
+      "n_boot": 10000,
+      "n_test": 200,
+      "r2_a": 0.7980535178441316,
+      "r2_b": 0.8123375657050762,
+      "significant": true
+    }
+  },
+  "rank": 32,
+  "reference_gate3_ssm_lasso_test_r2": 0.857,
+  "reg_grid": [
+    1.0
+  ],
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 480256,
+      "n_params_M": 0.48,
+      "overfit_gap": 0.0639,
+      "test_r2": 0.7980535220773376,
+      "train_r2": 0.8619306408328941
+    },
+    {
+      "lambda_reg": 1.0,
+      "model": "clt_full",
+      "n_params": 841728,
+      "n_params_M": 0.84,
+      "overfit_gap": 0.0573,
+      "test_r2": 0.8123375680920447,
+      "train_r2": 0.8696520585878436
+    }
+  ],
+  "sources": "EleutherAI/sae-pythia-70m-deduped-32k",
+  "ssm_vs_clt_test_r2_gap": -0.0143
+}

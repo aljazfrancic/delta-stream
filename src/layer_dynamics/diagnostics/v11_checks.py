@@ -349,6 +349,15 @@ def three_way(check: str, values: list[float]) -> str:
     return "partial"
 
 
+def unseen_template_verdict(cis: dict[str, dict]) -> str:
+    """P6: causal state − PCA on templates the probe was not fit on, per dictionary."""
+    if all(c["ci_lo"] > 0 for c in cis.values()):
+        return "probe result stands"
+    if any(c["ci_hi"] < 0 for c in cis.values()):
+        return "withdrawn"
+    return "scoped to templates the probe has seen"
+
+
 def within_template_learned_verdict(trained: float, untrained: list[float]) -> dict:
     """P2: AR R² on template residuals, untrained over trained."""
     share = max(untrained) / trained

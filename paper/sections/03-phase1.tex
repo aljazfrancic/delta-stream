@@ -209,7 +209,7 @@ does not need the original context words.
 
 That is all this control shows. The correlation of the heatmaps has no scale of its own, and when we
 gave it one, post hoc, it lost its force: on the same prompts the map of the
-trained network correlates at $0.964$ and $0.956$ with those of two \emph{untrained} ones (check~S, \cref{app:confounds}). A map that random weights
+trained network correlates at $0.964$ and $0.956$ with those of two \emph{untrained} ones (\cref{app:confounds}). A map that random weights
 reproduce as well as a changed context does says nothing about the context.
 And the $k{=}20$ level \emph{rises} under perturbation, which on this store is the signature of
 persistence. Less informative context makes the stream drift more
@@ -403,15 +403,16 @@ structure on GPT-2-small is learned. Separating templates does better, on both m
 \label{sec:phase1:template}
 
 Neither the scrambled null nor T1--T5 separate what follows one prompt through the
-stack from what every prompt of its template has in common. We did that post hoc, with the reading rules
-committed first (\cref{app:confounds}, check~P), on the templates with at least 20 training and 5
-test prompts (\cref{tab:templates}).
+stack from what every prompt of its template has in common. We did that post hoc (\cref{app:confounds}), on the templates with at
+least 20 training and 5 test prompts (\cref{tab:templates}). The reading rules were committed before the runs reported here, but not
+blind: a review had already measured the first two results below on \pythia{}, its untrained copies and GPT-2-small. The
+other three models, and the kernels on new templates, had not been looked at.
 
 \paragraph{Most of the AR score is common to a template.} Draw every depth of an
 example from a \emph{different} prompt of the same template, so that no example is followed
 through depth at all. AR(1) keeps 93\% of its $\Rsq$ on the primary model and on Pythia-70m, 88\% on
 GPT-2-small, 70\% on Qwen2 and 55\% on Pythia-160m, where only six templates qualify. A lookup of the template's mean update, which uses no
-lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). By the rule fixed in advance ($\ge 0.8$ retained) the
+lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). By our rule ($\ge 0.8$ retained) the
 score is \emph{mostly between templates} on three of the five trained models. The raw levels of
 \cref{sec:phase1:ar} therefore say mainly that the previous update identifies the template, and that
 the template fixes most of the next update.
@@ -426,6 +427,13 @@ untrained \pythia{} keeps its whole score under the derangement. The size of the
 depends on the scale, as it did for T4: as shares of total update variance the within-template parts are
 $0.110$ against $0.050$ and $0.044$ on \pythia{}, and $0.159$ against $0.132$ on GPT-2-small.
 
+\paragraph{Most of the rest is shared by prompts with the same answer.} Two prompts of one template can also have the same answer.
+Draw every depth from another prompt with the same template \emph{and} the same answer, and the within-template AR(1) keeps 77\% of its $\Rsq$ on
+\pythia{}, 75\% on GPT-2-small and 68\% on Qwen2 (39, 34 and 76 template--answer cells; post hoc, \cref{app:attribution}, with the first value known when the rule was written). We had fixed 80\% on the first two models for
+``shared by answer'' and 50\% for ``individual'', so the result is in between. About a quarter of the within-template score follows the individual
+prompt through depth: $0.09$ of $0.40$ on \pythia{}, against $0.02$ and $0.03$ on its two untrained copies, and $0.13$ of $0.51$ on GPT-2-small, against $0.10$
+untrained.
+
 \paragraph{A new template costs part of the score.} A kernel fit without a template and scored on it, with
 the intercepts refit there, keeps $0.78$ of the $\Rsq$ of a kernel that has seen it on the primary model, and
 between $0.58$ and $0.83$ on the other four. With the 50 directions removed it keeps $0.70$, and between $0.18$ and
@@ -434,7 +442,7 @@ $0.76$. H1 is not a matter of memorised templates, but its level is partly speci
 \begin{table}[t]
   \centering
   \footnotesize
-  \caption{What templates explain (check~P). ``Deranged'': share of the AR(1) $\Rsq$ kept when every depth comes from
+  \caption{What templates explain. ``Deranged'': share of the AR(1) $\Rsq$ kept when every depth comes from
   another prompt of the same template. ``Lookup'': $\Rsq$ of the template's mean update, no lag used.
   ``Within'': AR(1) $\Rsq$ after template means are removed, relative to what is left; $-50$ also removes the 50 persistent
   directions; ``of total'' expresses the first as a share of total update variance. ``New'' and ``seen'': the same

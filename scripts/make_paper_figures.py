@@ -71,10 +71,18 @@ def h1_granger():
 
 
 def h2_cross_band():
+    """fig04: the cross-band test on the trained network, on an untrained one, and on data in
+    which one kernel does serve every depth (v1.1 check Y4)."""
     df = tbl_csv("ph2-step1-410md", "cross_band_r2.csv")
-    if df is None:
+    cells = {t: tbl_json(run, "h2_controls.json", exact=True) for t, run in (
+        ("untrained network", "v11i-h2-410-untrained"),
+        ("one kernel planted at every depth", "v11i-h2-410-planted"))}
+    if df is None or not all(cells.values()):
         return None
-    return figures.cross_band(df, title="H2 fails: every cross-band $R^2$ negative")
+    df = df.set_index(df.columns[0])
+    trained = {a: {b: float(df.loc[a, f"eval_{b}"]) for b in df.index} for a in df.index}
+    return figures.cross_band_panels(
+        {"trained network": trained} | {t: c["cross_band"] for t, c in cells.items()})
 
 
 def kstar():
@@ -110,18 +118,8 @@ def depth_scaling():
         m = key.get(r["label"], "qwen" if r["family"] == "Qwen" else None)
         r.update(knee_mean=rank[m]["mean"], knee_sd=rank[m]["sd"],
                  param_mean=param[m]["mean"], param_sd=param[m]["sd"])
-    # 10th-pass review: the zoo alone confounds dictionary type with model family
-    # (both unstable TopK points are Pythia), so the right panel also carries E2's
-    # controlled within-model contrast — trained L1 vs trained TopK on the same
-    # 410m activations (match@0.7 means over the three seed pairs: 1.00 vs 0.08).
-    extra = []
-    for pat, label, sae_type in (("e2-step4-l1-410md", "410m trained L1", "L1"),
-                                 ("e2-step4-topk-410md", "410m trained TopK", "TopK")):
-        pairs = tbl_csv(pat, "seed_pairs.csv")
-        if pairs is not None:
-            extra.append({"label": label, "L": 24, "sae_type": sae_type,
-                          "seed": float(pairs["match_rate_0.7"].mean())})
-    return figures.depth_scaling(rows, extra_seed_pts=extra or None)
+    # refit stability has its own table since check Y8
+    return figures.depth_scaling(rows, stability=False)
 
 
 def sweep_pareto():
@@ -189,26 +187,21 @@ def crossclass():
 
 
 def seed_stability():
-    """fig11: per-feature against system-level refit stability, the three corrected refits."""
-    js = tbl_json("v11h-gauge-fixedsplit", "gauge_stability.json", exact=True)
-    if not js or "summary" not in js:
+    """fig11: per-feature against system-level refit stability, three refits on one split, latents
+    ranked as (layer, latent) pairs (v1.1 check Y8)."""
+    js = tbl_json("v11i-gauge-latents", "gauge_stability.json", exact=True)
+    pf = tbl_csv("v11i-gauge-latents", "gauge_perfeature_cos.csv", exact=True)
+    l1 = tbl_json("v11i-strata-l1", "refit_strata.json", exact=True)
+    if not js or pf is None or l1 is None:
         return None
-    # R12 retired cosine-of-sorted-spectrum statistics as near-vacuous (random
-    # spectra score 0.999), so the bar panel no longer plots the gauge run's
-    # eig_spectrum_mean_cos; the honest cross-seed agreement is 1 − the median
-    # relative modulus difference, which lives in R12's aL_stats.json.
+    # R12 retired cosine-of-sorted-spectrum statistics as near-vacuous (random spectra score
+    # 0.999), so the bar panel plots 1 − the median relative modulus difference instead.
     r12 = tbl_json("v11h-operator-fixedsplit", "aL_stats.json", exact=True) or {}
-    reldiff = r12.get("cross_seed_modulus_rel_diff_mean")
-    pf = tbl_csv("v11h-gauge-fixedsplit", "gauge_perfeature_cos.csv", exact=True)
-    if pf is not None:
-        l1 = tbl_json("v11f-checkpoint-l1", "candidate_pool.json", exact=True) or {}
-        rate = l1.get("pool_match_rate_0.7")
-        note = ("over the trained L1 dictionary the corrected refits agree"
-                + (f" (match@0.7 = {rate:.2f})" if rate is not None else ""))
-        return figures.gauge_full(js["summary"], pf["raw_D_cos"].to_numpy(),
-                                  pf["impulse_cos"].to_numpy(),
-                                  spectrum_reldiff=reldiff, l1_note=note)
-    return figures.gauge_bars(js["summary"], spectrum_reldiff=reldiff)
+    return figures.gauge_full(
+        js["summary"], pf["raw_D_cos"].to_numpy(), pf["impulse_cos"].to_numpy(),
+        spectrum_reldiff=r12.get("cross_seed_modulus_rel_diff_mean"),
+        l1_note="over the trained L1 dictionary the 200 heaviest latents\n"
+                f"reach match@0.7 = {l1['top']['200']['match']:.2f}")
 
 
 def aL_spectrum():

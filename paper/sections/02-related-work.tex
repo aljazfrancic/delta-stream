@@ -28,9 +28,8 @@ Pythia \citep{lawson2025mlsae}, the reformatted GPT-2-small residual suite
 EleutherAI's Pythia-70m-deduped suite \citep{eleutherai2024sae} --- and
 additionally
 train matched L1 and TopK dictionaries on our own cached activations, which
-turns out to matter: the dictionary the SSM is fit over, not the model,
-determines whether its per-feature write directions are reproduced when it is
-refit from a different initialisation (\cref{sec:evaluation:stability}).
+turns out to matter: whether the SSM's write directions for the heaviest latents are reproduced when it is
+refit from a different initialisation depends on the dictionary it is fit over (\cref{sec:evaluation:stability}).
 
 That is not the question a growing literature asks of SAEs themselves, namely
 whether dictionaries \emph{trained} on the same activations from different
@@ -118,9 +117,8 @@ early and middle regime to training, while the near-symmetric late regime is
 already there at initialisation. \citet{lad2025stages} delete and swap adjacent layers in
 several model families and propose four depth-dependent stages of inference, with early and final
 layers far less replaceable than middle ones. We read this work as convergent evidence from
-different instruments, some at larger scale, on two points: layers play distinct
-dynamical roles, which is what the failure of H2 says in our vocabulary
-(\cref{sec:phase2}), and an untrained network is the right null for
+different instruments, some at larger scale, on two points: the dynamics change with depth
+(\cref{sec:phase2}; in our data they do so in untrained networks too), and an untrained network is the right null for
 separating architectural from learned depth structure, which is how we use it
 (\cref{sec:phase1:pressure}). It is not a replication. The object of
 \citet{fernando2026dynamics} is the local Jacobian spectrum; ours is the cross-layer predictability and
@@ -142,7 +140,7 @@ model's output far more than random perturbations of the same norm, and
 \citet{lee2024sensitive} that the gap closes against a better-matched random
 baseline. Our norm-matched random directions
 (\cref{sec:evaluation:causal}) belong to this line and come out the other way: even
-the weak, isotropic baseline reproduces the effect of ablating a feature
+the weak, isotropic baseline reproduces much of the effect of ablating a feature
 group.
 
 \paragraph{Factual recall.}

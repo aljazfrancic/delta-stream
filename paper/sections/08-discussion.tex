@@ -1,19 +1,23 @@
 \section{Discussion}
 \label{sec:discussion}
 
+\paragraph{What the scores measure.}
+Every score in this paper relates what one layer writes to what other layers wrote, and each looked at first like a statement about propagation. With the controls beside them, they say
+less, and in three different ways. Some of what they pick up is common to the prompts: a template, or a template with its answer. Some belongs to the measuring model: its size, its number of output dimensions, or codes that are refit
+to the target. And some is a description of the layer's own input by other means. $\Dl$ is computed from $\vl$ alone, so whatever earlier layers' codes or updates add to a prediction of it is information that $\vl$ holds as well.
+None of this says that layers do not use one another's writes. Each block reads the sum of them. It says that predicting $\Dl$ from other layers does not show how, and that a score of this kind needs its controls before it is read.
+
 \paragraph{What kind of thing is depth structure?}
 Residual updates are predictable across depth, and most of that predictability is of an
-undemanding kind. The prompts of a template share it: following no example through depth at all keeps about nine
-tenths of the score on the primary model, and an untrained network has this part in full
+undemanding kind. The prompts of a template share it: following no example through depth at all keeps 93\% of
+the score on the primary model and 55--93\% over five trained ones, and an untrained copy of the primary model has this part in full
 (\cref{sec:phase1:template}). It overlaps with the slow drift along a few persistent state directions, which
-we had set aside first. What remains within templates is smaller, is two to three times as strong in
-trained networks as in untrained ones on both families we checked, and is where we would look for learned
-depth-computation. It is also not first-order: with template means removed, $\kstar$ is 3 at most depths (\cref{sec:phase2:kstar}).
+we had set aside first. What remains within templates is smaller, and two to three times as strong in
+trained networks as in untrained ones on both families we checked. Three quarters of it is shared by prompts with the same answer, so what follows a single prompt through depth is about a tenth of the variance within
+templates. That is where we would look for learned depth-computation. The third lag it asks for is no sign of dynamics of higher order: the layer's input does as well as any number of lags (\cref{sec:phase2:kstar}).
 
-The kernels are not stationary. A kernel from one part of the stack fails on another, with and without the template share, and one
-kernel fit to all depths, which does well on the raw updates, loses most of the
-within-template structure in the first two thirds of the stack (\cref{sec:phase2:stationarity}). On
-this evidence a transformer does not implement one propagation rule along its depth. The Granger reach of
+The kernels are not stationary, and we no longer think that this was the question to ask. A kernel from one part of the stack fails on another, with and without the template share. It fails in the same way on
+networks with random weights, whose layers have nothing in common but their distribution, so a shared kernel would have been the surprise (\cref{sec:phase2:stationarity}). The Granger reach of
 20 layers next to $\kstar\!\approx\!1$ on raw updates stops being a paradox once
 split by sublayer: a small, deep-reaching attention channel superposed on an
 energy-dominant MLP channel for which one lag suffices. (That split localises the reach; it
@@ -22,39 +26,39 @@ sublayer writes read the same drifting state --- \cref{sec:phase1:sublayer}.)
 
 \paragraph{What the state-space model showed.}
 The SSM was the pre-registered consequence of H2's failure, and its gain over a per-layer decoder of equal rank
-is what we would have called evidence of cross-layer propagation. It is not. Take the state's own output
-dimensions away and the gain is zero, at every layer; scramble the layers so that nothing links them, and 49--84\% of it remains, 81--98\% when the fits are compared at the same iteration; the gain is as large on an untrained network; and across networks it follows what
-32 more principal components are worth (\cref{sec:evaluation:gate3}). The score is not even about features: give every latent another latent's decoder,
-and at least 96\% of it is back after the protocol's 100 steps. None of this says that layers do not use
-one another's writes. It says that held-out $\Rsq$ of the updates, with codes refit to those updates, does not measure it. Three controls would have
-told us early, and they are cheap: tie the cross-layer path to the per-layer decoder's output space, destroy the
-link between layers and refit, and shuffle the features.
+is what we would have called evidence of cross-layer propagation. It is not. Scramble the layers so that nothing links them, and 49--84\% of the gain remains, or 65--98\% when the two fits are stopped alike, depending on how; an untrained network has as much of it; and across networks it follows what
+32 more principal components are worth (\cref{sec:evaluation:gate3}). Take the state's own output
+dimensions away and nothing is left, but that control could not have come out otherwise: a planted cross-layer signal is just as invisible. With test codes refit to the updates, the score cannot see what the model was built to find.
+It is not about features either: give every latent another latent's decoder,
+and at least 96\% of it is back after the protocol's 100 steps. Three checks would have
+told us early, and they are cheap: destroy the
+link between layers and refit, shuffle the features, and plant a signal to see whether the score responds.
 
 \paragraph{Consequences for cross-layer interpretability methods.}
-With frozen codes the question has a cleaner answer. A transcoder that reads all earlier layers beats a per-layer decoder with
-as many parameters, by $+0.019$, so the features of earlier layers do carry something about a later update that the layer's own features lack
-(\cref{sec:evaluation:clt}). A 32-dimensional state passes on little of it: $+0.006$ at equal output dimensions and nothing measurable at
-equal size. This speaks for the separate decoder per layer pair that transcoders use, and against compressing it into a small
-recurrent state, on one model and for the residual-write variant only. It also puts a price on it. About two thirds of the transcoder's gain over a per-layer decoder of its rank can be had from output
-width alone, so comparisons should hold size fixed. Our stability finding
+A transcoder that reads all earlier layers beats a per-layer decoder with
+as many parameters on frozen codes, by $+0.019$ and $+0.014$ on two models and in every fit. It would be natural to read that as features of earlier layers carrying something that a later layer needs and its own features lack. A second
+dictionary of the same layer gives the per-layer decoder $0.008$ more on one model and $0.005$ less on the other, and an untrained network shows more than half of the gain (\cref{sec:evaluation:clt}). So the gain measures how incompletely one sparse dictionary describes a layer's input.
+This matters where a transcoder's reconstruction is used to argue for its cross-layer edges. Better reconstruction does not by itself show that the edges correspond to anything. A comparison at equal size, against a per-layer model with more input from the same
+layer, is the least one should ask. It does not bear on what a transcoder's graph is otherwise good for, and we tested the residual-write variant on frozen dictionaries only. The small recurrent state picks up little of the transcoder's gain ($+0.006$ at equal output dimensions and nothing measurable at
+equal size), so we cannot recommend it as a cheaper substitute.
+
+Our stability finding
 adds an orthogonal
-caution: the SSM's write directions for individual features were not
-reproduced across refits over TopK dictionaries in any configuration we
-tested beyond the six-layer debug lane, while over L1
-dictionaries they were (perfectly so on the primary
-model's original fit). What we re-initialised is the downstream model, not the SAE, so a pipeline that learns
-per-feature readouts over a TopK dictionary and then names, steers, or
-ablates \emph{individual} features should check those readouts survive a
+caution. The SSM's write directions for the heaviest features were not
+reproduced across refits over TopK dictionaries, while over L1
+dictionaries they were. For the many lighter features the kind of dictionary did not matter, and more than a third of the write directions came back differently over either. What we re-initialised is the downstream model, not the SAE, so a pipeline that learns
+per-feature readouts over a dictionary and then names, steers, or
+ablates \emph{individual} features should check that those readouts survive a
 refit. Whether the dictionaries themselves survive retraining is a separate
 question \citep{paulo2026seeds,song2026consistency}; in our small-data
 regime they do not, under either mechanism (\cref{sec:evaluation:stability}).
 
 \paragraph{Consequences for factual-recall stories.}
-Over both dictionaries, the largest effect of removing one feature's contribution is no more than about a fifth of the
-pre-registered threshold on the corrected fits. Taking the latent itself out of the state does reach the threshold over the L1 dictionary, but the latents in question are active at nearly the same strength on every
-prompt, and setting them to their average costs almost nothing. They are something every prompt needs, not a place where a fact is kept. The screen chose such features because
-they are stable across refits, so a better test would start from features that differ between prompts. Groups of
-ten to three hundred features do clear it, depending on the fit, and there a random direction of the same norm does
+No feature's contribution to the updates reaches the pre-registered threshold, over either dictionary. That was a weak statement as long as the screened features were active on every prompt, and it is a better one now that
+twelve features per dictionary that do differ between prompts give the same result. It is still limited over the L1 dictionary, where some of those contributions cost 37--46\% of an answer probability that was low to begin with.
+Taking the latent itself out of the state does reach the threshold over the L1 dictionary. For the always-on latents that means little, because setting them to their average costs almost nothing. For those that vary it means that the answer depends on them being
+there, and not that a fact is kept in them. Groups of
+ten to three hundred features do clear the threshold, depending on the fit, and there a random direction of the same norm does
 much of what they do, and at smaller sizes over one dictionary more than they do. This is
 consistent with the drift in the
 editing literature away from single-component accounts

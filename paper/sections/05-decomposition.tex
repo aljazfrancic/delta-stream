@@ -92,8 +92,7 @@ end-to-end on Pythia-70m-deduped before touching the primary lane.
 \paragraph{The bias.} $b_\ell$ starts at the train split's per-depth mean and is set to its exact minimiser,
 its current value plus the mean residual, after every operator sweep and at the
 end of the fit, by the same rule in every arm. The fits first published trained it by Adam from zero, too briefly to
-reach the mean update, which inflated the gaps between the arms. We call them the \emph{original} fits and these the
-\emph{corrected} ones. The paper quotes corrected fits unless it says otherwise, and
+reach the mean update, which inflated the gaps between the arms. Every number below is from the repeated fits unless it is marked as version~1.0's;
 \cref{app:bias} sets the two side by side.
 
 Held-out numbers in this paper come from two protocols, and conflating them
@@ -123,7 +122,7 @@ operating point in \cref{app:operating}:
 \subsection{Pre-registered sanity checks}
 \label{sec:decomposition:sanity}
 
-All mandatory checks pass on the original primary fit: no collapse to the bias
+All mandatory checks pass on version~1.0's primary fit, where they were run: no collapse to the bias
 solution (operator norms 252 vs bias norm 11; codes active on
 2.5\% of alive latents on the train fit --- held-out
 re-inference at the knee runs denser, 4.2\%
@@ -137,11 +136,10 @@ $\to$ Europe'' feature at layer 22); dataset stability across disjoint halves
 top-100 Jaccard 0.89. The stability of per-feature write \emph{directions}
 across refits of the SSM from different initialisations failed its
 pre-registered bar on the TopK source (0.45 < 0.7) --- recorded at Gate 3 as
-a limitation, and subsequently traced to the source dictionary, a
-story told in full in \cref{sec:evaluation:stability}.
+a limitation, and taken up in \cref{sec:evaluation:stability}.
 
-\textbf{Gate-3 verdict: GO.} The gate was decided on the original fits, where the
-reconstruction clause was met with margin. The corrected fits meet it with none at
+\textbf{Gate-3 verdict: GO.} The gate was decided on version~1.0's fits, where the
+reconstruction clause was met with margin. The repeated fits meet it with none at
 equal sparsity (next section and \cref{app:prereg}). The then-open stability limitation
 was scoped to the SSM's single-feature write directions, which no headline claim
 uses.

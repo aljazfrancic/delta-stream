@@ -24,6 +24,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator  # noqa: E402
 from scipy import stats  # noqa: E402
 
@@ -228,6 +229,40 @@ def granger_heatmap(df: pd.DataFrame, *, title: str, vmax: float | None = None,
 
 
 # --- Phase 2: stationarity, effective depth, position ------------------------
+
+_DIVERGING = ["#8f1f1f", "#e34948", "#f0efec", "#2a78d6", "#184f95"]
+
+
+def cross_band_panels(panels: dict[str, dict[str, dict[str, float]]]) -> plt.Figure:
+    """Cross-band tables side by side (v1.1 check Y4): ``title -> {fit band: {scored band: R²}}``.
+
+    One diverging scale around zero, the value at which a kernel does no better than the target
+    band's mean; colours saturate at ±1 and every cell carries its number. Rows and columns run
+    in depth order whatever order the tables come in (saved JSON is sorted by name).
+    """
+    bands = ("early", "middle", "late")
+    cmap = LinearSegmentedColormap.from_list("signed_r2", _DIVERGING)
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.3 * len(panels) + 0.9, 3.5),
+                             sharey=True, layout="constrained")
+    for ax, (title, table) in zip(np.atleast_1d(axes), panels.items(), strict=True):
+        mat = np.array([[table[a][b] for b in bands] for a in bands])
+        im = ax.imshow(mat, cmap=cmap, vmin=-1, vmax=1)
+        for i in range(len(bands)):
+            for j in range(len(bands)):
+                ax.text(j, i, f"{mat[i, j]:+.2f}".replace("-", "−"), ha="center", va="center",
+                        fontsize=9, color="w" if abs(mat[i, j]) > 0.4 else "0.1")
+        ax.set_xticks(range(len(bands)), bands)
+        ax.set_yticks(range(len(bands)), bands)
+        ax.set_xticks(np.arange(len(bands) - 1) + 0.5, minor=True)
+        ax.set_yticks(np.arange(len(bands) - 1) + 0.5, minor=True)
+        ax.grid(which="minor", color="w", lw=2)
+        ax.tick_params(which="both", length=0)
+        ax.set_xlabel("evaluated on band")
+        ax.set_title(title)
+    np.atleast_1d(axes)[0].set_ylabel("kernel fit on band")
+    fig.colorbar(im, ax=axes, label="held-out $R^2$", extend="min", shrink=0.9)
+    return fig
+
 
 def cross_band(df: pd.DataFrame, *, title="Cross-band held-out R²") -> plt.Figure:
     bands = [c.replace("eval_", "") for c in df.columns if c.startswith("eval_")]
@@ -742,7 +777,8 @@ def output_dimension(cells: dict[str, dict[str, float]],
     return fig
 
 
-_L1_NOTE = "trained-L1 sources reach match@0.7 = 1.00 (all 3 dictionary seeds)"
+_L1_NOTE = ("NB: per-feature instability is TopK-dictionary-specific —\n"
+            "trained-L1 sources reach match@0.7 = 1.00 (all 3 dictionary seeds)")
 
 
 def _gauge_bar_ax(ax, summary: dict[str, float], *,
@@ -782,7 +818,7 @@ def _gauge_bar_ax(ax, summary: dict[str, float], *,
     # E2 (2026-06-30) closed the per-feature story: instability is a property of the
     # TopK dictionary, not the model — keep that scope attached to the low red/blue bars.
     # v1.1 E2 (2026-11-16): holds over three dictionary seeds per mechanism.
-    ax.annotate(f"NB: per-feature instability is TopK-dictionary-specific —\n{l1_note}",
+    ax.annotate(l1_note,
                 xy=(0.02, 0.845), xycoords="axes fraction", ha="left", va="top",
                 fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
     ax.legend()
@@ -1150,15 +1186,18 @@ def within_vs_cross(conf: pd.DataFrame) -> plt.Figure:
     return fig
 
 
-def depth_scaling(rows: list[dict],
-                  extra_seed_pts: list[dict] | None = None) -> plt.Figure:
+def depth_scaling(rows: list[dict], extra_seed_pts: list[dict] | None = None, *,
+                  stability: bool = True) -> plt.Figure:
+    """The gain against depth; ``stability=False`` leaves out the refit-stability panel."""
     # Prefer the robust λ-knee gap (raw same-λ SSM−baseline difference; review
     # 2026-07-02: gap_max's matched-L0 interpolation is fragile on the saturated
     # Pareto tail — the 160m ±0.015 error bar was that artifact, not seed noise).
     # Falls back to the gap_max stats for pre-review JSONs.
     knee = "knee_mean" in rows[0]
     gm, gs = ("knee_mean", "knee_sd") if knee else ("gap_mean", "gap_sd")
-    fig, (axL, axR) = plt.subplots(1, 2, figsize=(12, 4.6))
+    fig, axes = plt.subplots(1, 2 if stability else 1, squeeze=False,
+                             figsize=(12 if stability else 6.4, 4.6))
+    axL = axes[0, 0]
     pyth = [r for r in rows if r["family"] == "Pythia"]
     # NB: the Pythia line mixes two TopK suites (70m = eleuther-32k, 160m/410m = mlsae)
     # and depth is confounded with width/params in-family — caption must carry both.
@@ -1206,7 +1245,15 @@ def depth_scaling(rows: list[dict],
     # the empty region is below the Pythia line and above the equal-parameter points
     axL.legend(fontsize=8, loc="lower right", bbox_to_anchor=(0.99, 0.27))
     axL.grid(alpha=0.3)
+    # tick exactly the depths that exist (6/12/24) — the auto locator puts ticks
+    # at 7.5/12.5 on this axis, which reads as non-integer layer counts.
+    for a in axes[0]:
+        a.set_xticks(sorted({r["L"] for r in rows}))
+    if not stability:
+        fig.tight_layout()
+        return fig
 
+    axR = axes[0, 1]
     for sae_type, color in (("TopK", "tab:blue"), ("L1", "tab:orange")):
         pts = [r for r in rows if r.get("sae_type") == sae_type]
         axR.scatter([r["L"] for r in pts], [r["seed"] for r in pts], s=70, color=color,
@@ -1238,11 +1285,6 @@ def depth_scaling(rows: list[dict],
     # specific source dictionary, not TopK-vs-L1 as a class (7th-pass review).
     axR.set_ylim(0, 1.05); axR.set_title("Refit stability tracks the source dictionary, not depth")
     axR.legend(fontsize=8, loc="center left"); axR.grid(alpha=0.3)
-    # tick exactly the depths that exist (6/12/24) — the auto locator puts ticks
-    # at 7.5/12.5 on this axis, which reads as non-integer layer counts.
-    depth_ticks = sorted({r["L"] for r in rows})
-    for a in (axL, axR):
-        a.set_xticks(depth_ticks)
     fig.tight_layout()
     return fig
 

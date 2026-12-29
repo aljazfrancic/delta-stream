@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
+from layer_dynamics import figures
 from layer_dynamics.clt import PackedPerLayer
 from layer_dynamics.diagnostics import v11_attribution as v
 from layer_dynamics.diagnostics.autoregress import fit_ar_pooled, fit_delta_pca
@@ -133,3 +134,14 @@ def test_verdict_rows():
     assert v.firing_rate_verdict(0.7, 0.6).startswith("confounded")
     assert v.varying_screen_verdict([0.01, 0.2]) == "overturned"
     assert v.varying_screen_verdict([0.01, 0.19]).startswith("extends")
+
+
+def test_cross_band_panels_keep_depth_order():
+    bands = ("early", "middle", "late")
+    table = {a: {b: 10 * i + j for j, b in enumerate(bands)} for i, a in enumerate(bands)}
+    by_name = {a: dict(sorted(table[a].items())) for a in sorted(table)}       # as saved JSON
+    fig = figures.cross_band_panels({"one": table, "two": by_name})
+    first, second = (ax.images[0].get_array() for ax in fig.axes[:2])
+    np.testing.assert_array_equal(first, second)
+    np.testing.assert_array_equal(first, [[0, 1, 2], [10, 11, 12], [20, 21, 22]])
+    assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == list(bands)

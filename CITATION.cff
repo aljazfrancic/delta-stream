@@ -24,10 +24,12 @@ keywords:
   - pre-registration
 abstract: >-
   Pre-registered study of how residual-stream updates travel through depth in
-  transformer factual recall. Cross-layer updates are predictable (largely an
-  architectural property) but not depth-stationary, which points to a
-  first-order, depth-indexed state-space model; the causal test returns a clean
-  null. Code is MIT-licensed; the paper, protocol, figures and run records are
+  transformer factual recall. Updates are predictable from earlier updates but
+  not by one kernel at every depth, and untrained networks give both outcomes
+  too. A state-space model and a cross-layer transcoder reconstruct updates
+  better than per-layer decoders, and controls trace those gains to output
+  dimensions and to a fuller description of the layer's own input. The causal
+  test is null. Code is MIT-licensed; the paper, protocol, figures and run records are
   CC BY 4.0.
 preferred-citation:
   type: generic

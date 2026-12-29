@@ -60,21 +60,26 @@ not doing the work.
 Equal rank does not make the two arms equal. The per-layer decoder writes
 each update into the 32 output dimensions of $D_\ell$. The SSM writes into those and into the
 32 of $C_\ell$, where its state arrives. To separate the state from the dimensions it comes with, we refit
-the SSM with $C_\ell$ and $D_\ell$ sharing one output factor (post hoc, with the reading rule committed first; \cref{app:confounds},
-check~N). The state path is as before, but it has to write where the per-layer decoder writes. Over the MLSAE
+the SSM with $C_\ell$ and $D_\ell$ sharing one output factor (post hoc, with the reading rule committed first; \cref{app:confounds}). The state path is as before, but it has to write where the per-layer decoder writes. Over the MLSAE
 dictionary this tied SSM scores $0.828$, $0.829$ and $0.826$ in the three fits. The per-layer decoder scores $0.830$, $0.830$ and
 $0.827$, the untied SSM $0.876$, $0.872$ and $0.867$. Over the L1 dictionary the three are $0.839$, $0.839$ and
 $0.880$ (\cref{fig:outdim}, left). Between $-3\%$ and $0\%$ of the gain is left, at no layer any of it, and the verdict is the one we had
 fixed for a share of at most $0.2$ in all four fits: \textbf{the equal-rank gain is what a second set of 32 output dimensions is
-worth, and not evidence for a cross-layer state}. In hindsight the protocol implies it. Codes refit to an update can already place
-anything in the 32 dimensions their decoder spans, so a second input to the same dimensions has nothing to add.
+worth, and not evidence for a cross-layer state}. 
 
-A second control cuts the link between layers instead (check~N2). Codes and updates are permuted together across examples, with a new permutation at
+Could this control have come out otherwise? It could not. We planted a signal that only earlier layers carry, worth $0.15$ of the update variance, in data whose layers are otherwise unlinked
+(post hoc, \cref{app:attribution}). With the codes frozen the tied SSM finds it and beats the per-layer decoder by $+0.134$. Under the re-inference protocol the same model on the same data is ahead by $+0.0002$.
+Codes refit to an update can already place
+anything in the 32 dimensions their decoder spans, so a second input to the same dimensions has nothing to add. \textbf{The score is blind to cross-layer signal of this kind.} The control therefore says what the gain is made of, and not
+that layers are unlinked. What we say about the state itself rests on the frozen codes of \cref{sec:evaluation:clt}.
+
+A second control cuts the link between layers instead. Codes and updates are permuted together across examples, with a new permutation at
 every depth, so each layer keeps its own regression problem and nothing connects one to the next. The SSM still beats the per-layer decoder, by
 $+0.032$ \CI{$+0.030$}{$+0.033$} (MLSAE) and $+0.034$ \CI{$+0.033$}{$+0.035$} (L1), which is 69\% and 84\% of the real gain. We had asked for 80\% on both, so the verdict is
 \emph{partial}. The MLSAE fit diverged after its sixth outer iteration and is read there. A second one, with another scramble and other initial weights, diverged as well,
-is read at its fifth, and keeps 49\%. Part of the shortfall is the early stop. A real SSM with the same initial weights scores $0.862$ at its
-sixth iteration, against $0.861$ on the scrambled layers, and $0.857$ at its fifth against $0.852$. Measured against those, $98\%$ and $81\%$ of the gain is left. A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
+is read at its fifth, and keeps 49\%. How much of the shortfall is the early stop depends on how the real pair is stopped. With both real decoders read at
+the scrambled SSM's iteration, 85\% and 65\% of the gain is left in the two fits. With only the real SSM read there, and the per-layer decoders run to the end as they were on the
+scrambled layers, it is 98\% and 81\%. A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
 earlier layer can be moved to suit a later update, whatever they are about.
 
 A third observation needs no codes at all. Going from 32 to 64 principal components of each layer's updates
@@ -127,7 +132,7 @@ still the comparison the protocol asked for, reconstruction at matched sparsity.
 
 \paragraph{The score does not depend on which feature is which.}
 The re-inference protocol lets the test codes move for 100 steps towards the update they are scored on. We checked how much the
-SAE's features then still matter (check~O, \cref{app:confounds}): within each layer, every latent was given another latent's decoder.
+SAE's features then still matter (\cref{app:confounds}): within each layer, every latent was given another latent's decoder.
 With the SAE's own codes this destroys the prediction ($\Rsq$ from between $0.50$ and $0.73$ to below $-6$ in all six cells), so the fitted decoders do belong to their
 features. After the protocol's 100 steps it hardly shows. All three arms keep 97--99\% of their $\Rsq$ over both dictionaries, with
 2.6 to 4.4 times as many active latents. With solved codes the two must agree up to the intercept, since swapping decoders only renames the unknowns of the
@@ -173,8 +178,7 @@ under the penalty, and not whether the SAE's features predict the update}. This 
 \begin{figure}[t]
   \centering
   \includesvg[width=\linewidth]{fig07_baseline_pareto}
-  \caption{Reconstruction against sparsity along the $\lambda_{L1}$ sweep on \pythia{},
-  corrected fits: the rank-32 SSM and its state-ablated per-layer twin of the same
+  \caption{Reconstruction against sparsity along the $\lambda_{L1}$ sweep on \pythia{}: the rank-32 SSM and its state-ablated per-layer twin of the same
   rank (Baseline A), over the MLSAE ($\lambda_{L1} = 0.3$ to $30$) and the trained L1
   dictionary ($0.3$ to $10$). \emph{Left}: held-out codes after the protocol's 100
   steps; triangles mark points below the axis, with their value. \emph{Right}: the
@@ -186,6 +190,53 @@ under the penalty, and not whether the SAE's features predict the update}. This 
   (\cref{fig:clt}).}
   \label{fig:pareto}
 \end{figure}
+
+\subsection{What simple baselines reach}
+\label{sec:evaluation:ceilings}
+
+The comparisons above are among decoders of sparse codes. Two cheaper predictors were missing from version~1.0 (post hoc, \cref{app:attribution}; ridge regressions with the penalty
+chosen on training prompts, on the same test split).
+
+\paragraph{Knowing the template.} The mean update of the prompt's template, learned on the training split, scores $0.693$ on \pythia{} without looking at the prompt any further, and
+$0.83$ on Pythia-70m and on the Qwen2 prefix, where it beats a regression on the layer's codes (\cref{tab:ceilings}). Measured against that lookup instead of against the mean, the
+rank-32 SSM explains $0.60$ of what is left, the per-layer decoder of its rank $0.45$ and the one of its size $0.58$.
+
+\paragraph{Reading the input.} A ridge regression from the layer's input $\vl$ scores $0.921$ ($0.74$ of what the template leaves). That is more than any decoder of this model in the paper (at most $0.89$), although the codes of the best ones were
+refit to the very updates they are scored on and the regression has seen training prompts only. On GPT-2-small the regression, at $0.899$, is level with the best decoder on refit codes (rank 64, $0.902$) and ahead of every one on frozen codes. It is no competitor in size or sparsity, since it uses a full-rank map from a dense vector. It is
+the level to hold the others against: $\Dl$ is a function of $\vl$, and sparse codes describe $\vl$ with loss.
+
+\paragraph{What the codes of earlier layers add.} That fact also limits what cross-layer reads can mean here. No earlier layer can hold anything about $\Dl$ that is not in $\vl$, so its codes help only where the codes of
+$\vl$ leave something out. They do help. All earlier layers' codes together raise a regression on the layer's own MLSAE codes by $+0.033$ \CI{$+0.029$}{$+0.038$}. But a \emph{second dictionary of the same
+layer} raises it as well, by $+0.029$ (L1) and $+0.041$ (TopK). Over the six pairs of dictionaries we have, on two models, the second dictionary is worth between $0.82$ and $1.55$ times all earlier layers. And next to
+$\vl$ itself the earlier codes add $0.001$. That remainder is at most $15\%$ of what they add to the codes in eight of the nine cells of \cref{tab:ceilings}. In the ninth, GPT-2-small with the res-jb codes, it is $25\%$, where we had allowed
+$20\%$, so by our rule the verdict is \emph{partial}. We read the gain from earlier layers as mostly a better description of the layer's own input.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \caption{Linear baselines for the update, held-out $\Rsq$ by ridge regression, no optimiser. ``Lookup'': the template's mean update. ``Own'': from the layer's own codes. The columns with a sign are what is added
+  to the one before them: the codes of all earlier layers, a second dictionary trained on the \emph{same} layer, and, next to the layer's input $\vl$, again the codes of all earlier layers.}
+  \label{tab:ceilings}
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & & \multicolumn{3}{c}{From the layer's codes} & \multicolumn{2}{c}{From its input $\vl$} \\
+    Network, codes & Lookup & own & $+$ earlier & $+$ second dictionary & $\vl$ & $+$ earlier \\
+    \midrule
+    \pythia{}, MLSAE & 0.693 & 0.832 & $+0.033$ & $+0.029$ (L1), $+0.041$ (TopK) & 0.921 & $+0.001$ \\
+    \pythia{}, trained L1 & 0.693 & 0.843 & $+0.022$ & $+0.018$ (MLSAE), $+0.029$ (TopK) & 0.921 & $+0.003$ \\
+    \quad untrained, its own L1 & 0.673 & 0.783 & $+0.034$ & --- & 0.915 & $+0.004$ \\
+    \midrule
+    GPT-2-small, res-jb & 0.659 & 0.854 & $+0.021$ & $+0.018$ (L1) & 0.899 & $+0.005$ \\
+    GPT-2-small, trained L1 & 0.659 & 0.814 & $+0.025$ & $+0.038$ (res-jb) & 0.899 & $+0.004$ \\
+    \quad untrained, its own L1 & 0.225 & 0.618 & $+0.047$ & --- & 0.783 & $-0.002$ \\
+    \midrule
+    Pythia-160m, MLSAE & 0.511 & 0.876 & $+0.025$ & --- & 0.938 & $+0.001$ \\
+    Qwen2 prefix, public L1 & 0.831 & 0.826 & $+0.022$ & --- & 0.929 & $+0.003$ \\
+    Pythia-70m, EleutherAI & 0.829 & 0.809 & $+0.011$ & --- & 0.933 & $+0.000$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{The gain grows with depth within Pythia, not across models}
 \label{sec:evaluation:depth}
@@ -226,7 +277,7 @@ dependence on it. (iv) The 6-layer point is the Pythia-70m debug lane, whose
 dataset is built differently (top-1{,}000 candidates by confidence rather than
 threshold-filtered; \cref{app:crossmodel}) and had to be rebuilt for these fits (\cref{app:bias}). (v) The Qwen point is the
 12-layer \emph{SAE-coverage prefix of a 24-layer model}. How many layers of a model the fit covers changes both the
-targets and the baseline's optimisation, so prefixes do not deconfound depth either (\cref{app:protocol}, check~I).
+targets and the baseline's optimisation, so prefixes do not deconfound depth either (\cref{app:protocol}).
 
 The frozen-source protocol (\cref{sec:evaluation:clt}) gives the same picture. The equal-rank
 gain is $-0.004$ \CI{$-0.011$}{$+0.003$} at 6 layers,
@@ -237,23 +288,15 @@ $+0.037$).
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.8\linewidth]{fig06_depth_scaling}
-  \caption{\emph{Left}: the SSM's gain over a per-layer decoder,
+  \includesvg[width=0.62\linewidth]{fig06_depth_scaling}
+  \caption{The SSM's gain over a per-layer decoder,
   against depth (three fits, mean$\pm$sd). Filled: the per-layer decoder has
   the SSM's rank. Open: it has the SSM's parameter count. At equal rank the gain rises along the Pythia line, and the 12-layer
   points of two other families lie level with the 24-layer one; at equal size every mean is
   below zero. Dictionary
   type, width, parameter count and training-set size vary along the axis, and the
   Qwen point is a 12-layer prefix of a 24-layer model
-  (\cref{sec:evaluation:depth}). \emph{Right}: how well the SSM's per-feature write
-  directions are reproduced when the SSM is refit from a different
-  initialisation over the same dictionary (match@0.7), with the controlled
-  within-model contrast
-  starred: on the same \pythia{} activations the refits agree over a trained
-  L1 dictionary ($1.00$) and not over a trained TopK one ($0.08$), and the
-  contrast holds over three dictionary seeds per mechanism --- the
-  dictionary, not the model or the depth, is what moves
-  (\cref{sec:evaluation:stability}).}
+  (\cref{sec:evaluation:depth}).}
   \label{fig:depthscaling}
 \end{figure}
 
@@ -336,13 +379,13 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
     \textbf{$-0.035$ \CI{$-0.041$}{$-0.030$}} ($\Rsq$ 0.803
     against 0.837). With the best of the grid on test it is
     $-0.033$ \CI{$-0.040$}{$-0.028$}, and with the learning rate taken to zero, which removes the spikes some CLT
-    fits end on, $-0.040$ \CI{$-0.047$}{$-0.035$} (\cref{app:bias}, check~M). On the other models it is
+    fits end on, $-0.040$ \CI{$-0.047$}{$-0.035$} (\cref{app:bias}). On the other models it is
     $-0.014$ \CI{$-0.019$}{$-0.009$} (Pythia-70m), $-0.016$ \CI{$-0.021$}{$-0.012$} (Pythia-160m),
     $-0.030$ \CI{$-0.034$}{$-0.027$} (GPT-2-small) and $-0.010$ \CI{$-0.012$}{$-0.008$} (the Qwen2 prefix), so it
     follows neither depth nor family. On the primary model it is
     $-0.058$ at rank 16 and $-0.022$ \CI{$-0.026$}{$-0.019$} at rank 64. 
 
-    These are paired intervals over test examples for one fit per arm. Over three fits per arm (check~X1; same split, new initial weights and
+    These are paired intervals over test examples for one fit per arm. Over three fits per arm (same split, new initial weights and
     minibatch order, $t$ interval over fits) the CLT is ahead on Pythia-70m
     ($-0.014$ \CI{$-0.015$}{$-0.013$}), Pythia-160m ($-0.017$ \CI{$-0.021$}{$-0.014$}) and GPT-2-small
     ($-0.032$ \CI{$-0.035$}{$-0.029$}). By the rule we had fixed it is \emph{not separated} from the SSM on the Qwen2 prefix
@@ -352,16 +395,24 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
     the two refits give $-0.026$ and $-0.024$. With the learning rate taken
     to zero no fit spikes, and three fits of the primary model give $-0.040$ each time (\CI{$-0.041$}{$-0.040$}; descriptive, planned after the row above was known). We read
     this as a CLT lead that single fits can lose to the optimiser, and keep the row.
-    \item \textbf{Size: about a third of the CLT's gain is more than width.} A per-layer decoder of rank 312 has the 19.5M parameters of
-    the rank-32 CLT and no cross-layer path (post hoc, check~X2, \cref{app:confounds}). It reaches 0.821 against the CLT's 0.840, so the CLT is ahead at equal size by
-    $+0.019$ \CI{$+0.015$}{$+0.023$}, where we had allowed $0.01$ for a match. Extra output width makes up 69\% of what the CLT gains over the rank-32 per-layer decoder. The other 31\%
-    needs its cross-layer terms: \textbf{with the codes fixed, earlier layers' features do help to predict a later update}. We fit no SSM and CLT of the same size and compare
+    \item \textbf{Equal size: the CLT is ahead of a per-layer decoder, and a second dictionary of the same layer is worth as much.} We gave a
+    per-layer decoder the CLT's number of parameters and no cross-layer path (rank 312 on the primary model; three initialisations, learning rate taken to zero; post hoc, \cref{app:attribution}). The
+    CLT is ahead by $+0.019$ on the primary model and by $+0.014$ on GPT-2-small, in every fit (\cref{tab:cltsize}). Width alone makes up 71\% of what the CLT
+    gains over the rank-32 per-layer decoder.
+
+    The remaining 29\% is \emph{not} evidence that an update needs earlier layers. $\Dl$ is a function of $\vl$, so earlier codes can only stand in for what the codes of $\vl$ miss
+    (\cref{sec:evaluation:ceilings}), and any better description of $\vl$ should do the same. It does. A per-layer decoder of the same size over \emph{two dictionaries of its own layer} is ahead of the CLT by
+    $0.008$ on the primary model and behind it by $0.005$ on GPT-2-small. We had allowed $0.01$, so by our rule \textbf{the CLT's gain at equal size is matched by a second look at the same
+    layer}. An untrained network shows such a gain too, $+0.011$ against $+0.016$ on the trained one, both over L1 dictionaries. On templates the decoders were not fit on, one fit per arm, the CLT's lead is $+0.007$ and its answer-clustered interval includes zero, and the two-dictionary decoder is ahead by $0.016$.
+    Without the falling learning rate the lead at equal size holds in two of three initialisations; in the third the CLT ends on a spike.
+
+    We fit no SSM and CLT of the same size and compare
     neighbours (\cref{fig:clt}A, each at its best grid point). The rank-64 SSM reaches
     0.824 with 8.1M parameters and the rank-16 CLT
     0.830 with 9.8M; the rank-32 CLT reaches
     0.840 with 19.5M and the rank-64 one
     0.845 with 38.9M. With the learning rate taken
-    to zero the rank-64 SSM reaches 0.829 and the rank-32 CLT 0.848. We fit no CLT below 9.8M, so the comparison
+    to zero the rank-64 SSM reaches 0.829 and the rank-32 CLT 0.848. We fit no CLT below 9.8M on this model, so the comparison
     says nothing about smaller budgets. There the SSM and a per-layer decoder with no
     cross-layer path are within $0.01$ of each other: per-layer minus SSM is
     $+0.008$ at 2M parameters, $+0.002$ at 4M and $-0.005$ at 8M. These are
@@ -387,10 +438,33 @@ decoder of the SSM's size recovers 47\% of the same gain with no cross-layer pat
 where the SSM recovers 44\% (both with the best of the grid). The control of \cref{sec:evaluation:gate3} separates the two here as well. Fixed codes cannot be
 refit to a layer's own update, so an earlier layer's codes are real extra input, and a state that writes into the per-layer decoder's 32 output dimensions still
 beats that decoder, by $+0.006$ \CI{$+0.004$}{$+0.008$}. That is 23\% of the SSM's gain, just over the 20\% below which we would have called the gain
-a matter of output dimensions (check~N1). So the SSM's cross-layer path does contribute here, and little.
+a matter of output dimensions. So the SSM's cross-layer path does contribute here, and little. As with the CLT, that can be a better description of the layer's own input.
 
-Taken together, cross-layer reads are worth something on frozen codes, and a small recurrent state is a poor way to get them. At equal size the CLT gains $0.019$ from them
-and the SSM nothing measurable. What this section compares is one fit per arm on one model, apart from the refits quoted above.
+Taken together: on frozen codes a decoder does better when it has more to read, and it matters little whether the extra comes from earlier layers or from a second dictionary of the
+same one. The small recurrent state picks up little of it. None of these comparisons can say whether a layer \emph{uses} what earlier layers wrote.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \caption{The rank-32 CLT against per-layer decoders with its number of parameters, on frozen codes: held-out $\Rsq$. ``One dictionary'': the one the CLT reads. ``Two'': that one and a second one of
+  the same layer. Each penalty is the best of its grid on test. First two rows: means of three initialisations on one split, with $t$ intervals over them, which leave out the split and the prompts. Other rows: one fit per arm, answers
+  resampled. In the L1 rows the CLT and the decoder of the trained network prefer the smallest penalty we tried.}
+  \label{tab:cltsize}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Per-layer, one dictionary} & \multicolumn{2}{c}{Per-layer, two dictionaries} \\
+    Network, codes & CLT & $\Rsq$ & CLT ahead by & $\Rsq$ & CLT ahead by \\
+    \midrule
+    \pythia{}, MLSAE ($+$ L1) & 0.848 & 0.830 & $+0.019$ \CI{$+0.018$}{$+0.019$} & 0.857 & $-0.008$ \CI{$-0.009$}{$-0.008$} \\
+    GPT-2-small, res-jb ($+$ L1) & 0.859 & 0.845 & $+0.014$ \CI{$+0.014$}{$+0.014$} & 0.854 & $+0.005$ \CI{$+0.005$}{$+0.006$} \\
+    \midrule
+    \pythia{}, new templates & 0.662 & 0.655 & $+0.007$ \CI{$-0.002$}{$+0.014$} & 0.678 & $-0.016$ \CI{$-0.024$}{$-0.010$} \\
+    \pythia{}, trained L1 & 0.856 & 0.840 & $+0.016$ \CI{$+0.012$}{$+0.020$} & --- & --- \\
+    \quad untrained, its own L1 & 0.793 & 0.782 & $+0.011$ \CI{$+0.009$}{$+0.013$} & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{figure}[t]
   \centering
@@ -406,120 +480,100 @@ and the SSM nothing measurable. What this section compares is one fit per arm on
   \label{fig:clt}
 \end{figure}
 
-\subsection{Stability: refit identifiability follows the dictionary}
+\subsection{Stability: which write directions survive a refit}
 \label{sec:evaluation:stability}
 
 Gate 3 recorded one failed clause, and what that clause measures needs
 stating exactly. The statistic, match@0.7, refits the SSM from three
 different random initialisations over the \emph{same} frozen dictionary and
-asks, for each of the top-100 features, whether its \emph{write direction}
+asks, for each of the heaviest latents, whether its \emph{write direction}
 --- the feedthrough column $D_\ell[:, j]$, what the SSM learns a unit of
 source $j$ writes into $\Dl$ --- has cosine $\ge 0.7$ between refits.
-Features are paired by index, because atom $j$ is the same atom in every
-refit (\cref{app:stats}); each refit starts from that dictionary's codes
-and refines its own copy of them, so ``the same atom'' means the same index
-and the same starting activations. What is re-seeded is therefore the SSM, never the
+Latents are paired by index, because atom $j$ is the same atom in every
+refit (\cref{app:stats}). What is re-seeded is therefore the SSM, never the
 dictionary: the statistic says whether a downstream model's per-feature
 readout is pinned down over a given dictionary, not whether independently
 trained SAEs agree on the dictionary itself, the question studied by
 \citet{paulo2026seeds} and \citet{song2026consistency}. (The protocol's
 wording also re-seeded the SAE; with frozen public dictionaries the check
 was implemented on the SSM alone, a deviation recorded in
-\cref{app:prereg}.) On the public TopK source the statistic was 0.45, below
-the pre-registered 0.7, while reconstruction was identical across refits ---
-an equivalent-minima degeneracy, unmoved
-by $100\times$ stronger operator regularisation and by shrinking $d_z$.
+\cref{app:prereg}.) At the gate the statistic was 0.45 over the public TopK source, below
+the pre-registered 0.7, while reconstruction was identical across refits.
 
-These values, and the dictionary-seed experiment below, belong to the original fits, whose bias was under-trained
-(\cref{app:bias}). The two main arms were repeated on corrected fits and the contrast holds: over the 200 highest-mass
-features match@0.7 is $0.96$ (L1) and $0.29$ (MLSAE), against $1.00$ and $0.36$ on the original ones.
-Three post-hoc findings locate the failure (\cref{fig:stability}):
+That value came from a faulty ranking. The code picked the heaviest ``features'' by summing the activation mass of a slot index over layers, but every
+layer has a dictionary of its own, so slot $j$ holds unrelated latents at different depths. We now rank (layer, latent) pairs, on the repeated fits. The two rankings share 71--79\% of their top 100.
+\Cref{tab:stability} has the new values. The gate's verdict does not change.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \caption{Share of latents whose write direction is reproduced when the SSM is refit from another initialisation (match@0.7, three refits, pairs of refits
+  averaged). ``Heaviest'': by activation mass over all layers. The other columns split the latents by the share of prompts they fire on; $n$ is the number of latents in the stratum.
+  $^{\ast}$These three fits also differ in their train/test split, so their agreement is a lower bound.}
+  \label{tab:stability}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    & & heaviest & \multicolumn{2}{c}{firing on 2--60\% of prompts} & on $\ge 90\%$ & on $< 2\%$ \\
+    Model & Dictionary & 100 & all ($n$) & heaviest 100 & all ($n$) & all \\
+    \midrule
+    \pythia{} & trained L1 & 0.95 & 0.59 (7{,}489) & 1.00 & 0.79 (25) & 0.25 \\
+    & trained TopK & 0.03 & 0.66 (4{,}874) & 0.12 & 0.06 (164) & 0.43 \\
+    & MLSAE (TopK) & 0.30 & 0.71 (6{,}050) & 0.31 & 0.26 (43) & 0.68 \\
+    \midrule
+    GPT-2-small$^{\ast}$ & res-jb (L1) & 0.86 & 0.59 (3{,}994) & 0.91 & 0.69 (13) & 0.22 \\
+    Qwen2 prefix$^{\ast}$ & public (L1) & 0.82 & 0.40 (2{,}873) & 0.82 & 0.71 (14) & 0.13 \\
+    Pythia-160m$^{\ast}$ & MLSAE (TopK) & 0.35 & 0.40 (2{,}667) & 0.21 & 0.64 (29) & 0.32 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{enumerate}
-  \item \textbf{In the controlled contrast it follows the sparsity
-    mechanism.} Training matched L1 and
-    TopK dictionaries on the \emph{same} cached activations --- identical
-    architecture, matched $L_0$, differing only in the sparsity operator ---
-    and refitting the SSM over each: match@0.7 is
-    \textbf{1.00 (L1)} versus \textbf{0.08
-    (trained TopK)} versus 0.45 (pretrained MLSAE TopK). The matched-rank
-    gain is similar but not the same --- $+0.040$ (L1), $+0.033$
-    (trained TopK), $+0.046$ (MLSAE) --- so the contrast is controlled in its inputs, not in every
-    property of the resulting fit. The main analyses rest this on one
-    dictionary per mechanism, from one seed; post hoc, we trained two further
-    dictionaries per mechanism from different seeds with the same recipe and
-    refit the SSM over each: match@0.7 is 1.00 over all three L1
-    dictionaries and 0.08, 0.06 and 0.08 over the three TopK ones, so the
-    contrast is not a property of one draw (\cref{app:dictseeds}; the
-    retrained seed-0 dictionaries and the refits over them reproduce the
-    recorded runs exactly). Not a width effect: the two
-    trained dictionaries have identical nominal width (8{,}192) and it is the
-    \emph{stable} one whose alive set is larger (1{,}178 L1 vs 660 TopK), so
-    stability is not bought by narrowness. Cross-model, L1 sources are stable on two further
-    families (GPT-2-small 0.95, Qwen2 0.81) while TopK is unstable on two
-    Pythia models (0.38, 0.45); a small $N$ does not by itself make the refits
-    disagree, since subsampling GPT-2-small to the smallest $N$ leaves its 0.95
-    unchanged, though $N$ was not varied over a TopK source. The zoo's
-    one \emph{stable} TopK point is the six-layer debug lane's EleutherAI
-    $k{=}16$ suite (0.99, \cref{app:crossmodel}), so the failure is not
-    TopK-universal --- but every TopK source we tested at $\ge$12 layers was
-    unstable and every L1 source stable. Retraining
-    the L1 dictionary on the train split only (no test leakage; the same
-    seed, so a leakage check rather than a second draw) changes
-    nothing (match 1.00).
-  \item \textbf{It is not a gauge artefact.} Gauge-invariant per-feature
+  \item \textbf{Over the heaviest latents the dictionaries differ sharply.} We trained L1 and
+    TopK dictionaries on the \emph{same} cached activations, with identical
+    architecture and matched $L_0$, differing only in the sparsity operator,
+    and refit the SSM over each. The write directions of the 100 heaviest latents come back over the L1 dictionary ($0.95$) and not over the TopK one ($0.03$; $0.30$ over the
+    public MLSAE suite). Two L1 suites on other models look like the first ($0.86$, $0.82$) and the MLSAE suite on Pythia-160m like the second ($0.35$). On version~1.0's fits, with the
+    old ranking, the contrast also held over two further training seeds per dictionary ($1.00$ against $0.06$--$0.08$, \cref{app:dictseeds}).
+  \item \textbf{Over the rest they do not.} All of the TopK dictionary's 100 heaviest latents fire on at least 99\% of prompts, and 23\% of the L1 dictionary's. We had fixed a comparison that takes this out (post hoc, \cref{app:attribution}): all latents that fire on 2--60\% of prompts. There the two are level, $0.59$ over L1 and $0.66$ over
+    TopK, and by our rule \textbf{the contrast is confounded with firing rate}. Always-on latents are not the whole of it, because among the 100 heaviest latents of that stratum the contrast is back ($1.00$ against $0.12$; computed alongside, without a rule).
+    What we can say is that heavy latents are read out reproducibly over the L1 dictionaries and not over the TopK ones, and that for the many lighter ones the kind of dictionary does not predict it. Version~1.0 said that stability follows the sparsity mechanism, which is too much.
+  \item \textbf{It is not a gauge artefact.} Over the 200 heaviest MLSAE latents, gauge-invariant per-feature
     impulse responses (feedthrough plus downstream state path) are as unstable
-    ($0.22$) as raw write directions ($0.29$; corrected fits, 200 features; $0.29$ and $0.36$ on the original ones), so the
-    instability is a real non-identifiability of the SSM's
-    single-feature readout over redundant TopK atoms --- expected
-    for a distributed code where the fit only constrains realised
-    combinations.
-  \item \textbf{What the claims use is stable.} Reconstruction ($\Rsq$ $0.874$--$0.876$ in the three corrected refits), the
-    gauge-invariant state-path decay (\cref{sec:evaluation:operator}), and
-    the feature \emph{set} across data halves (Jaccard 0.89, original fit). The top-feature
-    write-direction \emph{subspace} is only partly reproduced
+    ($0.25$) as raw write directions ($0.33$, \cref{fig:stability}). The fit constrains only the combinations of
+    atoms that occur, and single-feature readouts over redundant atoms are left open.
+  \item \textbf{What the claims use is stable.} Reconstruction ($\Rsq$ $0.874$--$0.876$ in three refits) and the
+    gauge-invariant state-path decay (\cref{sec:evaluation:operator}) are. The write-direction \emph{subspace} of the heaviest latents is only partly reproduced
     ($0.60$ overlap), and no claim rests on it.
 \end{enumerate}
 
-We flag the first finding as independently useful, with its scope stated
-plainly. A model fit \emph{downstream} of a TopK dictionary --- here the SSM
---- can assign individual features write directions that a refit from a
-different initialisation does not reproduce, so a pipeline that names, steers
-or ablates features through such a fit should check that they survive a
+So a model fit \emph{downstream} of a dictionary can assign individual latents write directions that a refit does not reproduce, and a pipeline that names, steers
+or ablates latents through such a fit should check each of them against a
 refit. Whether the dictionaries themselves are reproducible across training
 seeds is a different question, with mixed evidence in the literature
-\citep{paulo2026seeds,song2026consistency}. A post-hoc check on our three
-seeds per mechanism finds that in this regime they are not, under either
+\citep{paulo2026seeds,song2026consistency}. On our three
+seeds per mechanism they are not, under either
 mechanism (\cref{app:dictseeds}): 25\% of the top-100 L1 latents per layer
 and 3.5\% of the TopK ones have a counterpart at cosine $\ge 0.7$ in a
-dictionary trained from another seed (random and cross-layer nulls: 0\%; no
-layer above 0.42 for L1 or 0.15 for TopK). L1 leads only on these high-mass
-latents --- over all alive latents the two are level, and under one-to-one
-matching (PW-MCC) TopK scores higher --- and 88\% of alive L1 latents still
-have cosine $\ge 0.7$ with their random initialisation. The perfect L1
-stability above is
-therefore a property of the SSM's readouts over a fixed L1 dictionary, not
-of the dictionary; dictionary reproducibility cannot be assumed here for
-either mechanism. Nor do atoms that never left their initialisation
-obviously explain the refit stability: among each layer's 100 highest-mass
-latents, fewer L1 than TopK latents stay that close to it (31\% against
-56\%, \cref{tab:dictseeds}). We did not test that link directly.
+dictionary trained from another seed (random and cross-layer nulls: 0\%). L1 leads only on these high-mass
+latents. Over all alive latents the two are level, under one-to-one
+matching (PW-MCC) TopK scores higher, and 88\% of alive L1 latents still
+have cosine $\ge 0.7$ with their random initialisation.
 
 \begin{figure}[t]
   \centering
   \includesvg[width=0.85\linewidth]{fig11_seed_stability}
   \caption{Per-feature and system-level stability of the SSM across three refits
-  from different initialisations on the TopK (MLSAE) dictionary, corrected fits; the dictionary
+  from different initialisations on the TopK (MLSAE) dictionary, 200 heaviest latents; the dictionary
   and the split are fixed. Left: cross-refit
-  cosine of raw write directions (match@0.7 $=$ $0.29$)
-  and of gauge-invariant per-feature $\Delta$-contributions ($0.22$) ---
-  gauge-invariance does not rescue single-feature identifiability. Right:
+  cosine of raw write directions (match@0.7 $=$ $0.33$)
+  and of gauge-invariant per-feature $\Delta$-contributions ($0.25$).
+  Gauge-invariance does not rescue single-feature identifiability. Right:
   system-level statistics. The decoder \emph{subspaces} are
   partly reproduced; the last bar is the
   $A_\ell$ modulus agreement, $1-{}$median
   relative difference (\cref{sec:evaluation:operator}),
-  a property of the fitted gauge and not a gauge invariant. Over a
-  trained-L1 dictionary on the same activations the refits agree (in-panel note).}
+  a property of the fitted gauge and not a gauge invariant.}
   \label{fig:stability}
 \end{figure}
 
@@ -541,8 +595,8 @@ seed-stable, with purity 1.00 and legible themes. Two criteria pass: controls an
 magnitude-matched random features move by ${\approx}0$, so the splice itself does no
 damage. The two that would show an effect do not. The
 largest mean drop is $+0.015$ over the MLSAE dictionary and $+0.041$ over the L1 one, against the
-threshold of $0.20$ ($+0.024$ and $+0.112$ on the original fits,
-\cref{tab:readouts}), and the injection test, run on the original MLSAE fit, returns $-0.02$ nats. The
+threshold of $0.20$ ($+0.024$ and $+0.112$ on version~1.0's fits,
+\cref{tab:readouts}), and the injection test, run on version~1.0's MLSAE fit, returns $-0.02$ nats. The
 protocol names this outcome in advance, and we report it as such.
 
 \paragraph{What the screen could have seen.}
@@ -553,7 +607,7 @@ $0.20$, so no intervention can show the effect there. On average the
 criterion asks one feature for 60--80\% of the answer's probability.
 
 What is removed matters too. The screen subtracts a feature's contribution to the \emph{updates}, and the SAE latent itself stays in the
-state. We therefore removed the latent from the state entering its home layer (post hoc, check~T, \cref{app:confounds}). Over the MLSAE dictionary no mean drop
+state. We therefore removed the latent from the state entering its home layer (post hoc, \cref{app:confounds}). Over the MLSAE dictionary no mean drop
 reaches $0.20$ (largest $+0.124$). Over the L1 dictionary five of the six do, up to $+0.319$, and lose 92--100\% of the answer's probability.
 By the rule we had fixed, \textbf{a single latent can be load-bearing, and the null is limited to
 contributions to the updates}.
@@ -563,8 +617,18 @@ $0.08$--$0.19$), and each holds 67--87\% of the squared norm of the state. We ch
 mean over all prompts, instead of to zero, costs at most $0.024$, and removing the same amount along a random direction does 31--80\% of the
 damage. The answer needs a component that all prompts share. Over the MLSAE dictionary the one sizeable drop is no larger
 than a random direction's of the same size ($+0.148$), and five of the six candidates are active on at least 90\% of prompts. That is a limit of
-the screen itself: it picked features that are nearly always on, which cannot tell one fact from another, so its null says little about
-features that could.
+the screen itself: it picked features that are nearly always on, which cannot tell one fact from another.
+
+\paragraph{Features that differ between prompts.}
+We therefore screened again (post hoc, \cref{app:attribution}), among refit-stable latents that fire on at least 100 and at most half of the prompts: the twelve purest per dictionary, all of purity 1.00, which fire on 15--49\% of prompts.
+\textbf{No contribution to the updates reaches $0.20$} (0 of 24). Over the MLSAE dictionary the mean drops lie between $-0.035$ and $+0.015$. Over the L1 one they lie between $-0.096$ and
+$+0.137$, and there the test has little room: the prompts of ten of the twelve candidates are answered with a mean probability of $0.20$--$0.27$. Relative to that probability the largest drops are $46\%$, $39\%$ and
+$37\%$. Two of these three narrowly exceed the 95th percentile over ten random features of similar mass, and one does not. So the null extends to features that vary, firmly over the MLSAE
+dictionary and less so over the L1 one.
+
+Taking the latent itself out of the state again does more. It reaches $0.20$ for four of the twelve L1 candidates, and costs 44--97\% of the answer's probability for all twelve; over the MLSAE dictionary no
+candidate reaches it (largest $+0.180$). For three of the four a random direction of the same size does at most $0.06$--$0.14$, against drops of $0.20$; for the fourth it does $0.31$ of $0.34$. These latents hold 15--55\% of the state's squared norm on the prompts
+where they fire. They are not common to all prompts, as those of the first screen were: setting them to their mean over prompts costs 63--99\% as much as removing them in eleven of twelve cases.
 
 \paragraph{Groups of features, and random directions of the same size.}
 The remaining controls are post hoc. Amplifying one feature's $\delta_\ell$ ten-fold
@@ -584,35 +648,35 @@ from $30$ on ($+0.213$ against $+0.256$ at $100$, $+0.043$ \CI{$+0.019$}{$+0.068
 shaped like the features' own contributions gives the same picture. The rule we had committed
 calls the group effect magnitude-driven if the isotropic direction reproduces at least
 $0.8$ of it at the first size that reaches $0.20$. The ratio is $0.71$ over the MLSAE and
-$0.83$ over L1, and $0.95$ and $0.78$ on the original fits, so two of four fits miss it. We do not turn these into a
+$0.83$ over L1, and $0.95$ and $0.78$ on version~1.0's fits (\cref{tab:readouts}), so two of four fits miss it. We do not turn these into a
 share of recall. The ratio is not constant in the group size, the size that reaches the threshold
 varies between $10$ and $300$ over the four fits, and over the L1 dictionary both drops are read near their ceiling,
 the examples' mean probability of $0.26$. Isotropic directions are known to be a weak control, since
 perturbations shaped like real activations move the output more \citep{lee2024sensitive}. Here
 even they match or exceed groups of up to a hundred features over one dictionary.
 
-The groups are answer-specific on the corrected fits: a hundred features lower the example's own answer by $0.69$ (MLSAE)
-and $7.0$ nats (L1) while the other classes' answers rise by $0.47$ and $1.2$. On the original MLSAE fit they were not
-($2.89$ nats against $2.45$). We did not record log-probabilities for the random directions, so we cannot say whether
+The groups are answer-specific: a hundred features lower the example's own answer by $0.69$ (MLSAE)
+and $7.0$ nats (L1) while the other classes' answers rise by $0.47$ and $1.2$. (On version~1.0's MLSAE fit they were not,
+$2.89$ nats against $2.45$.) We did not record log-probabilities for the random directions, so we cannot say whether
 those are as specific. The lesson has a counterpart at
 the level of the dictionary itself: SAE baselines whose feature directions or
 activation patterns are constrained to random values match fully trained
 SAEs on interpretability, sparse probing and causal editing
 \citep{korznikov2026sanity}.
 
-\textbf{Over both dictionaries, no single feature's contribution to the updates comes near the
-pre-registered effect, and groups large enough to reach it owe much of it, though not all, to
-the size of the perturbation.} Removing a whole latent from the state can reach it, by taking away a component that all prompts share. No threshold was adjusted post hoc.
+\textbf{Over both dictionaries, no single feature's contribution to the updates reaches the
+pre-registered effect, whether the feature is always on or varies between prompts, and groups large enough to reach it owe much of it, though not all, to
+the size of the perturbation.} Removing a whole latent from the state can reach it over the L1 dictionary. No threshold was adjusted post hoc.
 
 \begin{figure}[t]
   \centering
   \includesvg[width=\linewidth]{fig09_distributed_code}
-  \caption{Group ablation and its controls on the corrected fits, over 8 seed-stable candidates
+  \caption{Group ablation and its controls, over 8 seed-stable candidates
   $\times$ 100 examples per dictionary; bars are $t$ intervals over the candidates. Co-firing groups cross the
   pre-registered $0.20$ at $300$ (MLSAE) and $100$ features (L1), and as many random features do not. Random
   \emph{directions} of the same norm do more than the features below $300$ over the MLSAE and somewhat
   less from $30$ on over L1. Dotted: the examples' mean clean probability, the most any
-  ablation can remove. Original fits: \cref{tab:readouts}.}
+  ablation can remove.}
   \label{fig:distributed}
 \end{figure}
 
@@ -639,8 +703,7 @@ added, post hoc and with the statistic and the reading fixed in advance
 (\cref{app:checks}), codes re-inferred for every depth $\ell$ against
 $\Delta_0,\dots,\Delta_{\ell-1}$ alone, and a matched per-layer arm: the
 feedthrough's own 32-dimensional image of the code, $D^{(2)\top}_\ell u_\ell$,
-trained to reconstruct $\Dl$ with no cross-layer path. All values here are for the corrected fits; the
-original ones read the same (\cref{tab:readouts}).
+trained to reconstruct $\Dl$ with no cross-layer path.
 
 \paragraph{The state beats PCA of its codes, with and without the look-ahead.}
 At mid-depth (layers 8--15) and with depth-causal codes, the state beats PCA
@@ -656,7 +719,7 @@ $0.80$, jumping with it.
 
 \paragraph{Much of this is tied to the template.}
 Test prompts share their templates with the probe's training prompts, and guessing a template's most frequent answer is right on
-$28\%$ of them. We therefore fit the probe again without the templates it is tested on (five folds, check~P6,
+$28\%$ of them. We therefore fit the probe again without the templates it is tested on (five folds,
 \cref{app:confounds}). At mid-depth the depth-causal state falls from $0.51$ to $0.23$ (MLSAE) and from $0.50$ to $0.18$ (L1), against
 $0.11$ for the most frequent answer overall. Its lead over PCA of the codes shrinks to $+0.035$ \CI{$-0.002$}{$+0.072$} and
 $+0.041$ \CI{$+0.003$}{$+0.077$}. We had asked for both intervals to clear zero, and one does not, so the lead is a
@@ -690,7 +753,7 @@ recall is assembled.
   \centering
   \includesvg[width=\linewidth]{fig16_state_probe}
   \caption{Answer-identity decoding (205-way top-1) per layer from
-  32-dimensional summaries of the SSM's codes, both dictionaries, corrected fits. Thick lines:
+  32-dimensional summaries of the SSM's codes, both dictionaries. Thick lines:
   codes inferred from the updates below $\ell$ only, so no arm sees $\Dl$ or
   later. The state built from them (blue) beats PCA of the same codes (green)
   at mid-depth on both dictionaries, but not the feedthrough's image of the
@@ -723,7 +786,7 @@ which leaves every $\hat\Delta_\ell$ unchanged. Only a \emph{global}
 $T_\ell \equiv T$ acts on $A_\ell$ by similarity, so \textbf{the eigenvalues of
 $A_\ell$ are not gauge-invariant}: even the scalar subgroup $T_\ell = c_\ell I$
 rescales $\rho(A_\ell)$ by $c_{\ell+1}/c_\ell$. Applying a random
-output-preserving scalar gauge to the corrected fit over the L1 dictionary moves the maximum $\rho$
+output-preserving scalar gauge to the fit over the L1 dictionary moves the maximum $\rho$
 from $0.75$ to $3.36$ and the count of non-contractive transitions from
 $0/23$ to $9/23$. The quantity that \emph{is} invariant --- the $T_\ell$
 telescope out of it --- is the realised state path
@@ -739,7 +802,7 @@ least-squares log-linear fit over gaps 1--8), and the one-layer kernels hold 56\
 $0.43$--$0.44$ and $\tau$ is $1.13$--$1.16$ in three refits.
 
 A fit with an operator at every layer could decay like this on any data, so we measured the path in the fits to
-scrambled layers of \cref{sec:evaluation:gate3}, where nothing links one layer to the next (post hoc, check~V, \cref{app:confounds}). It fades faster there: the gap-2 ratio is $0.28$ and $0.30$ and $\tau$ is
+scrambled layers of \cref{sec:evaluation:gate3}, where nothing links one layer to the next (post hoc, \cref{app:confounds}). It fades faster there: the gap-2 ratio is $0.28$ and $0.30$ and $\tau$ is
 $0.71$ and $0.74$ (MLSAE, L1; $0.28$ and $0.76$ in the second MLSAE fit), all outside the band we had fixed for calling the decay a property of the fit ($0.35$--$0.60$ and $1.0$--$1.5$). \textbf{The reach of the state path needs the data.} It is not something the network learned to
 have more of: on an untrained network the path reaches further ($0.55$, $\tau = 1.60$). And it says how the fit
 spreads what it takes from earlier layers, not that this improves the reconstruction (\cref{sec:evaluation:gate3}).
@@ -772,7 +835,7 @@ median relative difference of the sorted moduli, 9\% across refits.
 \begin{figure}[t]
   \centering
   \includesvg[width=0.95\linewidth]{fig12_aL_spectrum}
-  \caption{Corrected fits. Left, \emph{gauge-dependent}: in the fitted minimum-Frobenius gauge
+  \caption{Left, \emph{gauge-dependent}: in the fitted minimum-Frobenius gauge
   $\rho(A_\ell) < 1$ at every depth (L1 dictionary) --- but a per-layer gauge
   change that leaves every prediction fixed sends $9/23$ transitions above 1,
   so this panel describes the regularised fit, not the model. Right,

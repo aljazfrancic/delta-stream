@@ -3,7 +3,7 @@
 LaTeX source of
 **"How Residual-Stream Updates Travel Through Depth: A Pre-Registered Study of
 Cross-Layer Dynamics in Transformer Factual Recall"** (v1.1 draft, 15 November 2026;
-v1.0 was 6 November 2026 — the appendix lists what changed).
+v1.0 was 6 November 2026 — [`CHANGES.md`](CHANGES.md) lists what changed).
 The built PDF is committed as [`paper.pdf`](paper.pdf); for how to cite it, see the
 [root README](../README.md#citation).
 
@@ -39,6 +39,7 @@ sudo apt install texlive-latex-extra texlive-fonts-recommended texlive-science l
 paper.tex            main file: preamble, macros, \input of all sections
 .latexmkrc           build config (shell-escape, bibtex, clean rules)
 references.bib       bibliography (natbib, plainnat author-year)
+CHANGES.md           every change since v1.0, item by item
 sections/            one file per section, in the pre-registered outline order
   00-abstract.tex      09-conclusion.tex
   01-introduction.tex  appendix.tex (pre-registration & deviations, operating

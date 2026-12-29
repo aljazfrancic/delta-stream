@@ -2,20 +2,21 @@
 \label{sec:conclusion}
 
 We pre-registered two hypotheses about how residual-stream updates travel
-through transformer depth. The first held and the second failed, and post-hoc controls then narrowed what
-both, and the model built on them, can be said to show. Updates are predictable from earlier updates, but most of
-the predictability is common to the prompts of a template and present in an untrained network; the
-part that follows individual examples is smaller and partly learned. Kernels do not transfer
-along depth. The first-order state-space model this led to reconstructs updates better than a per-layer decoder of its own
-rank, and that advantage is what a second set of output dimensions is worth, not cross-layer
-propagation. Cross-layer reads are not worthless: on frozen codes a free decoder for every layer pair beats a per-layer one of
-the same size. The small state does not capture what it finds. No single feature's contribution carries the answer by the bar we set, though the features we screened were mostly ones that are active on every prompt, and
+through transformer depth. The first held and the second failed, and neither outcome turned out to say much about travel. Updates are predictable from earlier updates, but most of
+the predictability is common to the prompts of a template and present in an untrained network, and most of what is left is common to
+the prompts with one answer. Kernels do not transfer
+along depth, in untrained networks either. The state-space model this led to reconstructs updates better than a per-layer decoder of its own
+rank because it has more output dimensions, under a score that cannot see a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of
+the same size on frozen codes, and a second dictionary of the same layer does as well. No single feature's contribution to the updates carries the answer by the bar we set, and
 ablating groups of features does much of what random directions of the same size do.
 
+What we would pass on is the list of controls. An update is a function of its layer's input, so predicting it from other layers is never by itself evidence that it came from there. The controls that settled
+it here were an untrained network, prompts exchanged within a template, a baseline of equal size, a second look at the same layer, scrambled layers, and a planted signal.
+
 Several of these statements are weaker than the ones this paper first made. Every gate decision, threshold, and
-fallback was written down in advance, in an internal registration; every correction made
-along the way is listed (\cref{app:prereg,app:changes}); the controls that changed a reading had their
-criteria committed before they ran; and the full pipeline --- from cached
+fallback was written down in advance, in an internal registration, and every correction made
+along the way is listed (\cref{app:prereg,app:changes}). The controls that changed a reading are post hoc. Their criteria were committed before the runs, and where a value had already been seen
+the text says so. The full pipeline --- from cached
 activation tables
 to every figure in this paper --- regenerates with one script. We offer the
 results, the nulls, and the protocol in equal measure.

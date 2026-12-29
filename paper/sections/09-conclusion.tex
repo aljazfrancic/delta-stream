@@ -1,25 +1,21 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We pre-registered a hypothesis about how residual-stream updates travel
-through transformer depth, and the data answered with unusual precision:
-structured, yes --- but the structure is substantially architectural where it
-is predictive (on the primary model; about half learned on GPT-2-small),
-pervasively depth-indexed where we hoped it was shared,
-first-order and fast-forgetting where it is generative, and distributed,
-with no single-feature bottleneck, where we tested it causally. A cross-layer state improves on a
-per-layer decoder of its own rank under our protocol and not on one of its own size;
-the improvement is as large on an untrained network and does not hold at equal
-sparsity once the codes are solved. Both
-pre-registered hypotheses did real work: H1 by surviving controls designed to
-kill it, H2 by failing and thereby supporting the field's choice not to share
-cross-layer decoders along depth. Every gate decision, threshold, and
-fallback was written down in advance, in an internal registration; every
-headline reconstruction gap carries
-a paired bootstrap confidence interval (the depth series carries seed error bars
-instead, and \cref{sec:evaluation} names the handful of supporting numbers that
-carry no interval at all); every correction made
-along the way is listed (\cref{app:prereg,app:changes}); and the full pipeline --- from cached
+We pre-registered two hypotheses about how residual-stream updates travel
+through transformer depth. The first held and the second failed, and post-hoc controls then narrowed what
+both, and the model built on them, can be said to show. Updates are predictable from earlier updates, but most of
+the predictability is common to the prompts of a template and present in an untrained network; the
+part that follows individual examples is smaller and partly learned. Kernels do not transfer
+along depth. The first-order state-space model this led to reconstructs updates better than a per-layer decoder of its own
+rank, and that advantage is what a second set of output dimensions is worth, not cross-layer
+propagation. Cross-layer reads are not worthless: on frozen codes a free decoder for every layer pair beats a per-layer one of
+the same size. The small state does not capture what it finds. No single feature's contribution carries the answer by the bar we set, though the features we screened were mostly ones that are active on every prompt, and
+ablating groups of features does much of what random directions of the same size do.
+
+Several of these statements are weaker than the ones this paper first made. Every gate decision, threshold, and
+fallback was written down in advance, in an internal registration; every correction made
+along the way is listed (\cref{app:prereg,app:changes}); the controls that changed a reading had their
+criteria committed before they ran; and the full pipeline --- from cached
 activation tables
 to every figure in this paper --- regenerates with one script. We offer the
 results, the nulls, and the protocol in equal measure.

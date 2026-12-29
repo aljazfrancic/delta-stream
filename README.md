@@ -14,11 +14,12 @@ cross-layer computation. We pre-registered two hypotheses about these updates on
 factual-recall inputs — that they are **predictable** across depth (H1) and that
 the prediction kernel is **depth-stationary** (H2) — froze the protocol, and ran
 it on Pythia-410m with replication on five further models from three families.
-H1 holds but is largely architectural; H2 fails, which points to a first-order,
-depth-indexed state-space model. See [Status](#status) for the four headline
-findings.
+H1 holds, but most of the predictability is shared by all prompts of a template; H2 fails.
+The state-space model this led to reconstructs updates better than a per-layer decoder of the
+same rank, and our controls trace that gain to its extra output dimensions, not to a cross-layer
+state. See [Status](#status) for the four headline findings.
 
-- **Paper (v1.1 draft, 15 November 2026):** [paper/paper.pdf](paper/paper.pdf) (LaTeX source under [paper/](paper/)). The archived v1.0 (6 November 2026) is DOI [10.5281/zenodo.24036253](https://doi.org/10.5281/zenodo.24036253); what changed is listed in the paper's appendix F.
+- **Paper (v1.1 draft, 15 November 2026):** [paper/paper.pdf](paper/paper.pdf) (LaTeX source under [paper/](paper/)). The archived v1.0 (6 November 2026) is DOI [10.5281/zenodo.24036253](https://doi.org/10.5281/zenodo.24036253); what changed is listed in the paper's last appendix.
 - **Original research proposal:** [docs/README.md](docs/README.md)
 - **Pre-registered protocol (frozen):** [docs/implementation-plan/](docs/implementation-plan/README.md)
 - **Glossary:** [docs/glossary.md](docs/glossary.md)
@@ -70,7 +71,7 @@ Every paper figure regenerates byte-identically from the run tables tracked in `
 so no GPU or model download is needed for this step:
 
 ```bash
-bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 17 figures
+bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 18 figures
 cd paper && latexmk -pdf paper.tex        # rebuild the PDF (needs TeX Live + Inkscape; see paper/README.md)
 ```
 
@@ -98,50 +99,59 @@ uv run layer-dynamics      # or: python -m layer_dynamics.cli
 ## Status
 
 **Complete.** Paper v1.0 released 2026-11-06; the on-box research programme closed 2026-07-05.
-A post-hoc **v1.1** revision is in preparation. **It corrects an error in v1.0's fits:** the
-per-layer bias was under-trained, which inflated every reconstruction gap between the
-state-space model, the per-layer baseline and the transcoder. All of them were refit, and
-several v1.0 claims are withdrawn (App. I sets old and new values side by side). It also rewords
-the stability finding, corrects statements the run tables and the repository history do not
-support (App. J), and adds related work and post-hoc checks (App. G and H). The pre-registered
-H1 and H2 results do not use those fits and are unchanged — see the v1.1 section of
+A post-hoc **v1.1** revision is in preparation. It does two things that change results.
+**It corrects an error in v1.0's fits:** the per-layer bias was under-trained, which inflated every
+reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
+them were refit (the appendix on the per-layer bias sets old and new values side by side).
+**It adds controls that v1.0 lacked**, with criteria committed before the runs
+([memo](runs/v11-confound-checks/memo.md)), and several v1.0 readings do not survive them: that the
+gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
+kernels are specific to a relation class, and that Null 2 shows a dependence on the subject and relation. The numbers of the pre-registered H1 and H2 analyses are
+unchanged. The paper's last appendix lists every change; the dated record is the v1.1 section of
 [progress.md](progress.md).
 
 Four headline findings (pre-registered gates, frozen in an internal registration before data
 collection):
 
-1. **Structure is real but mostly architectural.** H1 (predictable-across-depth) holds
-   far above both nulls — but what is left of it outside a few slowly drifting state
-   directions is substantially *architectural*: an untrained network matches its level on the
-   primary model (about half learned on GPT-2-small).
-2. **The dynamics are non-stationary.** H2 (depth-stationary kernel) **fails** decisively, so
-   the right abstraction is a first-order (k\*≈1), fully depth-indexed state-space model (SSM).
-3. **A cross-layer state helps at equal rank and not at equal size.** The SSM beats a per-layer
-   decoder of the same rank by +0.046 [+0.041, +0.053] R² (+0.043 ± 0.003 over three refits),
-   but not one with the same number of parameters (−0.002 ± 0.006), and not at equal sparsity
-   once the codes are fully solved. An untrained network shows the same gain. A free
-   cross-layer transcoder (CLT) stays ahead at every rank and training-set size tried (by 0.033
-   to 0.040 at rank 32); the SSM recovers 37–44% of its gain at a fifth of the parameters, and a wider
-   per-layer decoder does as well. (v1.0 reported +0.049, +0.008 at equal size, and an SSM that
-   nearly matched the CLT; the corrected fits do not support the last two.) The state decodes the recalled answer better than dim-matched PCA of its own codes at
-   mid-depth, also without look-ahead in the codes, but no better than the per-layer
-   feedthrough's projection of them (R7 probe and its post-hoc check).
-4. **The causal test returns a clean null.** No single feature's ablation clears threshold, over
-   either dictionary tried. Ablating ten to three hundred features at once does, and a random
-   direction of the same norm reproduces most of that effect (71% to 95%, depending on the fit).
-   Read this way, recall is a distributed code. (v1.0 called it magnitude-driven without the "most".)
+1. **Updates are predictable across depth, mostly for an undemanding reason.** H1 holds far above
+   both nulls. But on the primary model 93% of the score survives when every layer's update is
+   taken from a different prompt of the same template, and an untrained network has that part in full.
+   What varies within a template is small, and two to three times as strong in trained networks as
+   in untrained ones.
+2. **No depth band's kernel fits another.** H2 (depth-stationary kernel) **fails**. One kernel
+   pooled over all depths still keeps 74% to 96% of each band's own fit. On raw updates one
+   lag suffices (k\*≈1); within templates more lags help.
+3. **A cross-layer state helps at equal rank, and not because it crosses layers.** The state-space
+   model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
+   (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the
+   per-layer decoder's output dimensions, 49% to 84% of it is still there with the layers scrambled across
+   prompts, it is as large on an untrained network, and a per-layer
+   decoder of the SSM's size matches it (−0.002 ± 0.006). A free cross-layer transcoder (CLT) stays ahead
+   of the SSM at every rank and training-set size tried (by 0.033 to 0.040 at rank 32; over refits the
+   two are separated on three of five models, and on the primary one only when the optimiser's spikes are removed), and beats a
+   per-layer decoder of its own size by +0.019 [+0.015, +0.023], so earlier layers' features do carry
+   something a later layer's own lack. The state
+   decodes the recalled answer better than PCA of its own codes at mid-depth, reliably so only on
+   templates the probe has seen, and no better than the per-layer feedthrough's projection of them.
+4. **The causal test returns a null for single features.** Removing any one feature's contribution to the
+   updates stays far below threshold, over either dictionary. Most of the features screened are active on
+   nearly every prompt, so the null says little about features that tell facts apart. Removing the latent
+   itself from the state does pass the threshold for five of six over the L1 dictionary, but setting it to its average
+   over prompts costs almost nothing. Ablating ten to three hundred features at once passes it too,
+   and a random direction of the same norm reproduces most of that effect (71% to 95%, depending on the fit).
+   (v1.0 called recall magnitude-driven without the "most".)
 
 <details><summary>Full gate-by-gate record</summary>
 
 Gate 1 PASS (H1 holds, both
 nulls survive — but T4: the persistence-stripped AR-on-Δ structure is substantially
-*architectural* on the primary model, about half learned on GPT-2-small); Gate 2: H2 **fails**
+*architectural* on the primary model, about half learned on GPT-2-small, and v1.1 shows most of it is shared by templates); Gate 2: H2 **fails**
 (kernels do not transfer between depth bands) → Branch B
 first-order state-space model, k\*≈1; Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after
 the v1.1 correction, level at equal sparsity with solved codes; the stability clause —
 per-feature write directions across SSM refits over one fixed dictionary — fails over
-the TopK source and passes over an L1 source); Phase 4: causal existence proof = clean **null**
-(distributed code; group ablations act mostly through their size); CLT comparison restated on three axes (fig08).
+the TopK source and passes over an L1 source); Phase 4: causal existence proof = **null**
+(group ablations act mostly through their size); CLT comparison restated on three axes (fig08).
 Cross-model: 6 models / 3 families. The 4th-pass on-box action plan closed 2026-07-04
 (its param-matched edge of +0.008 is withdrawn in v1.1); the SSM state beats
 dimension-matched PCA of its own codes on answer identity at mid-depth, both dictionaries
@@ -153,7 +163,7 @@ The **on-box research programme is fully closed** (2026-07-05): the two optional
 landed — **R8** (attn/mlp Δ split: both writes, which carry no shared ±v term, reproduce H1 and H2
 non-stationarity; the MLP write is first-order while the smaller attention write carries
 the deep Granger reach) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
-layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 17
+layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 18
 paper figures (fig16 = the R7 state-probe panel) reproduce from the tracked run tables
 via `scripts/make_paper_figures.py`, verified end-to-end by `scripts/reproduce.sh`.
 Natural follow-ups that need a larger GPU (a bigger-Pythia depth deconfound,

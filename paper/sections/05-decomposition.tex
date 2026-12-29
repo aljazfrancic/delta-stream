@@ -21,11 +21,11 @@ unpenalised per-layer bias absorbing $\bar\Delta_\ell$, and every operator is
 rank-factored ($A_\ell = A^{(1)}_\ell A^{(2)\top}_\ell$, rank $r$; likewise
 $B, C, D$). The feedthrough $D_\ell u_\ell$ is the per-layer (no-propagation)
 path; the state path $C_\ell z_\ell$ carries whatever earlier layers
-contribute. The comparison that isolates the value of cross-layer propagation
-is therefore built in: the same model with the state ablated
-($\hat\Delta_\ell = b_\ell + D_\ell u_\ell$, \code{use\_state=False}) is a
-matched per-layer sparse dictionary sharing the optimiser, sources, sparsity
-sweep, and rank. Primary setting: $r = d_z = 32$.
+contribute. The registered comparison is with the same model with the state ablated
+($\hat\Delta_\ell = b_\ell + D_\ell u_\ell$, \code{use\_state=False}), a
+per-layer sparse dictionary sharing the optimiser, sources, sparsity
+sweep, and rank. It does not isolate the value of propagation, because $C_\ell$ also gives the SSM a second set of output dimensions;
+\cref{sec:evaluation:gate3} adds the control that does. Primary setting: $r = d_z = 32$.
 
 \subsection{Sources}
 \label{sec:decomposition:sources}
@@ -89,17 +89,12 @@ $\{A_\ell,B_\ell,C_\ell,D_\ell,b_\ell,z_0\}$ with codes frozen, differentiated
 through the unrolled SSM. Ten outer iterations; the method was debugged
 end-to-end on Pythia-70m-deduped before touching the primary lane.
 
-\paragraph{The bias.} Version~1.0 started $b_\ell$ at zero and trained it with
-the operators. Adam moves a coordinate by at most about its rate per step, and
-the mean update has coordinates that $400$ steps at $10^{-2}$ cannot reach, so
-the bias stayed short and the arms paid for it unequally. All fits compared in
-\cref{sec:evaluation:gate3,sec:evaluation:depth,sec:evaluation:clt} now start
-$b_\ell$ at the train split's per-depth mean and set it to its exact minimiser,
+\paragraph{The bias.} $b_\ell$ starts at the train split's per-depth mean and is set to its exact minimiser,
 its current value plus the mean residual, after every operator sweep and at the
-end of the fit. The rule is the same for every arm. Results read off the SSM
-alone (\cref{sec:evaluation:stability,sec:evaluation:causal,sec:evaluation:probe,sec:evaluation:operator})
-come from the recorded fits and were repeated on corrected ones
-(\cref{app:bias}).
+end of the fit, by the same rule in every arm. The fits first published trained it by Adam from zero, too briefly to
+reach the mean update, which inflated the gaps between the arms. We call them the \emph{original} fits and these the
+\emph{corrected} ones. The paper quotes corrected fits unless it says otherwise, and
+\cref{app:bias} sets the two side by side.
 
 Held-out numbers in this paper come from two protocols, and conflating them
 creates apparent contradictions, so we name them here and tabulate every
@@ -128,7 +123,7 @@ operating point in \cref{app:operating}:
 \subsection{Pre-registered sanity checks}
 \label{sec:decomposition:sanity}
 
-All mandatory checks pass on the primary fit: no collapse to the bias
+All mandatory checks pass on the original primary fit: no collapse to the bias
 solution (operator norms 252 vs bias norm 11; codes active on
 2.5\% of alive latents on the train fit --- held-out
 re-inference at the knee runs denser, 4.2\%
@@ -145,7 +140,7 @@ pre-registered bar on the TopK source (0.45 < 0.7) --- recorded at Gate 3 as
 a limitation, and subsequently traced to the source dictionary, a
 story told in full in \cref{sec:evaluation:stability}.
 
-\textbf{Gate-3 verdict: GO.} The gate was decided on version~1.0's fits, where the
+\textbf{Gate-3 verdict: GO.} The gate was decided on the original fits, where the
 reconstruction clause was met with margin. The corrected fits meet it with none at
 equal sparsity (next section and \cref{app:prereg}). The then-open stability limitation
 was scoped to the SSM's single-feature write directions, which no headline claim

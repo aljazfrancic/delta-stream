@@ -14,6 +14,7 @@ selectable text, tight layout, no overlaps) is centralised in :func:`apply_style
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator  # noqa: E402
+from scipy import stats  # noqa: E402
 
 _STYLED = False
 
@@ -581,7 +583,7 @@ def clt_three_axis(
     axB.axvline(0, color="k", lw=0.8)
     axB.set_xlabel(r"SSM − CLT held-out $R^2$ (rank 32, 95% CI)")
     axB.xaxis.set_major_locator(MaxNLocator(5))
-    axB.set_title("Matched per-decoder rank 32: the CLT leads on every model")
+    axB.set_title("Matched per-decoder rank 32, first fit per model")
     axB.grid(alpha=0.3)
 
     axC.axhline(0, color="k", lw=0.8)
@@ -664,8 +666,87 @@ def distributed_control(js: dict[str, Any], *, title="Distributed-code control")
     return fig
 
 
+def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20) -> plt.Figure:
+    """Group ablation against its controls, one panel per dictionary (repo fig09).
+
+    Every group size is shown, with 95% t intervals over the candidate features and the mean
+    clean probability of the examples, the most any ablation can take away: a ratio of two drops
+    read near that line says little.
+    """
+    arms = (("top", "-o", "C3", "top-$k$ co-firing features"),
+            ("normrand_iso", "-D", "C1", "random direction, same norm (isotropic)"),
+            ("normrand_shaped", "-v", "C4", "random direction, same norm (shaped)"),
+            ("random", "-s", "C0", "$k$ random features"))
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.4 * len(panels), 4.2), squeeze=False,
+                             sharey=True)
+    for ax, (title, js) in zip(axes[0], panels.items(), strict=True):
+        ks = np.asarray(js["ks"], dtype=float)
+        cand = js["per_candidate"]
+        for (key, style, color, label), dodge in zip(arms, (0.94, 1.0, 1.06, 1.0), strict=True):
+            drops = np.array([c[f"drop_{key}"] for c in cand])           # [candidate, k]
+            y, n = drops.mean(0), len(drops)
+            half = stats.t.ppf(0.975, n - 1) * drops.std(0, ddof=1) / math.sqrt(n)
+            ax.errorbar(ks * dodge, y, yerr=half, fmt=style, color=color, ms=4.5, lw=1.3,
+                        elinewidth=0.9, capsize=2, label=label)
+        ax.axhline(threshold, ls="--", color="0.4", lw=1, label=f"{threshold:.2f} threshold")
+        clean = float(np.mean([c["clean_prob"] for c in cand]))
+        ax.axhline(clean, ls=":", color="k", lw=1, label="mean clean probability")
+        ax.set_xscale("log")
+        ax.set_xlabel("group size $k$ (features ablated per example)")
+        ax.set_title(title)
+    axes[0][0].set_ylabel("mean drop in answer probability")
+    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=8, ncol=3,
+               loc="lower center")
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    return fig
+
+
+def output_dimension(cells: dict[str, dict[str, float]],
+                     points: list[dict[str, Any]]) -> plt.Figure:
+    """What the equal-rank gain is made of (repo fig18, v1.1 check N).
+
+    Left: held-out R² per fit of the per-layer decoder, the SSM, the SSM whose state must write
+    through the per-layer decoder's own output factor, and the per-layer decoder of twice the
+    rank. Right: the SSM's gain against what 32 more principal components are worth per layer.
+    """
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.8, 4.0), width_ratios=(1.15, 1))
+    arms = (("base", "s", "C0", "per-layer, rank 32 (32 output dims)", -0.12),
+            ("tied", "D", "C3", "SSM, state in the same 32 dims", 0.0),
+            ("ssm", "o", "C2", "SSM (32 + 32 output dims)", 0.12),
+            ("base64", "^", "0.45", "per-layer, rank 64", 0.24))
+    x = np.arange(len(cells))
+    for key, marker, color, label, dx in arms:
+        ax.plot(x + dx, [c[key] for c in cells.values()], marker, color=color, ms=7, label=label)
+    ax.set_xticks(x, list(cells), fontsize=8)
+    ax.set_xlim(-0.5, len(cells) - 0.3)
+    lo = min(min(c[k] for k, *_ in arms) for c in cells.values())
+    hi = max(max(c[k] for k, *_ in arms) for c in cells.values())
+    ax.set_ylim(lo - 0.012, hi + 0.035)
+    ax.set_ylabel(r"held-out $R^2$")
+    ax.set_title("Without its own output dimensions\nthe cross-layer state adds nothing")
+    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper center")
+    ax.grid(axis="y", alpha=0.3)
+    top = 1.12 * max(max(q["x"], q["y"]) for q in points)
+    bx.plot([0, top], [0, top], ":", color="0.5", lw=1, label="equal")
+    for q in points:
+        bx.errorbar(q["x"], q["y"], yerr=q.get("sd"), fmt="o", ms=6, capsize=2, color="C2",
+                    mfc="C2" if q["trained"] else "white")
+        bx.annotate(q["label"], (q["x"], q["y"]), textcoords="offset points",
+                    xytext=q.get("offset", (7, -4)), fontsize=7.5, ha=q.get("ha", "left"))
+    bx.set_xlim(0, top); bx.set_ylim(0, top)
+    bx.set_xlabel(r"$R^2$ gained by 32 more principal components per layer")
+    bx.set_ylabel("SSM $-$ per-layer decoder, equal rank")
+    bx.set_title("The gain follows what more\noutput dimensions are worth")
+    bx.grid(alpha=0.3)
+    fig.tight_layout()
+    return fig
+
+
+_L1_NOTE = "trained-L1 sources reach match@0.7 = 1.00 (all 3 dictionary seeds)"
+
+
 def _gauge_bar_ax(ax, summary: dict[str, float], *,
-                  spectrum_reldiff: float | None = None) -> None:
+                  spectrum_reldiff: float | None = None, l1_note: str = _L1_NOTE) -> None:
     # The gauge run's own eig_spectrum_mean_cos (0.96) is NOT plotted: R12 showed
     # cosine-of-sorted-spectrum statistics are near-vacuous (random spectra score
     # 0.999), and the paper retires them. The honest cross-seed agreement is
@@ -701,8 +782,7 @@ def _gauge_bar_ax(ax, summary: dict[str, float], *,
     # E2 (2026-06-30) closed the per-feature story: instability is a property of the
     # TopK dictionary, not the model — keep that scope attached to the low red/blue bars.
     # v1.1 E2 (2026-11-16): holds over three dictionary seeds per mechanism.
-    ax.annotate("NB: per-feature instability is TopK-dictionary-specific —\n"
-                "trained-L1 sources reach match@0.7 = 1.00 (all 3 dictionary seeds)",
+    ax.annotate(f"NB: per-feature instability is TopK-dictionary-specific —\n{l1_note}",
                 xy=(0.02, 0.845), xycoords="axes fraction", ha="left", va="top",
                 fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
     ax.legend()
@@ -719,7 +799,7 @@ def gauge_bars(summary: dict[str, float], *,
 
 def gauge_full(summary: dict[str, float], raw_cos: np.ndarray,
                imp_cos: np.ndarray, *,
-               spectrum_reldiff: float | None = None) -> plt.Figure:
+               spectrum_reldiff: float | None = None, l1_note: str = _L1_NOTE) -> plt.Figure:
     """Full 2-panel: per-feature cosine histogram + the system-level bars."""
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
     ax, bins = axes[0], np.linspace(-1, 1, 41)
@@ -731,15 +811,19 @@ def gauge_full(summary: dict[str, float], raw_cos: np.ndarray,
     ax.set_xlabel("cross-refit cosine"); ax.set_ylabel("# features")
     ax.set_title("Per-feature refit stability:\nraw decoder column vs gauge-invariant contribution")
     ax.legend(fontsize=8)
-    _gauge_bar_ax(axes[1], summary, spectrum_reldiff=spectrum_reldiff)
+    _gauge_bar_ax(axes[1], summary, spectrum_reldiff=spectrum_reldiff, l1_note=l1_note)
     fig.tight_layout()
     return fig
 
 
-def aL_spectrum(spec_df: pd.DataFrame, decay_df: pd.DataFrame | None = None) -> plt.Figure:
+def aL_spectrum(spec_df: pd.DataFrame, decay_df: pd.DataFrame | None = None, *,
+                paths: list[tuple[str, list[float], str, str]] | None = None) -> plt.Figure:
     """Left panel is gauge-dependent, right panel is invariant — the titles say so,
-    because the depth-indexed SSM's per-layer gauge rescales ρ(A_ℓ) freely."""
-    n = 1 if decay_df is None else 2
+    because the depth-indexed SSM's per-layer gauge rescales ρ(A_ℓ) freely.
+
+    ``paths``: (label, norm at gap 1, 2, … over gap 1, line style, colour) per fit. When given,
+    the right panel compares fits on a log axis instead of showing one (v1.1 check V)."""
+    n = 1 if decay_df is None and paths is None else 2
     fig, axes = plt.subplots(1, n, figsize=(5.5 * n, 3.8), squeeze=False)
     ax = axes[0][0]
     ax.plot(spec_df["layer"], spec_df["rho"], "-o", color="tab:red",
@@ -749,7 +833,16 @@ def aL_spectrum(spec_df: pd.DataFrame, decay_df: pd.DataFrame | None = None) -> 
     ax.set_title(r"$\rho(A_\ell)<1$ everywhere" "\n" r"(fitted gauge — not invariant)")
     ax.legend()
     _int_ticks(ax)
-    if decay_df is not None:
+    if paths is not None:
+        ax2 = axes[0][1]
+        for label, ratio, style, color in paths:
+            ax2.semilogy(np.arange(1, len(ratio) + 1), ratio, style, color=color, ms=4, label=label)
+        ax2.set_xlabel("depth gap (layers)")
+        ax2.set_ylabel(r"$\|$state-path kernel$\|_F$ over gap 1")
+        ax2.set_title("State path by depth gap\n(gauge-invariant)")
+        ax2.legend(fontsize=7.5)
+        _int_ticks(ax2)
+    elif decay_df is not None:
         ax2 = axes[0][1]
         ax2.plot(decay_df["gap"], decay_df["mean_fro"], "-o", color="tab:purple")
         ax2.set_xlabel("depth gap (layers)")
@@ -926,20 +1019,26 @@ def t5_floor(df: pd.DataFrame, *, r2_full: float | None = None, label="") -> plt
 
 
 def crossclass(js: dict[str, Any]) -> plt.Figure:
-    classes = js["classes"]; m = js["matrix"]
-    mat = np.array([[m[a][b] for b in classes] for a in classes])
-    fig, ax = plt.subplots(figsize=(0.95 * len(classes) + 2.6, 0.95 * len(classes) + 2))
-    # 3 decimals so the displayed cells recompute to the quoted means
-    # (within-class +0.835, cross-class -0.191); at 2 dp the diagonal
-    # averages to 0.833 and near-misses the text.
-    im = _annot_heatmap(ax, mat, cmap="viridis", vmin=min(0.0, float(mat.min())),
-                        vmax=float(mat.max()), fmt="{:.3f}")
-    ax.set_xticks(range(len(classes)), classes, rotation=25, ha="right")
-    ax.set_yticks(range(len(classes)), classes)
-    ax.set_xlabel("evaluated on class"); ax.set_ylabel("kernel fit on class")
-    ax.set_title("Cross-class reconstruction — circuit-specific")
-    fig.colorbar(im, ax=ax, label="held-out $R^2$")
-    fig.tight_layout()
+    """Class-to-class transfer of the decomposition. With a refit table (v1.1 check Q1), a second
+    panel shows the same operators after only the intercept is refit on the target class."""
+    classes = js["classes"]
+    panels = {"matrix": "intercept of the training class"}
+    if "matrix_bias_refit" in js:
+        panels["matrix_bias_refit"] = "intercept refit on the target class"
+    mats = {k: np.array([[js[k][a][b] for b in classes] for a in classes]) for k in panels}
+    lo, hi = min(0.0, *(m.min() for m in mats.values())), max(m.max() for m in mats.values())
+    side = 0.95 * len(classes)
+    fig, axes = plt.subplots(1, len(panels), figsize=(side * len(panels) + 2.6, side + 2),
+                             squeeze=False, sharey=True, layout="constrained")
+    for ax, (k, m) in zip(axes[0], mats.items(), strict=True):
+        # 3 decimals so the displayed cells recompute to the quoted means
+        im = _annot_heatmap(ax, m, cmap="viridis", vmin=float(lo), vmax=float(hi), fmt="{:.3f}")
+        ax.set_xticks(range(len(classes)), classes, rotation=25, ha="right")
+        ax.set_xlabel("evaluated on class")
+        ax.set_title(panels[k], fontsize=10)
+    axes[0][0].set_yticks(range(len(classes)), classes)
+    axes[0][0].set_ylabel("operators fit on class")
+    fig.colorbar(im, ax=axes[0].tolist(), label="held-out $R^2$")
     return fig
 
 
@@ -1102,7 +1201,7 @@ def depth_scaling(rows: list[dict],
         if knee else r"max SSM − per-layer-baseline $R^2$ gap")
     # The title makes no claim: growth is a within-Pythia statement (depth is confounded with
     # width/params in-family, and 12L points of other families reach the 24L level).
-    axL.set_title("What the cross-layer state adds, against depth")
+    axL.set_title("The SSM's gain over a per-layer decoder, against depth")
     axL.margins(y=0.10)
     # the empty region is below the Pythia line and above the equal-parameter points
     axL.legend(fontsize=8, loc="lower right", bbox_to_anchor=(0.99, 0.27))

@@ -48,20 +48,19 @@ throughout the stack, not segmentation, and claim nothing about how gradually
 the kernel changes.
 
 What these comparisons reject is the \emph{transfer} of a kernel from one
-part of the stack to another, which is narrower than ``a shared kernel fits
-badly''. One kernel fit to all nineteen scorable depths at once, at the same
-lag order and rank, scores a held-out $\Rsq$ of $0.59$ over those depths
-(the plan's $r$-vs-$2r$ spot-check), against $0.74$, $0.58$ and $0.67$ for
-the three band-specific kernels on their own bands and $0.83$--$0.94$ for
-per-depth kernels (\cref{sec:phase2:kstar}). The three are scored on
-different depth sets, the last at each depth's best lag order, and we did
-not score the pooled kernel band by band, so the ladder is indicative, not
-like-for-like. It is still why the pooled fits of \cref{sec:phase1:ar} and
-the negative cells here do not conflict: a kernel is pinned down only on the
+part of the stack to another. That is narrower than ``a shared kernel fits
+badly'', so we measured the second as well (post hoc; \cref{app:confounds}, check~R). One AR(5) kernel
+fit to all nineteen scorable depths at once keeps 77\%, 74\% and 96\% of the held-out $\Rsq$
+that the early, middle and late bands' own kernels reach on their bands
+($0.57 / 0.43 / 0.64$ against $0.74 / 0.58 / 0.67$ at rank 256), and 89\%, 88\% and 96\% at full rank. By the
+rule fixed in advance this is neither ``approximately shared'' ($\ge 0.9$ in every band) nor ``not shared'' ($\le 0.5$).
+The two results do not conflict: a kernel is pinned down only on the
 inputs it was fit to, so one fit on a single band extrapolates badly to the
-others, while one fit on all of them need not. Sharing one kernel along
-depth costs reconstruction, most visibly against per-depth kernels; it does
-not fall below the mean.
+others, while one fit on all of them need not. Much of what the pooled kernel keeps is common to a template.
+With template means removed it keeps 19\% and 16\% of the early and middle
+bands' own $\Rsq$, and 99\% of the late band's, and every cross-band cell stays negative ($-0.09$ to $-1.04$). H2's failure is
+therefore not a template effect. For following individual examples through depth, one kernel does not serve the first
+two thirds of the stack.
 
 Three caveats travel with this result. The cap makes it a short-horizon
 test, and stationarity at longer lags is untested --- the protocol deferred
@@ -72,8 +71,9 @@ protocol took its failure as decisive in the rejecting direction, on the
 argument that a stationary MA kernel implies a stationary best AR
 approximation; that implication needs the sources' own statistics to be the
 same at every depth, which per-layer dictionaries of different widths give
-no reason to assume, so the generative form is rejected on that assumption
-and was never tested directly. And the share of the predictability that lies along the
+no reason to assume. For per-layer dictionaries the generative form is not even well posed, because
+$W_k$ would have to map features of unrelated dictionaries in the same way at every depth, and
+nothing aligns those dictionaries. It was never tested directly, and we claim nothing about it. And the share of the predictability that lies along the
 persistent directions (\cref{sec:phase1:pressure}) is not removed here; the
 attention and MLP writes, which carry no $\pm\vl$ term
 (\cref{sec:phase1:sublayer}), fail the same test in every off-diagonal cell
@@ -86,7 +86,8 @@ attention and MLP writes, which carry no $\pm\vl$ term
   AR(5) kernels evaluated within and across depth bands. Positive diagonal,
   every off-diagonal negative --- a kernel from one depth band is worse than
   the target band's mean. Rank-robust; bands bootstrap-separated by 80--104
-  SD.}
+  SD. A kernel fit to all bands at once does much better
+  (\cref{sec:phase2:stationarity}).}
   \label{fig:h2}
 \end{figure}
 
@@ -94,14 +95,11 @@ attention and MLP writes, which carry no $\pm\vl$ term
 pervasively $\Rightarrow$ Phase 3 fits the matrix's state-space branch} --- a
 state-space model with
 \emph{free per-layer operators} (the smoothly-varying variant assumes exactly
-the smoothness the data reject), and --- per the proposal's own framing ---
-CLT's choice not to share decoders along depth is \emph{supported}: a kernel
-does not carry from one part of the stack to another. Whether a free decoder
-for every (source,\,target) pair is needed on top of depth-indexing is a
-separate question, since the first-order state Phase~3 fits is depth-indexed
-too. The parsimony claim originally attached to H2 is off; what
-survives is a reconstruction comparison at stated parameter budgets, which
-takes that question up (\cref{sec:evaluation:clt}).
+the smoothness the data reject). The proposal framed this outcome as support for the CLT's choice not
+to share decoders along depth. We do not claim that: the test is about autoregression on the updates, not about decoders over
+features (previous paragraph). The parsimony claim originally attached to H2 is off; what
+survives is a reconstruction comparison at stated parameter budgets
+(\cref{sec:evaluation:clt}).
 
 \subsection{Effective order: \texorpdfstring{$\kstar \approx 1$}{k* approx 1}
 on factual recall}
@@ -109,7 +107,9 @@ on factual recall}
 
 Per-depth AR($k$) sweeps --- one fit per target depth, so no depth-subset
 confound (\cref{sec:phase1:ar}) --- define the effective depth $\kstar$ as the
-smallest $k$ within 95\% of the asymptotic $\Rsq$. On the factual store
+smallest $k$ within 95\% of the best held-out $\Rsq$ in the sweep. (The plan said the $\Rsq$ at the largest $k$.
+Held-out curves fall past their peak, so that reference is lower and can only give a smaller $\kstar$; \cref{app:prereg},
+deviation~3.) On the factual store
 $\boldsymbol{\kstar \approx 1}$ at every depth (median 1; the single
 exception, $\kstar{=}2$ at $\ell{=}17$, coincides with the answer-promotion
 write discussed in \cref{sec:evaluation:probe}): one preceding update captures
@@ -124,13 +124,19 @@ reconstruction-negligible} --- and \cref{sec:phase1:sublayer} locates the two
 halves of that sentence in different sublayers (deep reach: attention;
 reconstruction mass: MLP). $\kstar$ inherits the lag-1 shared-term caveat, but
 it is also exactly the model-order information Phase 3 needs, and the fitted
-model later supplies a candidate mechanism for it (a fast-attenuating state
-path, \cref{sec:evaluation:operator}). Stratifying by relation class leaves
+model's state path attenuates fast as well (\cref{sec:evaluation:operator}). Stratifying by relation class leaves
 $\kstar=1$ in every class and every depth band (class-invariant order); on
 generic text the per-depth median is $\kstar=2$ (pooled band-level fits give
 1/3/1, and lags $\ge 2$ add a median $+0.039$) --- stated
 explicitly since it differs from the factual 1, with per-depth generic fits
 being visibly noisier.
+
+\textbf{This holds for the raw updates only.} The first lag also tells the kernel which template it is looking at,
+and that is most of the score (\cref{sec:phase1:template}). With template means removed (post hoc, check~P4), $\kstar$ is 3 at
+fourteen of the 23 depths and 5 at $\ell{=}17$, and at most 2 at the other eight, where our rule asked for four depths in five. The first lag then holds a median of 82\% of
+the best $\Rsq$, and further lags add $0.09$ (maximum $0.17$). So the structure that varies within a template
+is not first-order. The state-space model of \cref{sec:decomposition} keeps its one-step state, which can in principle
+pass on signals from further back.
 
 \begin{figure}[t]
   \centering
@@ -146,7 +152,7 @@ being visibly noisier.
   \label{fig:kstar}
 \end{figure}
 
-\subsection{Scope: the kernel is query-position-specific and circuit-specific}
+\subsection{Scope: the kernel depends on token position and on the prompts}
 \label{sec:phase2:scope}
 
 \paragraph{Token position.}
@@ -173,21 +179,27 @@ there, and every claim in this paper inherits that scope.
 \paragraph{Relation class.}
 The mirror-image test across the three relation classes (run with the fitted
 SSM of \cref{sec:decomposition}; reported here because it completes the
-scope picture): within-class held-out $\Rsq$ mean $+0.835$, \textbf{every
-cross-class transfer negative or at most weakly positive} (mean $-0.191$,
-largest cell $+0.12$;
-\cref{fig:crossclass}). The dynamics are finely tuned to each recall circuit
---- \emph{circuit-specific kernels} --- while the \emph{order} $\kstar=1$ is
-class-invariant: same model order everywhere, different kernels per circuit.
+scope picture) looks the same at first: within-class held-out $\Rsq$ is $+0.862$ on average and every
+cross-class transfer negative or at most weakly positive (mean $-0.161$,
+largest cell $+0.12$; corrected fits, \cref{fig:crossclass}, left). Version~1.0 read this as \emph{circuit-specific kernels}. \textbf{We withdraw that.}
+The SSM carries an intercept for every layer, the mean update of the class it was fit on, and most of the failure is that intercept. Refit it alone on the target
+class, leaving all operators as they are, and the cross-class mean is $+0.392$, 45\% of the within-class value, where our rule allowed 20\%
+(check~Q1; \cref{fig:crossclass}, right). Nor is what transfers about features: with the latents' decoders shuffled it is $+0.387$.
+
+A post-hoc check on the AR(1) kernel separates class from template (check~Q2, \cref{app:confounds}). It is scored on half of a class's
+templates, with intercepts refit there. Fit on prompts from the class at large it reaches $0.46$; on the same number of prompts from the
+class's \emph{other} templates, $0.18$; from another class, $-0.36$. So a kernel does not carry over to another class, and
+it loses 60\% of its score inside its own class when the templates change. The loss is uneven: for \emph{language} nothing is left
+($-0.14$), for \emph{geography} and \emph{organization} $0.33$ and $0.35$ remain. By the rule fixed in advance this is \emph{partial}: we can say that kernels depend on the
+prompts they were fit on, and not that a class, or a circuit, has its own. With one gain per layer refit as well, the three numbers are $0.46$, $0.28$ and
+$0.05$, and the same rule would say ``class-specific''; we had fixed the reading without the gain.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.6\linewidth]{fig10_crossclass}
-  \caption{Cross-class transfer of the fitted decomposition (train class
-  $\to$ eval class, held-out $\Rsq$). Strong diagonal, at most weak transfer
-  off it (largest off-diagonal $+0.12$, 15\% of that column's within-class
-  value) --- the same signature as cross-band and cross-position: structured,
-  but specific.}
+  \includesvg[width=0.85\linewidth]{fig10_crossclass}
+  \caption{Cross-class transfer of the fitted decomposition (rows: training class, columns:
+  evaluation class; held-out $\Rsq$, corrected fits). Left: as fitted, with the intercept of the training class. Right: the same operators
+  after only the intercept is refit on the evaluation class. Most of what looked specific to a class is its mean update.}
   \label{fig:crossclass}
 \end{figure}
 
@@ -197,10 +209,10 @@ class-invariant: same model order everywhere, different kernels per circuit.
 The full H1/H2 pipeline (and, where public residual SAEs exist, the Phase-3
 fit) was replicated on five further models; Pythia-70m additionally serves as
 the optimiser-debug lane and a depth point in
-\cref{sec:evaluation:depth}. \Cref{tab:crossmodel} shows the pattern is
-universal across the models tested: AR-on-$\Delta$ predictability far above
+\cref{sec:evaluation:depth}. \Cref{tab:crossmodel} shows the same pattern
+on every model tested: AR-on-$\Delta$ predictability far above
 its null with full Granger significance, every cross-band $\Rsq$ negative,
-and $\kstar = 1$ at every band of every model.
+and $\kstar = 1$ at every band of every model, all on raw updates.
 
 \begin{table}[t]
   \centering
@@ -262,10 +274,8 @@ level is $\approx 0.94$ persistent $+\;{\approx}0$ complement, and at a common
 lag order the persistence-stripped generic structure (0.07) is about six
 times \emph{weaker} than factual (0.44) within the stripped complement, and
 $0.003$ against $0.25$ as a share of total update variance
-(\cref{tab:commondepth}). So what generalises is H1's
-binary claim --- above-null, example-specific, depth-intrinsic structure
-exists in the updates of generic text too --- and emphatically not its
+(\cref{tab:commondepth}). Generic windows share no template either, and most of the
+factual level is what templates share (\cref{sec:phase1:template}), which fits the difference. So what generalises is H1's
+binary claim --- there is cross-layer structure above the null in the updates of generic text too --- and emphatically not its
 magnitude, which on generic text is almost entirely drift along persistent
-directions. The
-phenomenon is general to transformer depth; the \emph{kernels}
-remain position- and circuit-specific per \cref{sec:phase2:scope}.
+directions.

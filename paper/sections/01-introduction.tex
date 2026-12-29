@@ -47,134 +47,86 @@ and classical statistics. Crucially, the study was \emph{pre-registered}: a
 frozen protocol fixed the diagnostics, the go/no-go gates, the null controls,
 the decomposition architecture as a function of the gate outcomes, and the
 causal-evaluation thresholds, before any data were collected. Where the data
-contradicted the more exciting branch, we took the pre-registered exit. Both
-hypotheses could have failed cheaply; what actually happened is more
-interesting than either clean outcome. Scope, stated up front: all kernels
-are fit at the \emph{query position} of factual-recall prompts drawn from
+contradicted the more exciting branch, we took the pre-registered exit. Scope, stated up front: all kernels
+are fit at the \emph{query position} of factual-recall prompts drawn from 77 templates in
 three CounterFact relation classes. The binary characterisation replicates on
-generic text, but kernel transfer fails across both token positions (eleven of
-twelve cross-position transfers negative) and relation classes (transfer
-negative or at
-most weakly positive; \cref{sec:phase2:scope}), so every claim below is a claim
+generic text, but kernels do not transfer across token positions (eleven of
+twelve transfers negative; \cref{sec:phase2:scope}), so every claim below is a claim
 about that regime.
 
-\paragraph{What we found.} H1 survives every control we could construct ---
-including two nulls specified in advance and a post-hoc pressure battery
-designed to break it --- but decomposes on inspection. An exact (Pythagorean) split of the
-autoregressive $\Rsq$ attributes most of it, on the pre-registered headline
-fit, to slow drift along the 50 most persistent state directions
-($0.65 = 0.52 + 0.13$, scored on the four deepest updates), and roughly half
-on the whole-stack fit ($0.52 = 0.27 + 0.25$). An untrained-network control
-shows that the remainder is, on the primary model, \emph{substantially
-architectural} in level: a randomly initialised transformer exceeds it. On
-GPT-2-small the same control makes it about half learned, so this is a Pythia
-result, not a law (\cref{sec:phase1}). H2 fails decisively: an AR kernel fit
-on one third of the depth axis predicts another third's updates \emph{worse
-than that band's own mean}, at every rank, and refitting a gain at every target depth only brings it back
-to the mean (\cref{sec:phase2}). The pre-registered consequence is that the generative
-model must be a first-order, fully depth-indexed state-space model (SSM) ---
-and that CLT's refusal to share parameters across depth is supported, not
-wasteful.
+\paragraph{What we found.} H1 passes both of its pre-registered nulls on the primary model and the
+scrambled one on five more. What it shows is less than
+its headline $\Rsq$ of $0.65$ suggests, and post-hoc controls say how much less (\cref{sec:phase1}). An exact split
+attributes about half of the autoregressive $\Rsq$ over the whole stack, and four fifths of it on the pre-registered headline
+fit, to slow drift along 50 persistent state directions. Most of the score is also common to
+the prompts of a template: replace every depth of an example by a different prompt of the same template, and
+AR(1) keeps 93\% of its $\Rsq$. An untrained copy of the primary model has that shared part in full. What is
+left within templates is smaller, and two to three times as strong in trained networks as in untrained ones on both families
+we checked.
 
-Fitting that SSM over per-layer SAE sources --- its codes start from the SAE
-latents and are re-inferred against the updates --- gives a reconstruction
-result with a sharp limit (\cref{sec:evaluation}). The cross-layer state reconstructs residual updates better than a per-layer decoder
-of the same rank: $+0.046$ \CI{$+0.041$}{$+0.053$} $\Rsq$ at the operating point,
-$+0.043 \pm 0.003$ over three refits, $+0.040$ over a second dictionary. These numbers hold for codes re-inferred for a fixed 100 steps. With the codes solved,
-the SSM buys the gain with more active latents, and at equal sparsity it is level with
-the per-layer decoder or behind it near the operating point. It does not
-do better than a per-layer decoder with the same number of parameters, where the
-margin is $+0.004$, $-0.008$ and $-0.003$ over the three refits and $-0.005$
-over the second dictionary. Version~1.0 of this paper reported $+0.049$ and
-$+0.008$ and built an argument on the second number; both were inflated by a bias
-term we had under-trained, mostly at the baseline's expense, and the argument is
-withdrawn (\cref{sec:evaluation:gate3,app:bias}). The gain at equal rank grows from 6 to 24 layers within Pythia, but two 12-layer
-models of other families gain as much as the 24-layer one. Nor is the gain evidence of something learned: a randomly initialised copy of the
-primary model, with a dictionary trained on its own activations, shows it at the
-same size, and one of GPT-2-small a larger one (\cref{sec:evaluation:depth}), where
-version~1.0 had called about half of it learned.
-What the fitted model offers that a wider per-layer decoder does not is a
-structure one can read. Its gauge-invariant state path attenuates by half per
-layer of depth gap (implied memory $\approx 1.2$ layers), consistent with --- and
-supplying a candidate mechanism for --- the observed first-order dynamics. At
-matched dimension the state decodes the recalled answer at mid-depth better than
+H2 fails: a kernel fit
+on one third of the depth axis predicts another third's updates \emph{worse
+than that band's own mean}, at every rank, and still does when what templates share is
+removed. One kernel fit to all depths at once does much better on the raw updates, 74--96\% of each band's own
+$\Rsq$, so what fails is transfer along depth and not every shared fit (\cref{sec:phase2}). The pre-registered consequence
+was a first-order, fully depth-indexed state-space model (SSM).
+
+Fitting that SSM over per-layer SAE codes gives a gain that turned out not to mean what we built the model to test
+(\cref{sec:evaluation}). It reconstructs held-out updates better than a per-layer decoder
+of the same rank, by $+0.046$ \CI{$+0.041$}{$+0.053$} $\Rsq$ at the operating point. But its state brings 32 output dimensions of its
+own. When the state has to write into the per-layer decoder's dimensions the gain is gone, 49--84\% of it (three fits, two dictionaries) is still there when the layers are scrambled so that nothing links them, and an untrained
+network shows a gain of the same size. Across seven networks the gain follows what 32 more principal components per
+layer are worth. A per-layer decoder with the SSM's number of parameters does as well as the SSM, and with fully solved
+codes the gain does not hold at equal sparsity. The score itself says little about features: when every latent is given another latent's decoder, refitting the
+test codes recovers at least 96\% of it. With the codes frozen the picture is different, and more favourable to cross-layer reads. A free cross-layer transcoder beats a per-layer
+decoder with the same number of parameters by $+0.019$ \CI{$+0.015$}{$+0.023$}. The SSM's small state captures little of that.
+
+At matched dimension the state decodes the recalled answer at mid-depth better than
 PCA summaries of the codes it is built from, and still does once a look-ahead in
 those codes is removed; but the per-layer feedthrough's own projection of the
 codes does as well, so this shows what training on reconstruction keeps, not what
-the state adds.
-
-To be direct about the framing: this is a \emph{characterisation} paper, not
-a method paper. We do not offer the SSM as a better decomposition tool, because
-at equal size a decoder with no cross-layer path reconstructs the updates as
-well. The gain at equal rank says that the updates have cross-layer structure a
-first-order state can use, not that a state is needed to use it. The one
-structural result a per-layer decoder has no counterpart for at any width is the
-gauge-invariant state-path decay.
+the state adds. On templates the probe was not fit on, the lead shrinks to $+0.04$ and clears zero on one of two dictionaries.
 
 The pre-registered causal test --- find a feature no baseline finds, ablate
-it, predict the behavioural consequence --- returns a null we consider one of
-the paper's main contributions (\cref{sec:evaluation:causal}). No single
-feature clears the pre-registered effect threshold. In post-hoc controls,
-ablating ten to three hundred of each example's co-firing features, depending on the fit, does clear it, but a
-\emph{norm-matched random direction} reproduces 71--95\% of that group effect,
-so most of it is a matter of size. The null is the same
-under both dictionaries we tried and on refits with the corrected bias. Read through these
-decompositions, factual recall in this model is a distributed code without a
-single-feature bottleneck.
+it, predict the behavioural consequence --- returns a null (\cref{sec:evaluation:causal}). No single
+feature's contribution clears the pre-registered effect threshold, or comes near it. The test has less reach than we thought: the features it screened are mostly active on every
+prompt, and removing such a latent from the state itself, not only from the updates, does break the answer over one dictionary, through a component all prompts share. In post-hoc controls,
+ablating ten to three hundred of each example's co-firing features, depending on the fit, does clear it, and random
+directions of the same norm do much of what these groups do, at smaller sizes sometimes more.
+
+To be direct about the framing: this is a \emph{characterisation} paper, not
+a method paper, and several of its results are controls that took an earlier reading away. We do not offer the SSM as a
+better decomposition tool, or as evidence that layers propagate through a small state.
 
 \paragraph{Contributions.}
 \begin{enumerate}
   \item A pre-registered, gate-structured characterisation of residual-update
-    dynamics: H1 holds (with an exact accounting of how much lies along a few
-    persistent state directions, and evidence that the remainder is
-    substantially architectural in level on the primary model but roughly half
-    learned on GPT-2-small; accounting and untrained control run on two of the
-    six models); H2 fails
-    (pervasive non-stationarity, $\kstar\!\approx\!1$, query-position-specific
-    and circuit-specific kernels). The sign pattern replicates across six
-    models, three families, and --- on the primary model --- on generic Pile
-    text, where the effective
-    order is $\kstar$ median 2 rather than 1
+    dynamics on six models from three families: H1 holds above its nulls and H2 fails. With it comes an accounting of the
+    predictability by persistent state directions, by prompt template and against untrained networks, which leaves a
+    smaller, partly learned within-template part
     (\cref{sec:phase1,sec:phase2}).
-    \item A first-order, fully depth-indexed SSM decomposition of $\Dl$ over
-    sparse per-layer sources, and a measurement of what its cross-layer state is
-    worth: under our protocol a reconstruction gain over a per-layer decoder of the same
-    rank on every model, dictionary and refit we tried, no consistent gain over one
-    of the same size, and none near the operating point at equal sparsity once the codes are
-    solved; the gain is as large on untrained copies of the two
-    models we checked, so its size is not evidence of learned structure
+  \item A negative result about cross-layer reconstruction, with the controls that establish it. A
+    first-order, depth-indexed SSM over sparse per-layer sources beats a per-layer decoder of the same
+    rank on every model, dictionary and split we tried. On the primary model that gain disappears when the state may use only the
+    decoder's output dimensions, so it is what a second set of
+    output dimensions is worth; with frozen codes a quarter of a smaller gain remains
     (\cref{sec:decomposition,sec:evaluation}).
-  \item A three-axis comparison against the unconstrained $O(L^2)$
-    residual-write CLT parameterisation on frozen sources: at matched per-decoder rank
-    the CLT is ahead on all five models, and on the primary model it stays ahead when the
-    training set is cut to $300$ examples. There the first-order state recovers
-    37--44\% of the CLT's gain over a per-layer decoder, at a fifth of
-    the parameters. At equal total parameters it does not beat the CLT, as version~1.0 had claimed, and a
-    per-layer decoder keeps up with it (\cref{sec:evaluation:clt}).
-  \item A causal null, with controls that say why: recall is distributed, and
-    groups of features large enough to move the answer do so mostly through the size of the
-    perturbation --- established with
-    post-hoc matched-count, matched-mass, and norm-matched random-direction
-    controls, over two dictionaries
-    (\cref{sec:evaluation:causal}).
-  \item A structural result and a probing result. The \emph{gauge-invariant}
-    state-path kernel halves per layer of depth gap, stable across refits and
-    dictionaries; the per-layer spectral radius one would look at first is not
-    gauge-invariant. And compressions of the
+  \item A price for cross-layer reads on frozen codes. A residual-write transcoder is ahead of the SSM at every rank and training-set size we tried, though our fixed rule for refits separates the two on only three of five models, because some fits end on spikes of the optimiser. Two thirds of its gain over
+    a per-layer decoder of its rank is matched by a wider per-layer decoder, and one third needs its cross-layer terms (\cref{sec:evaluation:clt}).
+  \item A causal null, with matched-count, matched-mass and norm-matched random-direction
+    controls at every group size, over two dictionaries (\cref{sec:evaluation:causal}).
+  \item A probing result: compressions of the
     codes trained to reconstruct $\Delta$ keep answer-identity information
-    that PCA of the same codes discards, but the cross-layer state keeps no
+    that PCA of the same codes discards, at least on prompt templates the probe has seen, and the cross-layer state keeps no
     more of it than the per-layer feedthrough's projection does
-    (\cref{sec:evaluation:operator,sec:evaluation:probe}).
+    (\cref{sec:evaluation:probe}).
   \item A stability finding with a practical edge: on the primary model, the
     SSM's per-feature write directions are not reproduced when the SSM is
     refit from a different initialisation over a TopK dictionary (match@0.7
     $=0.08$ for one trained on the same activations, $0.45$ for the public
     suite), but are over a matched L1 dictionary trained on those activations
-    ($1.00$). The model, the activations and the decomposition are held
-    fixed, so the contrast follows the dictionary, and a post-hoc check holds
-    it over three independently trained dictionaries per mechanism (L1 $1.00$
-    on each, TopK $0.06$--$0.08$). What this statistic re-initialises is the
-    SSM. The dictionaries themselves are another matter: in our regime,
+    ($1.00$), and the contrast holds over three independently trained dictionaries per mechanism. The
+    dictionaries themselves are another matter: in our regime,
     dictionaries trained from different seeds share only 25\% (L1) and 3.5\%
     (TopK) of their top-100 decoder directions at cosine $\ge 0.7$, so
     neither mechanism gives reproducible dictionaries here
@@ -183,4 +135,5 @@ single-feature bottleneck.
 
 Everything reproduces from tracked run tables via one script; the protocol
 documents were frozen before data collection and every deviation we know of
-is logged (\cref{app:prereg,app:repro}).
+is logged (\cref{app:prereg,app:repro}). Version 1.0 of this paper made stronger claims; \cref{app:changes} lists what
+changed and why.

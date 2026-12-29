@@ -66,20 +66,31 @@ Jacobian SAEs sparsify the causal sensitivities across a single MLP block
 \citep{farnik2025jacobian} --- causal rather than correlational cross-layer
 structure, but with no assumption (or test) of depth-shared form.
 
+A second line keeps the per-layer dictionaries and relates them afterwards.
+\citet{balagansky2025permutability} align the features of SAEs trained at different
+layers by matching their parameters, and find that features persist over several
+layers; \citet{laptev2025flow} trace a feature across layers and modules by decoder
+cosine and draw the result as a flow graph. Both compare \emph{directions} from layer to layer.
+We ask how much of one layer's update is a linear function of the updates before it, which can be a
+great deal or nothing for a feature whose direction persists.
+
 \paragraph{Cross-layer transcoders.}
-CLTs \citep{ameisen2025circuit} are the closest prior method and this paper's
+Transcoders replace an MLP block's input--output map by a sparse one
+\citep{dunefsky2024transcoders}; CLTs let each feature write to all later layers. CLTs
+\citep{ameisen2025circuit} are the closest prior method and this paper's
 primary conceptual baseline. A CLT feature reads at one source layer $\ell'$
 and writes into every layer $\ell \ge \ell'$ through a separate, fully free
 decoder per (source, target) pair --- $O(L^2)$ decoder matrices with no
-parameter sharing along depth. Our H2 is precisely the hypothesis that those
-matrices compress to a kernel in the depth difference $\ell-\ell'$; H2's
-failure (\cref{sec:phase2}) therefore \emph{supports} CLT's choice not to
-share decoders along depth. It does not by itself support a free decoder for
-every pair, since a first-order depth-indexed state is unshared along depth
-too; that is the quantitative question our SSM-vs-CLT comparison
-(\cref{sec:evaluation:clt}) asks: how much
-reconstruction do the free per-pair decoders buy over a first-order
-depth-indexed state at matched sources?
+parameter sharing along depth. Our H2 asked whether those
+matrices compress to a kernel in the depth difference $\ell-\ell'$. We can answer it only for
+a proxy, an autoregressive kernel on the updates (\cref{sec:phase2:stationarity}). For a CLT the
+question is not even well posed until features are aligned between layers: each layer has its
+own dictionary, so ``the same decoder at another depth'' has no meaning without a
+correspondence between the two dictionaries' features. The CLT's design is therefore neither
+supported nor challenged by H2's failure. What we can compare directly
+(\cref{sec:evaluation:clt}) is how much
+reconstruction the free per-pair decoders buy over a first-order
+depth-indexed state, and over a per-layer decoder, at matched sources.
 
 \paragraph{Depth-wise lenses.}
 The Tuned Lens learns per-layer affine probes that decode intermediate
@@ -104,13 +115,15 @@ layers giving way to near-symmetric late ones --- together with a cumulative
 low-rank bottleneck; against OLMo's step-0 (randomly initialised) checkpoint
 as a null, they attribute the dimensional collapse and the rotation-dominated
 early and middle regime to training, while the near-symmetric late regime is
-already there at initialisation. We read this as convergent evidence from a
-different instrument at larger scale, on two points: layers play distinct
+already there at initialisation. \citet{lad2025stages} delete and swap adjacent layers in
+several model families and propose four depth-dependent stages of inference, with early and final
+layers far less replaceable than middle ones. We read this work as convergent evidence from
+different instruments, some at larger scale, on two points: layers play distinct
 dynamical roles, which is what the failure of H2 says in our vocabulary
 (\cref{sec:phase2}), and an untrained network is the right null for
 separating architectural from learned depth structure, which is how we use it
-(\cref{sec:phase1:pressure}). It is not a replication. Their object is the
-local Jacobian spectrum; ours is the cross-layer predictability and
+(\cref{sec:phase1:pressure}). It is not a replication. The object of
+\citet{fernando2026dynamics} is the local Jacobian spectrum; ours is the cross-layer predictability and
 reconstruction of $\Dl$; and the two need not apportion structure the same
 way --- their spectral gradient is largely learned, while the level of our
 autoregressive structure is substantially architectural on the primary model

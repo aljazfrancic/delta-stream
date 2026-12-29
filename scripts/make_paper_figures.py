@@ -155,6 +155,12 @@ def clt_three_axis():
         for fam, r2 in clt[run]["r2"].items():
             n = recount.loc[(fam, rk), "n_params_alive"]
             budget.setdefault(fam, []).append((n / 1e6, r2, rk))
+    # v1.1 check X2: a per-layer decoder of the rank-32 transcoder's size (size is linear in rank)
+    wide = tbl_json("v11h-per-layer-r312", "baseline_clt.json", exact=True)
+    if wide:
+        n32, n128 = (recount.loc[("per_layer", r), "n_params_alive"] for r in (32, 128))
+        budget["per_layer"].append(((n32 + (312 - 32) * (n128 - n32) / 96) / 1e6,
+                                    wide["rows"][0]["test_r2"], 312))
 
     def point(run):
         g = clt[run]["gaps"]["ssm-clt_full"]
@@ -169,38 +175,57 @@ def clt_three_axis():
 
 
 def distributed_code():
-    js = tbl_json("e1-distributed", "distributed_control.json")
-    return figures.distributed_control(
-        js, title="Causal null: group effect is magnitude-driven") if js else None
+    """fig09: the group ablation and its controls on the corrected fits, both dictionaries."""
+    panels = {title: tbl_json(run, "distributed_control.json", exact=True) for title, run in (
+        ("MLSAE (TopK) dictionary", "v11f-group-mlsae"),
+        ("trained L1 dictionary", "v11f-group-l1"))}
+    return figures.group_ablation(panels) if all(panels.values()) else None
 
 
 def crossclass():
-    js = tbl_json("crossclass", "crossclass.json")
+    """fig10: class transfer before and after refitting only the intercept (v1.1 check Q1)."""
+    js = tbl_json("v11h-crossclass", "crossclass.json", exact=True)
     return figures.crossclass(js) if js else None
 
 
 def seed_stability():
-    js = tbl_json("gauge", "gauge_stability.json")
+    """fig11: per-feature against system-level refit stability, the three corrected refits."""
+    js = tbl_json("v11h-gauge-fixedsplit", "gauge_stability.json", exact=True)
     if not js or "summary" not in js:
         return None
     # R12 retired cosine-of-sorted-spectrum statistics as near-vacuous (random
     # spectra score 0.999), so the bar panel no longer plots the gauge run's
     # eig_spectrum_mean_cos; the honest cross-seed agreement is 1 − the median
     # relative modulus difference, which lives in R12's aL_stats.json.
-    r12 = tbl_json("r12-aL-operator-invariance", "aL_stats.json") or {}
+    r12 = tbl_json("v11h-operator-fixedsplit", "aL_stats.json", exact=True) or {}
     reldiff = r12.get("cross_seed_modulus_rel_diff_mean")
-    pf = tbl_csv("gauge", "gauge_perfeature_cos.csv")  # persisted by reproduce_full_figs.py
+    pf = tbl_csv("v11h-gauge-fixedsplit", "gauge_perfeature_cos.csv", exact=True)
     if pf is not None:
+        l1 = tbl_json("v11f-checkpoint-l1", "candidate_pool.json", exact=True) or {}
+        rate = l1.get("pool_match_rate_0.7")
+        note = ("over the trained L1 dictionary the corrected refits agree"
+                + (f" (match@0.7 = {rate:.2f})" if rate is not None else ""))
         return figures.gauge_full(js["summary"], pf["raw_D_cos"].to_numpy(),
                                   pf["impulse_cos"].to_numpy(),
-                                  spectrum_reldiff=reldiff)
+                                  spectrum_reldiff=reldiff, l1_note=note)
     return figures.gauge_bars(js["summary"], spectrum_reldiff=reldiff)
 
 
 def aL_spectrum():
-    spec = tbl_csv("aL-operator", "spectrum_by_depth.csv")
-    decay = tbl_csv("aL-operator", "state_path_decay.csv")
-    return figures.aL_spectrum(spec, decay) if spec is not None else None
+    """fig12: the corrected L1 fit's spectrum; the state path on real, untrained and
+    depth-scrambled data (v1.1 check V)."""
+    spec = tbl_csv("v11h-operator-fixedsplit", "spectrum_by_depth.csv", exact=True)
+    js = tbl_json("v11h-summary", "summary.json", exact=True)
+    if spec is None or not js:
+        return None
+    look = (("l1", "trained network, L1", "-o", "tab:purple"),
+            ("mlsae", "trained network, MLSAE", "-s", "tab:blue"),
+            ("untrained-l1", "untrained network, L1", ":^", "0.5"),
+            ("scrambled-l1", "layers scrambled, L1", "--o", "tab:orange"),
+            ("scrambled-mlsae", "layers scrambled, MLSAE", "--s", "tab:red"))
+    fits = js["V"]["fits"]
+    return figures.aL_spectrum(spec, paths=[(lab, fits[k]["ratio_to_gap1"], style, color)
+                                            for k, lab, style, color in look])
 
 
 def source_prefix():
@@ -245,8 +270,8 @@ def state_probe():
     """fig16: the state probe with depth-causal codes (v1.1 check A), both dictionaries."""
     dfs, notes = {}, {}
     majority = None
-    for suffix, title in (("v11c-probe-causal-mlsae", "mlsae (TopK) sources"),
-                          ("v11c-probe-causal-l1", "trained-L1 sources")):
+    for suffix, title in (("v11f-probe-mlsae", "MLSAE (TopK) dictionary, corrected fit"),
+                          ("v11f-probe-l1", "trained L1 dictionary, corrected fit")):
         df = tbl_csv(suffix, "state_probe_causal.csv")
         js = tbl_json(suffix, "state_probe_causal.json")
         if df is None or js is None:
@@ -278,6 +303,33 @@ def solver_budget():
     return figures.solver_budget(panels)
 
 
+def output_dimension():
+    """fig18: the equal-rank gain against output dimensions (v1.1 check N)."""
+    new, fix = tbl_json("v11h-summary", "summary.json", exact=True), fitted_bias()
+    if not new or not fix or len(new["N1"]["cells"]) < 4:
+        return None
+    names = {"mlsae-s0": "MLSAE\nfit 1", "mlsae-s1": "MLSAE\nfit 2", "mlsae-s2": "MLSAE\nfit 3",
+             "l1-s0": "trained L1"}
+    cells = {}
+    for run, label in names.items():
+        wide = tbl_json(f"v11e-{run}", "solver_budget.json", exact=True)["arms"]["base_r64"]
+        cells[label] = {**new["N1"]["cells"][run], "base64": wide}
+    pca, rank = new["N_pca"]["pca"], fix["J3_depth"]["rank_matched"]
+    untrained = {m: fix["J4_untrained_share"][m]["untrained"]["1.0"] for m in ("p410", "gpt2")}
+    look = {"p70": ("Pythia-70m", (7, -4), "left"), "p160": ("Pythia-160m", (7, -4), "left"),
+            "p410": ("Pythia-410m", (-7, -9), "right"), "gpt2": ("GPT-2-small", (-7, 6), "right"),
+            "qwen": ("Qwen2 prefix", (7, -10), "left")}
+    points = [{"x": pca[m]["r64_minus_r32"], "y": rank[m]["mean"], "sd": rank[m]["sd"],
+               "trained": True, "label": lab, "offset": off, "ha": ha}
+              for m, (lab, off, ha) in look.items()]
+    points += [{"x": pca[f"{m}-untrained"]["r64_minus_r32"], "y": y, "trained": False,
+                "label": lab, "offset": off, "ha": ha} for (m, y), (lab, off, ha) in zip(
+                    untrained.items(), (("410m, untrained", (7, 5), "left"),
+                                        ("GPT-2-small, untrained", (-7, 5), "right")),
+                    strict=True)]
+    return figures.output_dimension(cells, points)
+
+
 PAPER_FIGURES = [
     ("fig01_h1_predictability", h1_predictability),
     ("fig02_h1_ar_r2_vs_k", h1_ar),
@@ -296,6 +348,7 @@ PAPER_FIGURES = [
     ("fig15_t5_floor", t5_floor),
     ("fig16_state_probe", state_probe),
     ("fig17_solver_budget", solver_budget),
+    ("fig18_output_dimension", output_dimension),
 ]
 
 

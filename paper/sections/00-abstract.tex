@@ -4,24 +4,19 @@ residual stream. We pre-registered two hypotheses about these updates on
 factual-recall prompts --- (H1) they are predictable across depth; (H2) the
 prediction kernel is approximately the same at every depth --- and tested them
 on \pythia{}, with replications on five further models from three families.
-H1 holds far above its nulls, but much of the predictability is slow drift
-along a few state directions, and an untrained network reaches the level of the
-rest (on GPT-2-small, about half of it). H2 fails: a kernel fit on one depth
-band predicts another band's updates worse than their mean, and one lag
-suffices. What remains is a first-order state-space model with its own
-operators at every layer, which we fit over sparse-autoencoder codes. Its
-cross-layer state improves held-out reconstruction of $\Dl$ by $0.046$ $\Rsq$
-over a per-layer decoder of the same rank, but not over one with the same number
-of parameters. The gain is as large on an untrained network, and with fully solved
-codes it does not hold at equal sparsity. What a layer's codes
-contribute to later updates through the state halves with every layer of
-distance. The state decodes the
-recalled answer better than PCA of its codes but no better than a per-layer
-projection trained on the same objective. The pre-registered causal test is
-null: no single feature's ablation reaches threshold, and a random direction of the same norm reproduces most of what ablating
-groups of them does. Refits of the
+H1 holds far above its nulls, but 93\% of the predictability is shared by all prompts of a
+template, and an untrained network has that part too. What varies within a template is smaller, and stronger in trained networks. H2 fails: a kernel fit on one depth
+band predicts another band's updates worse than their mean, although one kernel pooled over
+depth keeps 74--96\% of each band's own fit. A first-order state-space model over
+sparse-autoencoder codes reconstructs updates better than a per-layer decoder of the same rank, by $0.046$ $\Rsq$, and what its state passes on halves with every layer of distance. Our controls do not
+support reading this as information carried across layers: the gain vanishes when the state may write only into the per-layer
+decoder's output dimensions, most of it survives scrambling the layers, and it is as large on an untrained network. The
+score itself hardly depends on which feature is which. On frozen codes, a transcoder that reads all earlier layers does beat a per-layer decoder of its size, by $0.019$. The state decodes the
+recalled answer better than PCA of its codes, reliably only on templates the probe has seen, and no better than a per-layer
+projection. The pre-registered causal test is
+null, but the features it screened are mostly active on every prompt. Refits of the
 model agree on each feature's write direction over L1 dictionaries but not
-over TopK ones, while the dictionaries themselves reproduce across training
+over TopK ones; the dictionaries themselves reproduce across training
 seeds under neither. The registration is internal; controls beyond it are
 marked post hoc, and every figure regenerates from tracked tables.
 \end{abstract}

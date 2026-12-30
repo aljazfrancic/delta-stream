@@ -109,7 +109,8 @@ def _fit_frozen(model, u_tr, d_tr, *, lambda_reg, epochs, lr, bs, device, log,
 
 
 def _per_example_ss(model, u_te, d_te, *, bs, device):
-    """Per-example (ss_res, ss_tot) on the test split for the paired bootstrap (R0).
+    """Per-example (ss_res, ss_tot) on the test split for the paired bootstrap (R0), then the
+    same two per example *and layer*, ``[N, L]`` (v1.1 check AA6).
 
     ``ss_tot`` uses the per-depth mean of the test Δ — same convention as ``_r2``.
     """
@@ -120,7 +121,8 @@ def _per_example_ss(model, u_te, d_te, *, bs, device):
             sl = slice(i, i + bs)
             preds.append(model(u_te[sl].to(device)).cpu())
     pred = torch.cat(preds).numpy()
-    return per_example_ss(pred, d_te.numpy(), mean.numpy())
+    y, m = d_te.numpy(), mean.numpy()
+    return *per_example_ss(pred, y, m), ((y - pred) ** 2).sum(2), ((y - m) ** 2).sum(2)
 
 
 def _ssm_params(L, D, M, dz, r, *, use_state: bool, tied: bool = False) -> int:
@@ -195,7 +197,12 @@ def main(argv: list[str] | None = None) -> int:
                              "set and select each family's λ_reg on it instead of on "
                              "test (4th-pass finding 4: kills the test-selection bias "
                              "on the SSM−CLT CI). 0 = legacy best-test selection.")
+    parser.add_argument("--refit", action="store_true",
+                        help="With --val-frac: fit once more on the whole train split at the "
+                             "penalty the validation prompts chose, and report that fit.")
     args = parser.parse_args(argv)
+    if args.refit and not args.val_frac:
+        parser.error("--refit needs --val-frac")
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
     cfg = run.config
@@ -255,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         run.log(f"planted {args.plant_share:g} of the variance at layers {planted}")
     if args.n_train is not None:  # R3: tr is already a random permutation → prefix is random
         tr = tr[: args.n_train]
-    val = None
+    val, tr_full = None, tr
     if args.val_frac > 0:  # tr is a random permutation → any slice is a random subset
         n_val = int(round(len(tr) * args.val_frac))
         val, tr = tr[:n_val], tr[n_val:]
@@ -287,18 +294,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.pair_contributions:
         pq = args.triples or Path("data") / mcfg["name"] / "filtered_triples.parquet"
         t = pd.read_parquet(pq)["relation_template"].astype(str).to_numpy()
-        tmpl = np.where(np.isin(t, usable_templates(t, tr, te)), t, "")
+        tmpl = np.where(np.isin(t, usable_templates(t, tr_full if args.refit else tr, te)), t, "")
 
     rows = []
     conv_rows: list[dict] = []
     grid_rows: list[dict] = []
     ss_arrays: dict[str, np.ndarray] = {}
+    layer_arrays: dict[str, np.ndarray] = {}
     ss_tot_arr = None
     select_on = "val_r2" if val is not None else "test_r2"
     for name, (ctor, n_params) in builders.items():
         run.log(f"[{name}] n_params={n_params/1e6:.2f}M — λ_reg sweep {args.reg_grid} "
                 f"(selected on {select_on})")
         best = None
+
+        def _keep(model, *, _name=name):
+            ss_res, ss_tot, by_layer, tot_by_layer = _per_example_ss(
+                model, u_te, d_te, bs=args.batch_size, device=device)
+            ss_arrays[_name], layer_arrays[_name] = ss_res, by_layer
+            layer_arrays["tot"] = tot_by_layer
+            if tmpl is not None:
+                pairs_out[_name] = contribution_shares(model, u_te, d_te, tmpl[te], device=device)
+            return ss_tot
+
         for lam in args.reg_grid:
             model = ctor().to(device)
 
@@ -325,13 +343,20 @@ def main(argv: list[str] | None = None) -> int:
                     + f" test R²={te_r2:+.4f}")
             if best is None or point[select_on] > best[select_on]:
                 best = point
-                ss_res, ss_tot = _per_example_ss(model, u_te, d_te,
-                                                 bs=args.batch_size, device=device)
-                ss_arrays[name] = ss_res
-                if tmpl is not None:
-                    pairs_out[name] = contribution_shares(model, u_te, d_te, tmpl[te],
-                                                          device=device)
-                ss_tot_arr = ss_tot
+                ss_tot_arr = _keep(model)
+            _free(model)
+        if args.refit:  # the same fit a run with this one penalty would make
+            torch.manual_seed(init_seed)
+            model = ctor().to(device)
+            u_all, d_all = u[tr_full], delta[tr_full]
+            _fit_frozen(model, u_all, d_all, lambda_reg=best["lambda_reg"], epochs=args.epochs,
+                        lr=args.lr, bs=args.batch_size, device=device, log=run.log,
+                        fit_bias=args.bias == "fitted", lr_decay=args.lr_decay)
+            best |= {"test_r2_selected": best["test_r2"],
+                     "train_r2": _r2(model, u_all, d_all, bs=args.batch_size, device=device),
+                     "test_r2": _r2(model, u_te, d_te, bs=args.batch_size, device=device)}
+            run.log(f"  [{name}] refit on {len(tr_full)}: test R²={best['test_r2']:+.4f}")
+            ss_tot_arr = _keep(model)
             _free(model)
         rows.append({"model": name, "n_params": n_params, "n_params_M": round(n_params / 1e6, 2),
                      **best, "overfit_gap": round(best["train_r2"] - best["test_r2"], 4)})
@@ -339,7 +364,8 @@ def main(argv: list[str] | None = None) -> int:
         run.save_json("tables/baseline_clt_partial.json", {"rows": rows})
         np.savez_compressed(run.path("tables/per_example_ss.npz"),
                             test_idx=te, ss_tot=ss_tot_arr,
-                            **{f"ss_res_{k}": v for k, v in ss_arrays.items()})
+                            **{f"ss_res_{k}": v for k, v in ss_arrays.items()},
+        **{f"layer_ss_{k}": v for k, v in layer_arrays.items()})
 
     # R0: paired bootstrap CIs over test examples for every fitted pair
     cis = {}
@@ -352,7 +378,8 @@ def main(argv: list[str] | None = None) -> int:
     np.savez_compressed(
         run.path("tables/per_example_ss.npz"),
         test_idx=te, ss_tot=ss_tot_arr,
-        **{f"ss_res_{k}": v for k, v in ss_arrays.items()})
+        **{f"ss_res_{k}": v for k, v in ss_arrays.items()},
+        **{f"layer_ss_{k}": v for k, v in layer_arrays.items()})
 
     by_name = {row["model"]: row for row in rows}
     ssm, clt = by_name.get("ssm"), by_name.get("clt_full")
@@ -364,7 +391,8 @@ def main(argv: list[str] | None = None) -> int:
         "init_seed": init_seed, "split_by": args.split_by, "h5": str(h5),
         "scramble_depths": args.scramble_depths, "plant_share": args.plant_share,
         "plant_offset": args.plant_offset,
-        "n_train": int(len(tr)), "n_test": int(len(te)),
+        "refit": args.refit, "split_seed": args.seed,
+        "n_train": int(len(tr_full if args.refit else tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,
         "rows": rows,

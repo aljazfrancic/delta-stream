@@ -53,7 +53,8 @@ def _write(model, ell: int, x: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor) -> dict[str, torch.Tensor]:
+def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor, *,
+                     n_layers: int | None = None) -> dict[str, torch.Tensor]:
     """Half the squared change of every block's write at the last position, per prompt.
 
     Blocks are run one at a time on edited inputs. ``state`` / ``context``: the last position's
@@ -62,10 +63,11 @@ def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor) -> dict[st
     the others, or at all, in the input of block ``ell`` alone (its direct effect). ``total``:
     the write of ``j`` at the last position is exchanged once and everything after it runs on.
     ``pair``: half the squared distance between the two prompts' writes, the variance between
-    such prompts. Shapes ``[B, L]`` and ``[B, L, L]`` (source, target).
+    such prompts. Shapes ``[B, L]`` and ``[B, L, L]`` (source, target). ``n_layers`` stops after
+    the first blocks (a network whose dictionaries cover only those).
     """
     xa, xb = block_inputs(model, tok_a), block_inputs(model, tok_b)
-    n, batch = model.cfg.n_layers, len(tok_a)
+    n, batch = n_layers or model.cfg.n_layers, len(tok_a)
     wa, wb = ([x[i + 1] - x[i] for i in range(n)] for x in (xa, xb))
     base = [w[:, -1] for w in wa]
     out = {k: torch.zeros(batch, n, dtype=torch.float64) for k in ("state", "context", "pair",

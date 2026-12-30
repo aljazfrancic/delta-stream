@@ -54,10 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--h5", type=Path, required=True)
     parser.add_argument("--triples", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--max-layers", type=int, default=None, help="Only the first blocks.")
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
-    d = deltas(load_residual_stream(args.h5)[0])
+    d = deltas(load_residual_stream(args.h5)[0])[:, : args.max_layers]
     tmpl = pd.read_parquet(args.triples)["relation_template"].astype(str).to_numpy()
     tr, te = train_test_split_idx(len(d), test_frac=0.2, seed=args.seed)
     keep = usable_templates(tmpl, tr, te)

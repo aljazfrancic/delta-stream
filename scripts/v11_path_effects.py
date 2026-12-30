@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cap", type=int, default=24, help="Prompts per template and length.")
     parser.add_argument("--batch-size", type=int, default=48)
     parser.add_argument("--store-tol", type=float, default=1e-3)
+    parser.add_argument("--max-layers", type=int, default=None,
+                        help="Only the first blocks (check AA1, the Qwen2 prefix).")
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
     name = run.config["model"]["name"]
@@ -54,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     a, b = matched_pairs(df["relation_template"].astype(str).to_numpy(), length, cap=args.cap,
                          seed=args.seed)
     rs, _, _ = load_residual_stream(args.h5)
-    d = deltas(rs)
+    d = deltas(rs)[:, : args.max_layers]
     total = d.var(0).sum(1)                                    # of every update, all prompts
     halves = np.random.default_rng([args.seed, 1]).integers(0, 2, len(a))
     sums: dict[str, np.ndarray] = {}
@@ -67,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
             got = torch.stack([x[:, -1] for x in block_inputs(model, ta)], 1).cpu().numpy()
             worst = max(worst, float((np.linalg.norm(got - rs[a[r]], axis=2)
                                       / np.linalg.norm(rs[a[r]], axis=2)).max()))
-            for k, v in exchange_effects(model, ta, tb).items():
+            for k, v in exchange_effects(model, ta, tb, n_layers=args.max_layers).items():
                 s = sums.setdefault(k, np.zeros((2, *v.shape[1:])))
                 for h in (0, 1):
                     s[h] += v.numpy()[halves[r] == h].sum(0)

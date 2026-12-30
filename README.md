@@ -5,8 +5,9 @@
 **Code & data:**<br>
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24036211.svg)](https://doi.org/10.5281/zenodo.24036211)
 
-Code and paper for **How Residual-Stream Updates Travel Through Depth: A
-Pre-Registered Study of Cross-Layer Dynamics in Transformer Factual Recall**.
+Code and paper for **Do Cross-Layer Scores Show How Residual-Stream Updates Travel
+Through Depth? A Pre-Registered Study in Transformer Factual Recall** (version 1.0 was
+titled *How Residual-Stream Updates Travel Through Depth*).
 
 Because transformer components communicate through an additive residual stream,
 the update a layer writes — `Δ_ℓ = v_{ℓ+1} − v_ℓ` — is the natural unit of

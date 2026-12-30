@@ -105,3 +105,5 @@ Version 1.1 corrects one error that changes results. An under-trained per-layer 
   - (ix) *The scrambled-layers control.* A second way of stopping the real fits alike gives 85% and 65% where the text had quoted only 98% and 81%. The number was in the run memo and missing from the paper. Both are given (§6.1).
   - (x) *What was known when criteria were fixed.* §3.5, §4.1, App. J and App. K say which values had been seen before a rule was written. Purity is computed over a feature's top 10 examples in the first screen, where the appendix said 100.
   - (xi) *Layout.* The abstract is built around one statement, check letters are gone from the body, and this list moved out of the appendix.
+
+- *Title.* Version 1.0 was titled "How Residual-Stream Updates Travel Through Depth: A Pre-Registered Study of Cross-Layer Dynamics in Transformer Factual Recall". The title is now the question the paper answers, "Do Cross-Layer Scores Show How Residual-Stream Updates Travel Through Depth? A Pre-Registered Study in Transformer Factual Recall". The title page names the old one, and §1 answers the new one.

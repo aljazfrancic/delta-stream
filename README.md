@@ -71,7 +71,7 @@ Every paper figure regenerates byte-identically from the run tables tracked in `
 so no GPU or model download is needed for this step:
 
 ```bash
-bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 18 figures
+bash scripts/reproduce.sh                 # env check -> tests -> size guards -> all 19 figures
 cd paper && latexmk -pdf paper.tex        # rebuild the PDF (needs TeX Live + Inkscape; see paper/README.md)
 ```
 
@@ -104,9 +104,9 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
-kernels are specific to a relation class, that Null 2 shows a dependence on the subject and relation, and that refit stability follows the
+kernels are specific to a relation class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
 SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
 unchanged. [paper/CHANGES.md](paper/CHANGES.md) lists every change; the dated record is the v1.1 section of
 [progress.md](progress.md).
@@ -115,24 +115,26 @@ Four headline findings (pre-registered gates, frozen in an internal registration
 collection):
 
 1. **Updates are predictable across depth, mostly for an undemanding reason.** H1 holds far above
-   both nulls, but untrained networks clear the scrambled one as well. On the primary model 93% of the score survives when every layer's update is
+   both nulls, but untrained networks clear the scrambled one as well. On the primary model 92% of the score survives when every layer's update is
    taken from a different prompt of the same template, and an untrained network has that part in full.
    What varies within a template is two to three times as strong in trained networks as
-   in untrained ones, and about three quarters of it is shared by prompts that also have the same answer.
+   in untrained ones (relative to the variance there), and more than half of it is shared by prompts that also have the same answer.
 2. **No depth band's kernel fits another.** H2 (depth-stationary kernel) **fails**. One kernel
    pooled over all depths still keeps 74% to 96% of each band's own fit. Untrained networks fail the same
    test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. On raw updates one
    lag suffices (k\*≈1); the extra lags that help within templates stand in for the layer's input.
-3. **Neither cross-layer model shows that an update needs other layers.** The state-space
+3. **Neither cross-layer model shows which layers matter to which.** Measured directly, by exchanging what one
+   layer wrote between two prompts and running a later layer again, earlier writes do matter, the nearer ones more. No score agrees with these effects
+   as well as the distance between the layers does (rank correlation 0.81 and 0.91 on two models, against 0.76 and 0.68 for the transcoder). The state-space
    model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
    (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the
    per-layer decoder's output dimensions, 49% to 84% of it is still there with the layers scrambled across
    prompts, it is as large on an untrained network, and a per-layer
-   decoder of the SSM's size matches it (−0.002 ± 0.006). The reconstruction score with refit codes cannot see a planted cross-layer signal at all. A free cross-layer transcoder (CLT) stays ahead
+   decoder of the SSM's size matches it (−0.002 ± 0.006). The reconstruction score with refit codes hardly responds to a planted cross-layer signal. A free cross-layer transcoder (CLT) stays ahead
    of the SSM at every rank and training-set size tried (by 0.033 to 0.040 at rank 32; over refits the
    two are separated on three of five models, and on the primary one only when the optimiser's spikes are removed), and beats a
-   per-layer decoder of its own size by +0.019 (Pythia-410m) and +0.014 (GPT-2-small). But a second dictionary of the *same* layer
-   is worth as much, to within 0.01. On Pythia-410m a ridge regression on the layer's input (0.921) beats every decoder fit there. The state
+   per-layer decoder of its own size by +0.019 (Pythia-410m) and +0.014 (GPT-2-small). A second dictionary of the *same*
+   layer, trained without the test prompts, recovers 133% of that lead on the first model and 61% on the second. On Pythia-410m a ridge regression on the layer's input (0.921) beats every decoder fit there. The state
    decodes the recalled answer better than PCA of its own codes at mid-depth, reliably so only on
    templates the probe has seen, and no better than the per-layer feedthrough's projection of them.
 4. **The causal test returns a null for single features.** Removing any one feature's contribution to the
@@ -164,8 +166,8 @@ projection matches it, see the paper's §6.7 and App. "Four post-hoc checks"). T
 The **on-box research programme is fully closed** (2026-07-05): the two optional extras
 landed — **R8** (attn/mlp Δ split: both writes, which carry no shared ±v term, reproduce H1 and H2
 non-stationarity; the MLP write is first-order while the smaller attention write carries
-the deep Granger reach) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
-layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 18
+the deep Granger reach, on raw updates only: v1.1 withdraws the split within templates) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
+layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 19
 paper figures (fig16 = the R7 state-probe panel) reproduce from the tracked run tables
 via `scripts/make_paper_figures.py`, verified end-to-end by `scripts/reproduce.sh`.
 Natural follow-ups that need a larger GPU (a bigger-Pythia depth deconfound,

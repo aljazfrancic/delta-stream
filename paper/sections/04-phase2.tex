@@ -127,9 +127,7 @@ collapses the whole curve to 0 (\cref{fig:kstar}). This per-depth measurement,
 not the pooled sweep of \cref{sec:phase1:ar}, is what licenses the contrast
 with the Granger reach of 20 (\cref{fig:h1-granger}):
 \textbf{long-range depth structure is statistically real but
-reconstruction-negligible} --- and \cref{sec:phase1:sublayer} locates the two
-halves of that sentence in different sublayers (deep reach: attention;
-reconstruction mass: MLP). $\kstar$ inherits the lag-1 shared-term caveat, but
+reconstruction-negligible}. $\kstar$ inherits the lag-1 shared-term caveat, but
 it is also exactly the model-order information Phase 3 needs, and the fitted
 model's state path attenuates fast as well (\cref{sec:evaluation:operator}). Stratifying by relation class leaves
 $\kstar=1$ in every class and every depth band (class-invariant order); on
@@ -149,7 +147,7 @@ lags $0.802$, the state $0.803$, and the state with five lags $0.819$ (GPT-2-sma
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.78\linewidth]{fig05_kstar_vs_depth}
+  \includesvg[width=\linewidth]{fig05_kstar_vs_depth}
   \caption{Per-depth effective order $\kstar$ on \pythia{} (bars), with the
   per-depth lag-1 $\Rsq$ (purple line, right axis) and the Granger reach (20)
   for contrast. The
@@ -205,7 +203,7 @@ $0.05$, and the same rule would say ``class-specific''; we had fixed the reading
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.85\linewidth]{fig10_crossclass}
+  \includesvg[width=\linewidth]{fig10_crossclass}
   \caption{Cross-class transfer of the fitted decomposition (rows: training class, columns:
   evaluation class; held-out $\Rsq$). Left: as fitted, with the intercept of the training class. Right: the same operators
   after only the intercept is refit on the evaluation class. Most of what looked specific to a class is its mean update.}

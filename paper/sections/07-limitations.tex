@@ -55,7 +55,8 @@ with a probability as low as $0.1$, which limits what the causal test's absolute
 \paragraph{Scope of the characterisation.}
 All kernels are fit at the \emph{query position} of factual-recall prompts;
 cross-position transfer is negative (\cref{sec:phase2:scope}), so nothing
-here describes token positions in general. The generic-text replication uses
+here describes token positions in general. The query position is also not closed: attention brings in the states at the other positions, which set 5\% of the update variance on
+\pythia{} and 12\% on GPT-2-small, and 37\% at one layer (\cref{sec:evaluation:ceilings}). What travels through other positions is outside every score in this paper. The generic-text replication uses
 short windows (median 9 content tokens) length-matched to the prompts. The
 attention/MLP split of \cref{sec:phase1:sublayer} is exact only for
 parallel-block architectures like Pythia. Correctness-based probe targets are
@@ -73,7 +74,7 @@ Untrained networks fail the test as well, so its outcome says nothing about trai
 The headline protocol updates the test codes against the test $\Delta$ with
 frozen operators, so it measures reconstruction and is
 not out-of-sample forecasting; nor does it test the features, since swapping the latents' decoders within
-a layer costs at most 3.5\% of the score, and it gives a state no credit for a planted cross-layer signal written into the decoder's own dimensions (\cref{sec:evaluation:gate3}); it also stops 100 steps into a problem that
+a layer costs at most 3.5\% of the score, and it hardly credits a state for a planted cross-layer signal (\cref{sec:evaluation:gate3}); it also stops 100 steps into a problem that
 takes thousands (\cref{sec:decomposition:opt,app:solver}); all arms are treated identically and
 \cref{app:operating} tabulates the operating points. Some hyperparameter
 selection touched the test split: AR best-($k$, rank) is a max over
@@ -98,8 +99,8 @@ frozen shared sources with per-pair rank $\le 64$; a natively-trained,
 jointly-sourced CLT could behave differently and remains the right off-box
 follow-up, and the protocol's other feature baseline, a crosscoder or
 shared-dictionary MLSAE, was not run at all (\cref{app:prereg},
-deviation~9). No comparison in this paper can show that an update needs earlier layers: $\Dl$ is a function of $\vl$, so earlier codes compete only with better descriptions of $\vl$
-(\cref{sec:evaluation:ceilings}). The equal-size comparisons cover two models, and their intervals over initialisations leave out the split. Rank and training-set size were varied on the
+deviation~9). No reconstruction comparison in this paper can show that an update needs earlier layers: next to $\vl$ earlier codes add almost nothing, in linear fits, so they compete with better descriptions of $\vl$
+(\cref{sec:evaluation:ceilings}). The direct effects of \cref{sec:evaluation:routes} are measured between prompts of one template, for pairs of layers and not for features, and on two models. The equal-size comparisons cover two models, and their intervals over initialisations leave out the split. Rank and training-set size were varied on the
 primary model only, and we fit no CLT with fewer than 9.8M parameters there, so how the
 families compare at the SSM's own sizes is open. Several of those fits end on a spike of the optimiser
 (\cref{app:bias}), and best-of-grid selection hides that only in part.

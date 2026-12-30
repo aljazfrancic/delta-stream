@@ -128,7 +128,11 @@ autoregressive structure is substantially architectural on the primary model
 (\cref{sec:phase1:pressure}).
 
 \paragraph{Controls: random networks and random directions.}
-Two controls do much of the work here, and both have precedents.
+Trying a score where it ought to fail is an established habit elsewhere in interpretability.
+\citet{adebayo2018sanity} randomise a network's weights and its training labels and find saliency methods whose
+maps hardly change. \citet{hewitt2019control} give a probe a control task with random labels, to
+see how much of its accuracy is the probe's own doing. We ask the same of scores that relate layers. Two of our
+controls have direct precedents.
 \citet{heap2026random} train SAEs on randomly initialised transformers,
 Pythia models among them, and in many settings obtain auto-interpretability
 scores and reconstruction metrics similar to those on the trained networks;

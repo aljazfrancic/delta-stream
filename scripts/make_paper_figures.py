@@ -76,7 +76,7 @@ def h2_cross_band():
     df = tbl_csv("ph2-step1-410md", "cross_band_r2.csv")
     cells = {t: tbl_json(run, "h2_controls.json", exact=True) for t, run in (
         ("untrained network", "v11i-h2-410-untrained"),
-        ("one kernel planted at every depth", "v11i-h2-410-planted"))}
+        ("one planted kernel", "v11i-h2-410-planted"))}
     if df is None or not all(cells.values()):
         return None
     df = df.set_index(df.columns[0])
@@ -323,6 +323,26 @@ def output_dimension():
     return figures.output_dimension(cells, points)
 
 
+def direct_effects():
+    """fig19: what layers pass on, measured in the network, and the scores (v1.1 checks Z1, Z3)."""
+    js = tbl_json("v11j-summary", "summary.json", exact=True)
+    pairs = tbl_csv("v11j-summary", "pairs_410.csv", exact=True)
+    if not js or pairs is None:
+        return None
+    layers = {}
+    for run, label, style, color in (("410", "Pythia-410m", "-o", "C0"),
+                                     ("gpt2", "GPT-2-small", "-s", "C1"),
+                                     ("410-untrained", "410m, untrained", "--", "0.5")):
+        t = tbl_csv(f"v11j-effects-{run}", "layers.csv", exact=True)
+        layers[label] = t.assign(context_share=t["context"] / t["total_variance"]), style, color
+    names = {"clt": "transcoder", "ssm": "state-space\nmodel", "lag": "one lag,\nregression",
+             "unique": "added to all\nother lags", "size": "size of the\nsource update",
+             "distance": "distance\nalone"}
+    return figures.direct_effects(layers, pairs, {
+        lab: js["Z3"]["cells"][k]["query"] for k, lab in (("410", "Pythia-410m"),
+                                                          ("gpt2", "GPT-2-small"))}, names)
+
+
 PAPER_FIGURES = [
     ("fig01_h1_predictability", h1_predictability),
     ("fig02_h1_ar_r2_vs_k", h1_ar),
@@ -342,6 +362,7 @@ PAPER_FIGURES = [
     ("fig16_state_probe", state_probe),
     ("fig17_solver_budget", solver_budget),
     ("fig18_output_dimension", output_dimension),
+    ("fig19_direct_effects", direct_effects),
 ]
 
 

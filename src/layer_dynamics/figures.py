@@ -63,6 +63,10 @@ def save_svg(fig: plt.Figure, path: str | Path) -> Path:
 
 # --- small shared helpers ---------------------------------------------------
 
+#: Drawing width in inches of a figure that fills the text block (6.5 in). The paper's figures are
+#: drawn about as wide as they are printed, so the font sizes below are the printed ones.
+FULL = 7.0
+
 def _rank_cols(df: pd.DataFrame) -> list[str]:
     import re
     return [c for c in df.columns if re.fullmatch(r"r\d+", str(c))]
@@ -100,7 +104,7 @@ def _annot_heatmap(ax, mat, *, cmap="viridis", vmin=None, vmax=None, fmt="{:.2f}
 # --- Phase 1: predictability + AR + Granger ---------------------------------
 
 def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(9, 3.4))
+    fig, ax = plt.subplots(figsize=(FULL, 3.3))
     ax.plot(df["layer"], df["best_r2"], "-o", ms=3, label="ridge (best rank)")
     if "tuned_lens" in df:
         ax.plot(df["layer"], df["tuned_lens"], "-s", ms=3, color="tab:red",
@@ -119,8 +123,8 @@ def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
     # No cross-figure numbers in panels — those live in the paper prose.
     ax.annotate("NB: the level includes a share along persistent state directions (T5);"
                 "\nan untrained network reaches the rest on this model (T4)",
-                xy=(0.99, 0.03), xycoords="axes fraction", ha="right", va="bottom",
-                fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
+                xy=(0.93, 0.03), xycoords="axes fraction", ha="right", va="bottom",
+                fontsize=7.5, color="dimgray", bbox=_NOTE_BBOX)
     ax.legend(fontsize=8)
     fig.tight_layout()
     return fig
@@ -180,7 +184,7 @@ def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
     # (found 2026-07-05: fig02's scrambled-null line had been silently empty).
     lab = df["label"].fillna("null")
     real = df[lab == "real"]; null = df[lab == "null"]
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=(5.8, 3.7))
     # A rank curve equal to the best-rank envelope at every k (r128 here) is fully
     # overplotted by the bold line, leaving a legend entry that points at nothing —
     # fold the winning rank into the bold label instead (11th-pass review).
@@ -194,14 +198,14 @@ def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
     ax.plot(null["k"], null["best_r2"], "--s", color="tab:red", lw=1.5, label="scrambled null")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_xlabel("AR order $k$"); ax.set_ylabel(r"held-out pooled $R^2$ on $\Delta_\ell$")
-    ax.set_title(r"AR($k$) depth-local predictability of $\Delta$"); ax.legend(fontsize=7, ncol=2)
+    ax.set_title(r"AR($k$) depth-local predictability of $\Delta$"); ax.legend(fontsize=7.5, ncol=2)
     _int_ticks(ax)
     # Corrected H1 interpretation stays attached to the raw curve (D3 hazard #1);
     # lifted off the y=0 scrambled-null line, which used to strike through it.
     ax.annotate("NB: ≈0.44 with the persistent state directions removed (T1),\n"
                 "a level an untrained network also reaches on this model (T4)",
                 xy=(0.99, 0.09), xycoords="axes fraction", ha="right", va="bottom",
-                fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
+                fontsize=7.5, color="dimgray", bbox=_NOTE_BBOX)
     fig.tight_layout()
     return fig
 
@@ -209,7 +213,7 @@ def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
 def granger_heatmap(df: pd.DataFrame, *, title: str, vmax: float | None = None,
                     thr: float | None = None) -> plt.Figure:
     piv = df.pivot(index="lag", columns="depth", values="neg_log10_p")
-    fig, ax = plt.subplots(figsize=(8.5, 3.0))
+    fig, ax = plt.subplots(figsize=(FULL, 2.7))
     im = ax.imshow(piv.to_numpy(), aspect="auto", cmap="magma", origin="lower",
                    vmin=0, vmax=vmax,
                    extent=[piv.columns.min() - 0.5, piv.columns.max() + 0.5,
@@ -242,7 +246,7 @@ def cross_band_panels(panels: dict[str, dict[str, dict[str, float]]]) -> plt.Fig
     """
     bands = ("early", "middle", "late")
     cmap = LinearSegmentedColormap.from_list("signed_r2", _DIVERGING)
-    fig, axes = plt.subplots(1, len(panels), figsize=(3.3 * len(panels) + 0.9, 3.5),
+    fig, axes = plt.subplots(1, len(panels), figsize=(FULL, 2.75),
                              sharey=True, layout="constrained")
     for ax, (title, table) in zip(np.atleast_1d(axes), panels.items(), strict=True):
         mat = np.array([[table[a][b] for b in bands] for a in bands])
@@ -250,7 +254,7 @@ def cross_band_panels(panels: dict[str, dict[str, dict[str, float]]]) -> plt.Fig
         for i in range(len(bands)):
             for j in range(len(bands)):
                 ax.text(j, i, f"{mat[i, j]:+.2f}".replace("-", "−"), ha="center", va="center",
-                        fontsize=9, color="w" if abs(mat[i, j]) > 0.4 else "0.1")
+                        fontsize=8, color="w" if abs(mat[i, j]) > 0.4 else "0.1")
         ax.set_xticks(range(len(bands)), bands)
         ax.set_yticks(range(len(bands)), bands)
         ax.set_xticks(np.arange(len(bands) - 1) + 0.5, minor=True)
@@ -258,7 +262,7 @@ def cross_band_panels(panels: dict[str, dict[str, dict[str, float]]]) -> plt.Fig
         ax.grid(which="minor", color="w", lw=2)
         ax.tick_params(which="both", length=0)
         ax.set_xlabel("evaluated on band")
-        ax.set_title(title)
+        ax.set_title(title, fontsize=9)
     np.atleast_1d(axes)[0].set_ylabel("kernel fit on band")
     fig.colorbar(im, ax=axes, label="held-out $R^2$", extend="min", shrink=0.9)
     return fig
@@ -281,7 +285,7 @@ def kstar_vs_depth(kdf: pd.DataFrame, *, granger_reach: int | None = None,
                    spike_note: tuple[int, str] | None = None) -> plt.Figure:
     """``spike_note=(depth, text)`` annotates one bar — store-specific, so the
     caller supplies it (the 410m factual store's ℓ=17 answer-promotion dip)."""
-    fig, ax = plt.subplots(figsize=(8, 3.4))
+    fig, ax = plt.subplots(figsize=(FULL, 3.4))
     ax.bar(kdf["depth"], kdf["kstar"], color="tab:blue", label="reconstruction $k^*$")
     if "max_feasible_k" in kdf:
         ax.plot(kdf["depth"], kdf["max_feasible_k"], "k:", lw=0.8, label="max feasible $k$")
@@ -295,7 +299,7 @@ def kstar_vs_depth(kdf: pd.DataFrame, *, granger_reach: int | None = None,
             # sit the note in the open centre-right band (where the legend used to
             # land) and point back to the ℓ=17 bar; legend moves to the empty top-left.
             ax.annotate(text, xy=(dep, float(row["kstar"].iloc[0])),
-                        xytext=(dep + 1.5, 0.42 * ax.get_ylim()[1]), fontsize=7,
+                        xytext=(dep + 1.5, 0.42 * ax.get_ylim()[1]), fontsize=7.5,
                         color="dimgray", ha="center", bbox=_NOTE_BBOX,
                         arrowprops={"arrowstyle": "->", "color": "dimgray", "lw": 0.8})
     ax.set_xlabel(r"target depth $\ell$"); ax.set_ylabel("$k$")
@@ -513,14 +517,14 @@ def baseline_pareto(js: dict[str, Any], *, slots_per_latent: float = 1.0) -> plt
 
 
 def sweep_pareto(sweeps: dict[str, pd.DataFrame], *, implied_r2: float,
-                 ylim: tuple[float, float] = (0.55, 0.91)) -> plt.Figure:
+                 ylim: tuple[float, float] = (0.55, 0.93)) -> plt.Figure:
     """fig07: held-out R² against L0 along the λ sweep, SSM and per-layer decoder.
 
     ``sweeps``: dictionary -> rows ``lambda_l1, arm, codes, r2, l0_of_alive``. Left panel:
     codes stopped at the protocol's 100 steps. Right: the same fits with solved codes.
     Points below the axis are drawn on its lower edge with their value.
     """
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.9), sharey=True)
     arms = (("ssm_r32", "C0", "o", "SSM"), ("base_r32", "C1", "s", "Baseline A: per-layer"))
     for ax, codes, title in ((axes[0], "recorded", "codes after 100 steps (the protocol)"),
                              (axes[1], "solved", "codes solved")):
@@ -534,7 +538,7 @@ def sweep_pareto(sweeps: dict[str, pd.DataFrame], *, implied_r2: float,
                 below += [(xi, yi, c) for xi, yi in zip(x, y, strict=True) if yi < ylim[0]]
         for i, (xi, yi, c) in enumerate(sorted(below, reverse=True)):
             ax.annotate(f"{yi:.2f}", (xi, ylim[0]), xytext=(4, 6 + 11 * i),
-                        textcoords="offset points", fontsize=8, color="dimgray")
+                        textcoords="offset points", fontsize=7.5, color="dimgray")
             ax.plot([xi], [ylim[0] + 0.006], marker="v", ms=7, color=c, clip_on=False)
         ax.set_title(title)
         ax.set_xscale("log")
@@ -544,11 +548,12 @@ def sweep_pareto(sweeps: dict[str, pd.DataFrame], *, implied_r2: float,
         ax.grid(alpha=0.25)
     axes[0].set_ylim(*ylim)
     axes[0].set_ylabel(r"held-out $R^2$ on $\Delta$")
-    axes[1].legend(fontsize=7.5, loc="lower right")
     axes[0].annotate(f"Baseline B, implied update: $R^2 = {implied_r2:+.2f}$ (off scale)",
                      (0.02, 0.96), xycoords="axes fraction", va="top", fontsize=7.5,
                      color="dimgray")
-    fig.tight_layout()
+    fig.legend(*axes[1].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
+               loc="lower center")
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     return fig
 
 
@@ -566,7 +571,8 @@ def clt_three_axis(
       model at rank 32 (open marker = pre-review reg grid, no CI).
     ``n_curve``: [(n_train, gap, lo, hi)] — SSM−CLT vs training-set size (410m).
     """
-    fig, (axA, axB, axC) = plt.subplots(1, 3, figsize=(15, 4.4))
+    fig, grid = plt.subplot_mosaic("AA;BC", figsize=(FULL, 6.2), height_ratios=(1.1, 1))
+    axA, axB, axC = (grid[k] for k in "ABC")
 
     styles = {"per_layer": ("s", "C1", "per-layer (no cross-layer)"),
               "ssm": ("o", "C0", "state-space SSM"),
@@ -592,7 +598,7 @@ def clt_three_axis(
             # upper point of a coincident pair; below-right otherwise.
             al = pm == xmax or _upper_of_cluster(fam, pm, r2)
             axA.annotate(f"r{rk}", (pm, r2), textcoords="offset points",
-                         xytext=(-4, 5) if al else (4, -10), fontsize=7, color=c,
+                         xytext=(-4, 5) if al else (4, -10), fontsize=7.5, color=c,
                          ha="right" if al else "left")
     # annotations don't autoscale: widen the y-margins so the labels hanging off
     # the extreme points (green r64 above, orange r16 below) stay inside the axes
@@ -606,7 +612,7 @@ def clt_three_axis(
     # Neutral title (4th-pass review): with the R9 param-matched per_layer points
     # (r64 ≈ ssm r32's budget, r128 ≈ ssm r64's) the "SSM Pareto-dominates" reading
     # no longer holds against per_layer — let the frontier speak.
-    axA.set_title(r"Held-out $R^2$ against total parameters")
+    axA.set_title(r"A: held-out $R^2$ against total parameters")
     axA.legend(fontsize=8, loc="lower right"); axA.grid(alpha=0.3)
 
     ys = range(len(model_gaps))
@@ -618,7 +624,7 @@ def clt_three_axis(
     axB.axvline(0, color="k", lw=0.8)
     axB.set_xlabel(r"SSM − CLT held-out $R^2$ (rank 32, 95% CI)")
     axB.xaxis.set_major_locator(MaxNLocator(5))
-    axB.set_title("Matched per-decoder rank 32, first fit per model")
+    axB.set_title("B: equal rank 32, first fit per model")
     axB.grid(alpha=0.3)
 
     axC.axhline(0, color="k", lw=0.8)
@@ -627,7 +633,7 @@ def clt_three_axis(
                  fmt="o-", color="C0", capsize=4)
     axC.set_xlabel("training examples $N$")
     axC.set_ylabel(r"SSM − CLT held-out $R^2$ (95% CI)")
-    axC.set_title("Less data narrows the CLT's lead")
+    axC.set_title("C: less data narrows the CLT's lead")
     lo, hi = min(p[2] for p in n_curve), max(p[3] for p in n_curve)
     pad = 0.35 * (max(hi, 0) - min(lo, 0))
     axC.set_ylim(min(lo, 0) - pad, max(hi, 0) + pad)  # both corners stay free for the arrows
@@ -647,9 +653,7 @@ def clt_three_axis(
                  arrowprops={"arrowstyle": "->", "color": "C2", "lw": 1.4})
     axC.grid(alpha=0.3)
 
-    fig.suptitle("Free per-pair CLT vs state-space SSM — rank, parameter budget, data "
-                 "(410m unless labelled)")
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.tight_layout()
     return fig
 
 
@@ -712,7 +716,7 @@ def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20
             ("normrand_iso", "-D", "C1", "random direction, same norm (isotropic)"),
             ("normrand_shaped", "-v", "C4", "random direction, same norm (shaped)"),
             ("random", "-s", "C0", "$k$ random features"))
-    fig, axes = plt.subplots(1, len(panels), figsize=(5.4 * len(panels), 4.2), squeeze=False,
+    fig, axes = plt.subplots(1, len(panels), figsize=(FULL / 2 * len(panels), 3.9), squeeze=False,
                              sharey=True)
     for ax, (title, js) in zip(axes[0], panels.items(), strict=True):
         ks = np.asarray(js["ks"], dtype=float)
@@ -730,9 +734,9 @@ def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20
         ax.set_xlabel("group size $k$ (features ablated per example)")
         ax.set_title(title)
     axes[0][0].set_ylabel("mean drop in answer probability")
-    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=8, ncol=3,
+    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
                loc="lower center")
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.tight_layout(rect=(0, 0.15, 1, 1))
     return fig
 
 
@@ -744,7 +748,7 @@ def output_dimension(cells: dict[str, dict[str, float]],
     through the per-layer decoder's own output factor, and the per-layer decoder of twice the
     rank. Right: the SSM's gain against what 32 more principal components are worth per layer.
     """
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.8, 4.0), width_ratios=(1.15, 1))
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(FULL, 4.0), width_ratios=(1.15, 1))
     arms = (("base", "s", "C0", "per-layer, rank 32 (32 output dims)", -0.12),
             ("tied", "D", "C3", "SSM, state in the same 32 dims", 0.0),
             ("ssm", "o", "C2", "SSM (32 + 32 output dims)", 0.12),
@@ -756,10 +760,11 @@ def output_dimension(cells: dict[str, dict[str, float]],
     ax.set_xlim(-0.5, len(cells) - 0.3)
     lo = min(min(c[k] for k, *_ in arms) for c in cells.values())
     hi = max(max(c[k] for k, *_ in arms) for c in cells.values())
-    ax.set_ylim(lo - 0.012, hi + 0.035)
+    ax.set_ylim(lo - 0.012, hi + 0.012)
     ax.set_ylabel(r"held-out $R^2$")
-    ax.set_title("Without its own output dimensions\nthe cross-layer state adds nothing")
-    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper center")
+    ax.set_title("Re-inference protocol: a tied state\nscores like the per-layer decoder")
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center",
+              bbox_to_anchor=(0.5, -0.17))
     ax.grid(axis="y", alpha=0.3)
     top = 1.12 * max(max(q["x"], q["y"]) for q in points)
     bx.plot([0, top], [0, top], ":", color="0.5", lw=1, label="equal")
@@ -769,7 +774,7 @@ def output_dimension(cells: dict[str, dict[str, float]],
         bx.annotate(q["label"], (q["x"], q["y"]), textcoords="offset points",
                     xytext=q.get("offset", (7, -4)), fontsize=7.5, ha=q.get("ha", "left"))
     bx.set_xlim(0, top); bx.set_ylim(0, top)
-    bx.set_xlabel(r"$R^2$ gained by 32 more principal components per layer")
+    bx.set_xlabel("$R^2$ gained by 32 more components")
     bx.set_ylabel("SSM $-$ per-layer decoder, equal rank")
     bx.set_title("The gain follows what more\noutput dimensions are worth")
     bx.grid(alpha=0.3)
@@ -795,33 +800,34 @@ def _gauge_bar_ax(ax, summary: dict[str, float], *,
     vals = [summary[k] for k in keys]
     colors = ["tab:red", "tab:blue", "tab:red", "tab:blue"]
     if spectrum_reldiff is not None:
-        labels.append("A-modulus\n(1 − rel.diff.)")
+        labels.append("modulus,\n1−rel.diff")
         vals.append(1.0 - spectrum_reldiff)
         colors.append("tab:green")
     ax.bar(labels, vals, color=colors, alpha=0.8)
+    ax.tick_params(axis="x", labelsize=7)
     # The pre-registered 0.7 bar is defined on the match@0.7 statistics only;
     # spanning the whole axis made the overlap and 1−rel.diff. bars read as
     # "failing" a threshold that does not apply to them (11th-pass review).
     ax.plot([-0.5, 1.5], [0.7, 0.7], color="k", ls=":", lw=1,
             label="0.7 bar (match@0.7)")
-    ax.set_ylim(0, 1.05)
-    ax.set_ylabel("stability (match@0.7 / overlap / 1 − rel. diff.)")
+    ax.set_ylim(0, 1.3)
+    ax.set_ylabel("stability")
     # "statistics", not "invariants": the modulus spectrum is seed-stable but
     # gauge-dependent (R12), so only the fitted-gauge property is claimed here.
     # Neutral title: the first two bars are the per-feature statistics shown for
     # contrast, so "system-level ... are seed-stable" overtitled the panel.
     # "refit", not "seed" (v1.1): the SSM is refit over one fixed dictionary; the
     # dictionaries themselves do not reproduce across training seeds (v1.1 E1).
-    ax.set_title("Per-feature vs system-level refit stability")
+    ax.set_title("Per feature and at system level")
     for i, v in enumerate(vals):
         ax.text(i, v + 0.02, f"{v:.2f}", ha="center", fontsize=8)
     # E2 (2026-06-30) closed the per-feature story: instability is a property of the
     # TopK dictionary, not the model — keep that scope attached to the low red/blue bars.
     # v1.1 E2 (2026-11-16): holds over three dictionary seeds per mechanism.
     ax.annotate(l1_note,
-                xy=(0.02, 0.845), xycoords="axes fraction", ha="left", va="top",
-                fontsize=7, color="dimgray", bbox=_NOTE_BBOX)
-    ax.legend()
+                xy=(0.02, 0.87), xycoords="axes fraction", ha="left", va="top",
+                fontsize=7.5, color="dimgray", bbox=_NOTE_BBOX)
+    ax.legend(loc="upper left", fontsize=7.5)
 
 
 def gauge_bars(summary: dict[str, float], *,
@@ -837,7 +843,7 @@ def gauge_full(summary: dict[str, float], raw_cos: np.ndarray,
                imp_cos: np.ndarray, *,
                spectrum_reldiff: float | None = None, l1_note: str = _L1_NOTE) -> plt.Figure:
     """Full 2-panel: per-feature cosine histogram + the system-level bars."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.9), width_ratios=(1, 1.25))
     ax, bins = axes[0], np.linspace(-1, 1, 41)
     ax.hist(raw_cos, bins=bins, alpha=0.6, color="tab:red",
             label=f"raw D[:,j]  (match@0.7 {summary['raw_D_match@0.7']:.2f})")
@@ -845,8 +851,8 @@ def gauge_full(summary: dict[str, float], raw_cos: np.ndarray,
             label=f"gauge-inv Δ-contrib  (match@0.7 {summary['impulse_match@0.7']:.2f})")
     ax.axvline(0.7, color="k", ls=":", lw=1, label="0.7 threshold")
     ax.set_xlabel("cross-refit cosine"); ax.set_ylabel("# features")
-    ax.set_title("Per-feature refit stability:\nraw decoder column vs gauge-invariant contribution")
-    ax.legend(fontsize=8)
+    ax.set_title("Per-feature refit stability")
+    ax.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.16))
     _gauge_bar_ax(axes[1], summary, spectrum_reldiff=spectrum_reldiff, l1_note=l1_note)
     fig.tight_layout()
     return fig
@@ -860,7 +866,7 @@ def aL_spectrum(spec_df: pd.DataFrame, decay_df: pd.DataFrame | None = None, *,
     ``paths``: (label, norm at gap 1, 2, … over gap 1, line style, colour) per fit. When given,
     the right panel compares fits on a log axis instead of showing one (v1.1 check V)."""
     n = 1 if decay_df is None and paths is None else 2
-    fig, axes = plt.subplots(1, n, figsize=(5.5 * n, 3.8), squeeze=False)
+    fig, axes = plt.subplots(1, n, figsize=(FULL / 2 * n, 3.5), squeeze=False)
     ax = axes[0][0]
     ax.plot(spec_df["layer"], spec_df["rho"], "-o", color="tab:red",
             label=r"$\rho(A_\ell)$")
@@ -909,21 +915,21 @@ def source_prefix(js: dict[str, Any], *, notes: bool = False,
     """
     rows = js["rows"]
     cut = [r["cutoff"] for r in rows]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL, 3.5))
     if recorded is not None:
         rrows = recorded["rows"]
         ax1.plot([r["cutoff"] for r in rrows], [r["test_r2"] for r in rrows], "--s",
                  color="gray", ms=4, label="recorded sweep (bias starts at 0)")
         ax1.plot(cut, [r["test_r2"] for r in rows], "-o", color="tab:blue",
                  label="rerun, bias starts at the per-depth mean")
-        ax1.legend(fontsize=8, loc="lower right")
+        ax1.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.16),
+                   frameon=False)
     else:
         ax1.plot(cut, [r["test_r2"] for r in rows], "-o", color="tab:blue")
     ax1.axhline(0, color="k", lw=0.6)
-    ax1.set_xlabel(r"source-prefix cutoff $\ell_{\max}$ (sources kept for "
-                   r"$\ell \leq \ell_{\max}$)")
+    ax1.set_xlabel(r"source-prefix cutoff $\ell_{\max}$ ")
     ax1.set_ylabel(r"held-out $\Delta$ reconstruction $R^2$")
-    ax1.set_title("Reconstruction builds up as per-layer sources are added")
+    ax1.set_title("Sources added layer by layer")
     ax1.grid(alpha=0.3)
     _int_ticks(ax1)
     tpl = js.get("test_per_layer_r2_by_cutoff") or {}
@@ -940,8 +946,9 @@ def source_prefix(js: dict[str, Any], *, notes: bool = False,
                 ax2.plot(range(len(pl)), pl, style, color=color, ms=4,
                          label=rf"sources up to $\ell$={c}")
                 ax2.axvline(c + 0.5, color=color, lw=0.6, ls=":", alpha=0.8)
-            ax2.set_title(r"Per-layer $R^2$ with sources withheld after $\ell_{\max}$")
-            ax2.legend(fontsize=7, loc="lower left")
+            ax2.set_title(r"Sources withheld after $\ell_{\max}$")
+            ax2.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.16),
+                       frameon=False, ncol=2)
         else:
             embed_pl = tpl[keys[0]]
             ax2.plot(range(len(embed_pl)), embed_pl, "-s",
@@ -955,7 +962,7 @@ def source_prefix(js: dict[str, Any], *, notes: bool = False,
             i17 = int(np.argmin(full_pl[1:])) + 1  # interior minimum of the full arm
             ax2.annotate(rf"$\ell$={i17}: answer-promotion write —"
                          "\nper-layer $R^2$ dips here",
-                         xy=(i17, full_pl[i17]), xytext=(i17 + 0.5, 1.02), fontsize=7,
+                         xy=(i17, full_pl[i17]), xytext=(i17 - 1.5, 1.02), fontsize=7.5,
                          color="dimgray", ha="center", va="bottom", bbox=_NOTE_BBOX,
                          arrowprops={"arrowstyle": "->", "color": "dimgray", "lw": 0.8})
             ax2.set_ylim(top=1.22)
@@ -970,7 +977,7 @@ def solver_budget(panels: dict[str, tuple[pd.DataFrame, dict]]) -> plt.Figure:
     axis is ordinal: the step marks every arm reached, then the certified solution, which
     each arm reaches after its own number of steps.
     """
-    fig, axes = plt.subplots(2, len(panels), figsize=(4.6 * len(panels), 5.0), sharex="col",
+    fig, axes = plt.subplots(2, len(panels), figsize=(FULL / 2 * len(panels), 4.8), sharex="col",
                              sharey="row", squeeze=False)
     arms = (("ssm_r32", "C0", "-", "o", "SSM, rank 32"),
             ("base_r64", "C1", "-", "s", "per-layer, rank 64 (same parameters)"),
@@ -1002,9 +1009,65 @@ def solver_budget(panels: dict[str, tuple[pd.DataFrame, dict]]) -> plt.Figure:
         bottom.set_xlabel("proximal steps from the SAE codes")
     axes[0, 0].set_ylabel(r"held-out $R^2$ on $\Delta$")
     axes[1, 0].set_ylabel(r"SSM $-$ per-layer $R^2$")
-    axes[0, 0].legend(fontsize=7, loc="best")
+    axes[0, 0].legend(fontsize=7.5, loc="best")
     axes[0, 0].annotate("recorded\nbudget", (1, 0.02), xycoords=("data", "axes fraction"),
-                        xytext=(3, 0), textcoords="offset points", fontsize=7, color="dimgray")
+                        xytext=(3, 0), textcoords="offset points", fontsize=7.5, color="dimgray")
+    fig.tight_layout()
+    return fig
+
+
+def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.DataFrame,
+                   agreement: dict[str, dict[str, dict[str, float]]],
+                   names: dict[str, str]) -> plt.Figure:
+    """What layers pass on, measured in the network, against the scores (repo fig19, checks Z1, Z3).
+
+    ``layers``: network -> (``layers.csv`` with ``context_share``, style, colour). ``pairs``: one
+    network's merged pair table, with the reference in ``query``. ``agreement``: network -> map ->
+    ``raw`` and ``adjusted`` correlation with the reference. ``names``: map -> label, in order.
+    """
+    fig, grid = plt.subplot_mosaic("ABC;DDD", figsize=(FULL, 5.6), height_ratios=(1, 1.05))
+    ax = grid["A"]
+    for label, (t, style, color) in layers.items():
+        depth = t["layer"] / (len(t) - 1)
+        ax.plot(depth, t["context_share"], style, color=color, ms=3, lw=1.2, label=label)
+    ax.set_xlabel("relative depth")
+    ax.set_ylabel(r"share of the variance of $\Delta_\ell$")
+    ax.set_title("A: set by other positions", fontsize=9)
+    ax.set_ylim(0, 0.55)                                 # room for the legend above the peak
+    ax.legend(fontsize=7.5, frameon=False, loc="upper left")
+    ax.grid(alpha=0.3)
+    for key, col, title in (("B", "query", "B: direct effect, measured"),
+                            ("C", "clt", "C: transcoder's contributions")):
+        ax, m = grid[key], pairs.pivot(index="source", columns="target", values=col)
+        rank = m.stack().rank(pct=True).unstack()
+        im = ax.imshow(rank, origin="lower", cmap="viridis", vmin=0, vmax=1, aspect="auto",
+                       extent=[m.columns.min() - 0.5, m.columns.max() + 0.5,
+                               m.index.min() - 0.5, m.index.max() + 0.5])
+        ax.set_xlabel(r"target layer $\ell$")
+        ax.set_title(title, fontsize=9)
+        _int_ticks(ax, y=True)
+    grid["B"].set_ylabel("source layer $j$")
+    fig.colorbar(im, ax=grid["C"], label="rank over pairs", ticks=[0, 0.5, 1])
+    ax, x = grid["D"], np.arange(len(names))
+    look = {n: (dx, c) for n, dx, c in zip(agreement, (-0.17, 0.17), ("C0", "C1"), strict=False)}
+    for net, cells in agreement.items():
+        dx, color = look[net]
+        raw, adj = ([cells[k][s] for k in names] for s in ("raw", "adjusted"))
+        err = np.array([[cells[k]["adjusted"] - cells[k]["ci_lo"],
+                         cells[k]["ci_hi"] - cells[k]["adjusted"]] for k in names]).T
+        ax.plot(x + dx - 0.05, raw, "o", mfc="white", color=color, ms=6, label=f"{net}: raw")
+        # the size of the source and the distance have nothing beyond themselves
+        k = [i for i, n in enumerate(names) if n not in ("size", "distance")]
+        ax.errorbar(x[k] + dx + 0.05, np.array(adj)[k], yerr=np.maximum(err[:, k], 0), fmt="o",
+                    color=color, ms=6, capsize=2,
+                    label=f"{net}: beyond source, target, distance")
+    ax.axhline(0, color="k", lw=0.8)
+    ax.axhline(0.4, color="0.5", lw=0.8, ls=":")
+    ax.set_xticks(x, list(names.values()), fontsize=8)
+    ax.set_ylabel("rank correlation\nwith the direct effect")
+    ax.set_title("D: agreement of each map with B", fontsize=9)
+    ax.legend(fontsize=7.5, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     return fig
 
@@ -1018,7 +1081,7 @@ def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
     curves, because the selected k determines how many depths are scored — which is
     why the paper plots the fixed-k version.
     """
-    fig, ax = plt.subplots(figsize=(6.8, 4.2))
+    fig, ax = plt.subplots(figsize=(5.8, 3.7))
     colors = {"factual": "tab:blue", "generic": "tab:green"}
     for name, df in dfs.items():
         c = colors.get(name, None)
@@ -1037,7 +1100,7 @@ def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
 
 
 def t5_floor(df: pd.DataFrame, *, r2_full: float | None = None, label="") -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig, ax = plt.subplots(figsize=(5.8, 3.5))
     ax.plot(df["m"], df["frac_par"], "-o", color="tab:red",
             label="persistent share (top-$m$ state directions)")
     ax.plot(df["m"], df["frac_perp"], "-s", color="tab:blue",
@@ -1063,15 +1126,15 @@ def crossclass(js: dict[str, Any]) -> plt.Figure:
         panels["matrix_bias_refit"] = "intercept refit on the target class"
     mats = {k: np.array([[js[k][a][b] for b in classes] for a in classes]) for k in panels}
     lo, hi = min(0.0, *(m.min() for m in mats.values())), max(m.max() for m in mats.values())
-    side = 0.95 * len(classes)
-    fig, axes = plt.subplots(1, len(panels), figsize=(side * len(panels) + 2.6, side + 2),
+    side = 0.85 * len(classes)
+    fig, axes = plt.subplots(1, len(panels), figsize=(side * len(panels) + 2.0, side + 1.5),
                              squeeze=False, sharey=True, layout="constrained")
     for ax, (k, m) in zip(axes[0], mats.items(), strict=True):
         # 3 decimals so the displayed cells recompute to the quoted means
         im = _annot_heatmap(ax, m, cmap="viridis", vmin=float(lo), vmax=float(hi), fmt="{:.3f}")
         ax.set_xticks(range(len(classes)), classes, rotation=25, ha="right")
         ax.set_xlabel("evaluated on class")
-        ax.set_title(panels[k], fontsize=10)
+        ax.set_title(panels[k], fontsize=9)
     axes[0][0].set_yticks(range(len(classes)), classes)
     axes[0][0].set_ylabel("operators fit on class")
     fig.colorbar(im, ax=axes[0].tolist(), label="held-out $R^2$")
@@ -1196,7 +1259,7 @@ def depth_scaling(rows: list[dict], extra_seed_pts: list[dict] | None = None, *,
     knee = "knee_mean" in rows[0]
     gm, gs = ("knee_mean", "knee_sd") if knee else ("gap_mean", "gap_sd")
     fig, axes = plt.subplots(1, 2 if stability else 1, squeeze=False,
-                             figsize=(12 if stability else 6.4, 4.6))
+                             figsize=(12 if stability else 5.8, 4.4))
     axL = axes[0, 0]
     pyth = [r for r in rows if r["family"] == "Pythia"]
     # NB: the Pythia line mixes two TopK suites (70m = eleuther-32k, 160m/410m = mlsae)
@@ -1242,8 +1305,7 @@ def depth_scaling(rows: list[dict], extra_seed_pts: list[dict] | None = None, *,
     # width/params in-family, and 12L points of other families reach the 24L level).
     axL.set_title("The SSM's gain over a per-layer decoder, against depth")
     axL.margins(y=0.10)
-    # the empty region is below the Pythia line and above the equal-parameter points
-    axL.legend(fontsize=8, loc="lower right", bbox_to_anchor=(0.99, 0.27))
+    axL.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
     axL.grid(alpha=0.3)
     # tick exactly the depths that exist (6/12/24) — the auto locator puts ticks
     # at 7.5/12.5 on this axis, which reads as non-integer layer counts.
@@ -1322,7 +1384,7 @@ def state_probe_causal(dfs: dict[str, pd.DataFrame], *, majority: float | None =
     frame. ``notes``: panel title -> in-panel text (the CI'd mid-band contrasts).
     """
     n = len(dfs)
-    fig, axes = plt.subplots(1, n, figsize=(5.8 * n, 4.6), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(1, n, figsize=(FULL / 2 * n, 4.9), squeeze=False, sharey=True)
     for i, (ax, (title, df)) in enumerate(zip(axes[0], dfs.items(), strict=True)):
         for arm, color, style, lw, alpha, label in _PROBE_CAUSAL_ARMS:
             sub = df[df["arm"] == arm].sort_values("layer")
@@ -1334,23 +1396,22 @@ def state_probe_causal(dfs: dict[str, pd.DataFrame], *, majority: float | None =
         ax.set_xlabel(r"layer $\ell$")
         ax.set_title(title)
         ax.grid(alpha=0.3)
+        ax.set_ylim(0.05, 1.1)                  # the notes sit above the curves
         _int_ticks(ax)
         if i == 0:
             st = df[df["arm"] == "state"].sort_values("layer")["object_top1"].to_numpy()
             ax.annotate(r"$\ell$=17: the whole-trajectory state's jump" "\n"
                         "is look-ahead to the write at $\\ell$=17",
-                        xy=(17, st[17]), xytext=(18.5, 0.33), fontsize=7,
+                        xy=(17, st[17]), xytext=(13.5, 0.22), fontsize=7.5,
                         color="dimgray", ha="center", bbox=_NOTE_BBOX,
                         arrowprops={"arrowstyle": "->", "color": "dimgray", "lw": 0.8})
         if notes and title in notes:
-            ax.text(0.02, 0.97, notes[title], transform=ax.transAxes, fontsize=7,
+            ax.text(0.02, 0.97, notes[title], transform=ax.transAxes, fontsize=7.5,
                     color="dimgray", ha="left", va="top", bbox=_NOTE_BBOX)
     axes[0][0].set_ylabel("answer identity top-1 (205-way, test)")
-    axes[0][-1].legend(fontsize=6.5, loc="lower right")
-    fig.suptitle("Reconstruction-trained summaries out-decode PCA of the same codes; "
-                 "the cross-layer state is not ahead of the per-layer feedthrough",
-                 fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
+               loc="lower center")
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
     return fig
 
 

@@ -1,14 +1,10 @@
 \begin{abstract}
 Each layer of a transformer adds an update $\Dl = v_{\ell+1} - \vl$ to the residual stream. Scores that relate
-the updates of different layers look like evidence about how information travels through depth. We report a
-pre-registered study of such scores on factual-recall prompts, on \pythia{} with replications on five further models from three families, and
-find that \textbf{high scores of this kind say little about communication between layers}. Updates are predictable from earlier updates far above a scrambled
-null (H1), but so are those of untrained networks. On the primary model 93\% of the score is shared by all prompts of a template (55--93\% over five models), and about three quarters of the rest by
-prompts that also have the same answer. One prediction kernel does not serve all depths (H2 fails), but untrained networks fail that test too. A
-first-order state-space model over sparse-autoencoder codes reconstructs updates better than a per-layer decoder of equal rank, by
-$0.046$ $\Rsq$. That gain is what 32 extra output dimensions are worth: it is gone when the state must write into the decoder's own dimensions, 49--84\% of it
-survives scrambling the layers, and an untrained network shows it too. On frozen codes a transcoder that reads all earlier layers beats a per-layer decoder of its size, by $0.019$ and
-$0.014$ on two models, but a second dictionary of the \emph{same} layer is worth as much. On the primary model a plain regression on the
-layer's input beats every decoder we fit. The pre-registered causal test is null, also for features that differ between prompts. The
-registration is internal, controls beyond it are marked post hoc, and every figure regenerates from tracked tables.
+the updates of different layers look like evidence about how information travels through depth. We study such scores on factual-recall prompts, on \pythia{} with replications on five further models. The
+hypotheses, gates and causal thresholds were registered in advance, internally. The controls that decide how the results are read came later and are marked post hoc.
+\textbf{The scores say little about what one layer passes to another.} Updates are predictable from earlier updates (H1), but so are those of an untrained network, and on the primary model 92\% of the score is common to all prompts of a template.
+One prediction kernel does not serve all depths (H2 fails), and in untrained networks it does not either. A state-space model over sparse-autoencoder codes reconstructs updates better than a per-layer decoder of equal rank, by what its extra output
+dimensions are worth. On frozen codes, a transcoder that reads all earlier layers beats a per-layer decoder of its own size, by $0.019$ and $0.014$ $\Rsq$ on two models. A second dictionary of the same layer, given to that decoder in place of the earlier layers, recovers $133\%$ and $61\%$ of this lead. We then measured in the network how much one
+layer's write changes a later layer's update. No score agrees with these effects as well as the mere distance between the layers does. The registered causal test is null.
+Every figure regenerates from tracked tables.
 \end{abstract}

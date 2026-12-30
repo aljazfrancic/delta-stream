@@ -121,7 +121,7 @@ comparison.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.9\linewidth]{fig01_h1_predictability}
+  \includesvg[width=\linewidth]{fig01_h1_predictability}
   \caption{Per-layer-pair held-out $\Rsq$ of low-rank ridge predicting $\Dl$
   from $\vl$ on \pythia{}, against the mean, zero, and Tuned-Lens-implied
   baselines. The ridge fit clears the pre-registered (layer-averaged)
@@ -169,8 +169,8 @@ frozen protocol, but from here on we say which depth set a number is scored
 on, and the $\kstar$ verdict rests on the per-depth fits alone.
 
 How far back does depth dependence reach? At every feasible (depth $\ell$,
-lag $j$) cell we run a nested-F lag test (Wilks' $\Lambda$ with Rao's F, on a
-top-32 PCA projection: at full $D = 1024$ a single lag leaves 219 residual
+lag $j$) cell we run a nested-F lag test on all 1{,}555 prompts (Wilks' $\Lambda$ with Rao's F, on a
+top-32 PCA projection: at full $D = 1024$ a single lag leaves 530 residual
 degrees of freedom for a 1{,}024-dimensional response, and Wilks' $\Lambda$ is
 singular): does lag
 $j$ add signal beyond lags $1,\dots,j{-}1$ at depth $\ell$? All
@@ -182,10 +182,12 @@ permutation floor; parametric and permutation tail quantiles agree within
 1\%). Significance at every lag is less surprising than it looks. A block
 computes $\Dl$ from its input, and $\vl = v_0 + \sum_{j<\ell}\Delta_j$ contains
 every earlier update, so any residual network, trained or not, makes $\Dl$
-depend on all of them to some degree, and $1{,}244$ examples are enough to
+depend on all of them to some degree, and $1{,}555$ examples are enough to
 detect small effects. The grid therefore shows that the dependence is
 detectable at every lag; how much it matters is a
-question for the $\Rsq$ sweeps (\cref{sec:phase2:kstar}).
+question for the $\Rsq$ sweeps (\cref{sec:phase2:kstar}). It is not a template effect: with template means removed and every template
+scaled to the same variance, all 112 cells stay significant, and at most one does once each depth comes from a different prompt of the template
+(post hoc; the same on the untrained copy and on GPT-2-small; \cref{app:reference}).
 
 \paragraph{Null 1 --- scrambled activations (pre-registered).}
 Permuting the example axis independently at each depth preserves every
@@ -219,7 +221,7 @@ evidence that the dynamics belong to subject--relation processing.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.72\linewidth]{fig02_h1_ar_r2_vs_k}
+  \includesvg[width=0.84\linewidth]{fig02_h1_ar_r2_vs_k}
   \caption{Pooled AR($k$)-on-$\Delta$ held-out $\Rsq$ versus $k$ (real vs the
   scrambled null) on \pythia{}. Real $\ge 0.46$ everywhere, peaking at 0.65;
   the null is indistinguishable from zero. Two corrections travel with this
@@ -234,16 +236,15 @@ evidence that the dynamics belong to subject--relation processing.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.72\linewidth]{fig03_h1_granger_real}
+  \includesvg[width=\linewidth]{fig03_h1_granger_real}
   \caption{Granger-style nested-F significance ($-\log_{10} p$) per (depth,
   lag) cell. All 112 feasible cells are Bonferroni-significant out to lag 20;
   the scrambled null yields 0/112 (not shown). The Bonferroni cut
   ($-\log_{10} p \approx 3.4$) is marked on the colour bar: the deepest
   lag-20 cells render dark on this 0--300 scale yet still clear it.
   Statistically the depth
-  dependence is long-range --- reconstruction-wise it is first-order
-  (\cref{sec:phase2:kstar}), and \cref{sec:phase1:sublayer} localises the
-  long reach to the attention write.}
+  dependence is long-range --- reconstruction-wise it is first-order on raw updates
+  (\cref{sec:phase2:kstar}).}
   \label{fig:h1-granger}
 \end{figure}
 
@@ -366,39 +367,6 @@ network is ahead on both scales, and \cref{tab:commondepth} carries every number
 structure on GPT-2-small is learned. Separating templates does better, on both models
 (\cref{sec:phase1:template}).
 
-\begin{figure}[t]
-  \centering
-  \includesvg[width=0.8\linewidth]{fig14_tautology_factual_vs_generic}
-  \caption{T1 persistence-stripped AR $\Rsq$ as the top-$m$ state directions
-  are removed, factual vs generic stores. Both curves are AR(1) fits over all
-  23 feasible depths, so they are directly comparable (the max-over-$k$
-  version used elsewhere is not: it selects different depth sets for the two
-  stores; \cref{app:stats}). The factual curve decays
-  gradually and saturates at $0.44 \gg$ null; the generic store --- whose top
-  direction alone is 96\% of state variance --- collapses on the very first
-  direction and reaches $0.07$ by $m{=}50$. Nearly all of the raw generic
-  level was persistence, and what survives is about six times weaker than
-  the factual store's. Both are $\Rsq$ within the stripped complement, which
-  at $m{=}50$ holds 61\% of the update variance on the factual store and 4\%
-  on the generic one; as shares of total update variance they are $0.248$
-  and $0.003$ (\cref{tab:commondepth}).}
-  \label{fig:t1}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includesvg[width=0.8\linewidth]{fig15_t5_floor}
-  \caption{T5 exact decomposition of the single headline AR fit ($k{=}20$,
-  scored on $\ell \in [20,23]$) into its persistent (along the top-$m$ state
-  directions) and complement shares as a function of $m$. Factual
-  (shown): $0.65 = 0.52 + 0.13$ at $m{=}50$. Generic (not shown):
-  $0.935 = 0.937 - 0.002$, a marginally \emph{negative} complement share --- the
-  generic level is persistence. At $k{=}1$, over all 23
-  depths, the same split gives $0.521 = 0.272 + 0.248$ (factual) and
-  $0.882 = 0.879 + 0.003$ (generic); \cref{tab:commondepth}.}
-  \label{fig:t5}
-\end{figure}
-
 \subsection{What the prompts of a template share}
 \label{sec:phase1:template}
 
@@ -410,8 +378,8 @@ other three models, and the kernels on new templates, had not been looked at.
 
 \paragraph{Most of the AR score is common to a template.} Draw every depth of an
 example from a \emph{different} prompt of the same template, so that no example is followed
-through depth at all. AR(1) keeps 93\% of its $\Rsq$ on the primary model and on Pythia-70m, 88\% on
-GPT-2-small, 70\% on Qwen2 and 55\% on Pythia-160m, where only six templates qualify. A lookup of the template's mean update, which uses no
+through depth at all. AR(1) keeps 92\% of its $\Rsq$ on the primary model, 93\% on Pythia-70m, 88\% on
+GPT-2-small, 70\% on Qwen2 and 54\% on Pythia-160m, where only six templates qualify. A lookup of the template's mean update, which uses no
 lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). By our rule ($\ge 0.8$ retained) the
 score is \emph{mostly between templates} on three of the five trained models. The raw levels of
 \cref{sec:phase1:ar} therefore say mainly that the previous update identifies the template, and that
@@ -421,18 +389,20 @@ the template fixes most of the next update.
 refit. AR(1) then reaches $0.376$ on the trained \pythia{} and $0.137$ and $0.129$ on two untrained
 copies, and $0.492$ against $0.181$ on GPT-2-small. With the 50 persistent directions removed as well
 the numbers are $0.298$ against $0.134$ and $0.126$, and $0.349$ against $0.174$. Within templates a trained
-network's updates are two to three times as predictable as an untrained one's, and by our rule (untrained
+network's updates are two to three times as predictable as an untrained one's, relative to the variance the templates leave, and by our rule (untrained
 $\le 0.8$ of trained) this part is \emph{partly learned}. T4's verdict is about the other part: an
 untrained \pythia{} keeps its whole score under the derangement. The size of the difference
 depends on the scale, as it did for T4: as shares of total update variance the within-template parts are
-$0.110$ against $0.050$ and $0.044$ on \pythia{}, and $0.159$ against $0.132$ on GPT-2-small.
+$0.110$ against $0.050$ and $0.044$ on \pythia{}, still more than twice as much, but $0.159$ against $0.132$ on GPT-2-small, which is little more.
 
-\paragraph{Most of the rest is shared by prompts with the same answer.} Two prompts of one template can also have the same answer.
-Draw every depth from another prompt with the same template \emph{and} the same answer, and the within-template AR(1) keeps 77\% of its $\Rsq$ on
-\pythia{}, 75\% on GPT-2-small and 68\% on Qwen2 (39, 34 and 76 template--answer cells; post hoc, \cref{app:attribution}, with the first value known when the rule was written). We had fixed 80\% on the first two models for
-``shared by answer'' and 50\% for ``individual'', so the result is in between. About a quarter of the within-template score follows the individual
-prompt through depth: $0.09$ of $0.40$ on \pythia{}, against $0.02$ and $0.03$ on its two untrained copies, and $0.13$ of $0.51$ on GPT-2-small, against $0.10$
-untrained.
+\paragraph{Much of the rest is shared by prompts with the same answer.} Two prompts of one template can also have the same answer.
+Draw every depth from another prompt with the same template \emph{and} the same answer, never the same one at neighbouring depths, and the within-template AR(1) keeps 64\% of its $\Rsq$ on
+\pythia{}, 58\% on GPT-2-small and 54\% on Qwen2 (18, 15 and 52 template--answer cells of at least three training and three test prompts; post hoc, \cref{app:reference}, with the first two values known when the rule was written).
+We had fixed 80\% on the first two models for ``shared by answer'' and 50\% for ``individual'', so the result is in between. It also depends on the cells: where they hold at least five prompts, six cells per model, 41\% and 23\% are kept.
+An earlier version of this control reported 77\% and 75\%. It had let neighbouring depths come from one prompt about half of the time.
+
+What follows the individual prompt can also be measured directly, on differences between two prompts of a cell, where everything the cell shares cancels. On \pythia{} the previous update then explains $0.08$ of the within-template variance,
+six times what it explains on the two untrained copies ($0.014$ each). On GPT-2-small it is $0.07$, no more than on its untrained copy ($0.08$). So this part of H1, the one that could be about recalling a fact, is small, and we find it learned on one of two models.
 
 \paragraph{A new template costs part of the score.} A kernel fit without a template and scored on it, with
 the intercepts refit there, keeps $0.78$ of the $\Rsq$ of a kernel that has seen it on the primary model, and
@@ -443,7 +413,7 @@ $0.76$. H1 is not a matter of memorised templates, but its level is partly speci
   \centering
   \footnotesize
   \caption{What templates explain. ``Deranged'': share of the AR(1) $\Rsq$ kept when every depth comes from
-  another prompt of the same template. ``Lookup'': $\Rsq$ of the template's mean update, no lag used.
+  another prompt of the same template, neighbouring depths never from the same one. ``Lookup'': $\Rsq$ of the template's mean update, no lag used.
   ``Within'': AR(1) $\Rsq$ after template means are removed, relative to what is left; $-50$ also removes the 50 persistent
   directions; ``of total'' expresses the first as a share of total update variance. ``New'' and ``seen'': the same
   kernel on templates left out of its fit and on templates included, over all prompts. The AR(1) column covers the qualifying templates only, so it differs from
@@ -455,19 +425,19 @@ $0.76$. H1 is not a matter of memorised templates, but its level is partly speci
     & templates / & & & & \multicolumn{3}{c}{Within templates} & \\
     Network & test prompts & AR(1) & Deranged & Lookup & AR(1) & $-50$ & of total & New / seen \\
     \midrule
-    \pythia{} & 15 / 203 & 0.628 & 93\% & 0.708 & 0.376 & 0.298 & 0.110 & 0.385 / 0.495 \\
+    \pythia{} & 15 / 203 & 0.628 & 92\% & 0.708 & 0.376 & 0.298 & 0.110 & 0.385 / 0.495 \\
     \quad untrained & 15 / 203 & 0.568 & 100\% & 0.635 & 0.137 & 0.134 & 0.050 & 0.481 / 0.514 \\
     \quad untrained, second draw & 15 / 203 & 0.599 & 100\% & 0.661 & 0.129 & 0.126 & 0.044 & 0.502 / 0.533 \\
     GPT-2-small & 17 / 185 & 0.702 & 88\% & 0.678 & 0.492 & 0.349 & 0.159 & 0.448 / 0.598 \\
-    \quad untrained & 17 / 185 & 0.306 & 59\% & 0.269 & 0.181 & 0.174 & 0.132 & 0.157 / 0.212 \\
+    \quad untrained & 17 / 185 & 0.306 & 57\% & 0.269 & 0.181 & 0.174 & 0.132 & 0.157 / 0.212 \\
     Qwen2-0.5B & 26 / 417 & 0.529 & 70\% & 0.506 & 0.418 & 0.360 & 0.206 & 0.350 / 0.420 \\
-    Pythia-160m & 6 / 52 & 0.913 & 55\% & 0.532 & 0.864 & 0.389 & 0.404 & 0.598 / 0.744 \\
+    Pythia-160m & 6 / 52 & 0.913 & 54\% & 0.532 & 0.864 & 0.389 & 0.404 & 0.598 / 0.744 \\
     Pythia-70m & 7 / 177 & 0.879 & 93\% & 0.835 & 0.382 & 0.243 & 0.063 & 0.448 / 0.774 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Localising the depth reach: attention vs MLP writes}
+\subsection{Attention and MLP writes}
 \label{sec:phase1:sublayer}
 
 Splitting each update into its two additive sublayer writes,
@@ -475,29 +445,21 @@ $\Dl = \mathrm{attn}_\ell + \mathrm{mlp}_\ell$ (exact for Pythia's parallel
 blocks; additivity holds to $7\times10^{-8}$ relative error), gives streams
 that carry \emph{no} $\pm\vl$ term. Both independently reproduce H1
 (AR real$-$null on the four deepest updates: attention \textbf{0.542}, MLP
-\textbf{0.653}; Granger 112/112 vs 0/112 both), and they dissociate cleanly:
-the \textbf{MLP write needs one lag at
-every depth} ($\kstar=1$, on raw writes) while the \textbf{attention write carries the
-long-range depth memory} ($\kstar$ median 2, rising to 10 at $\ell{=}22$),
-with MLP contributing 78\% of update energy. The residual stream's
-statistically-deep-but-reconstruction-shallow tension
-(\cref{fig:h1-granger} vs \cref{sec:phase2:kstar}) is therefore the
-energy-dominant memoryless MLP channel superposed on a small deep-reaching
-attention channel.
+\textbf{0.653}; Granger 112/112 vs 0/112 both). So H1 does not rest on the mechanical overlap.
 
-\paragraph{What this split does and does not establish.} It removes the
-\emph{mechanical} $\pm\vl$ overlap, and that is all. In Pythia's parallel
-block both writes are deterministic functions of the same state,
-$\mathrm{attn}_\ell = f_\ell(\mathrm{LN}(\vl))$ and
-$\mathrm{mlp}_\ell = g_\ell(\mathrm{LN}(\vl))$, and $\vl$ is strongly
-persistent, so consecutive sublayer writes remain correlated \emph{through}
-that shared, slowly drifting argument. The split therefore
-\emph{localises} the depth reach without the shared term; it is not an
-independent demonstration that the AR structure is free of persistence. That
-evidence remains T1--T3 above, and T4 shows the surviving
-structure is largely architectural --- exactly what a smooth per-layer map of
-a persistent state would produce. We did not run the T2 surrogate or the
-untrained control on the sublayer streams; doing so is the natural next check.
+On raw writes the two also dissociate. The MLP write, with 78\% of the update energy, needs one lag at every depth. The attention write needs more ($\kstar$ median 2, rising to 10 at $\ell{=}22$). Version~1.0 read this as
+an energy-dominant memoryless channel superposed on a small one with a long memory. \textbf{That reading does not survive the template control} (post hoc, \cref{app:reference}). With template means removed, one lag is enough for the MLP write at 2 of 23 depths, where our rule withdrew the split at half
+of them or fewer. Its median $\kstar$ is then 3, the same as for the attention write, and neither needs more than 5. The first lag had told the kernel which template it was looking at, for the MLP even more than for attention. An untrained network shows the raw dissociation as well
+(MLP 1 at every depth, attention mostly 2).
+
+The split has a second limit. In Pythia's parallel
+block both writes read the same state,
+$\mathrm{mlp}_\ell = g_\ell(\mathrm{LN}(\vl))$ and $\mathrm{attn}_\ell$ from $\vl$ together with the states at
+the other positions, and $\vl$ is strongly
+persistent. Consecutive sublayer writes remain correlated \emph{through}
+that shared, slowly drifting argument, so the split
+is not an independent demonstration that the AR structure is free of persistence. That
+evidence remains T1--T3 above. The surrogate of T2 would add nothing here: its steps are independent, and it scores zero by algebra.
 
 \subsection{Robustness and the Gate-1 verdict}
 \label{sec:phase1:verdict}

@@ -58,7 +58,7 @@ Conclusion.
 
 Figures are **not** stored here. The paper includes the curated SVGs from
 [`../figures/`](../figures/) by relative path (`\svgpath{{../figures/}}` in
-`paper.tex`), so the build must run from inside `paper/`. All 18 figures
+`paper.tex`), so the build must run from inside `paper/`. All 19 figures
 regenerate byte-identically from the tracked run tables:
 
 ```bash

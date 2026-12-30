@@ -35,6 +35,7 @@ from layer_dynamics.diagnostics.autoregress import (
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
 from layer_dynamics.diagnostics.templates import (
     derange_within,
+    exchange_within,
     group_folds,
     kernel_ss,
     template_means,
@@ -53,8 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--draws", type=int, default=3)
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--rank", type=int, default=128, help="Kernel rank of the fold test.")
+    parser.add_argument("--strict", action="store_true",
+                        help="Never take neighbouring depths from the same prompt (check Z2).")
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
+    exchange = exchange_within if args.strict else derange_within
 
     rs, _, _ = load_residual_stream(args.h5)
     df = pd.read_parquet(args.triples)
@@ -70,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     crossing = (df.assign(t=tmpl).groupby("t")["relation_class"].nunique() > 1).sum()
     run.log(f"{args.h5}: {len(np.unique(tmpl))} templates ({crossing} in more than one class), "
             f"{len(keep)} usable with {len(a)}/{len(b)} of {len(tr)}/{len(te)} prompts")
-    out = {"h5": str(args.h5), "n_templates": int(len(np.unique(tmpl))),
+    out = {"h5": str(args.h5), "strict": args.strict, "n_templates": int(len(np.unique(tmpl))),
            "templates_in_several_classes": int(crossing), "usable": int(len(keep)),
            "n_train": len(a), "n_test": len(b), "strip": {}}
     raw_tot = float(((raw[b][:, 1:] - raw[a].mean(0)[1:]) ** 2).sum())
@@ -82,8 +86,8 @@ def main(argv: list[str] | None = None) -> int:
         real = fit_ar_pooled(x[a], x[b], 1)
         der = []
         for s in range(args.draws):
-            y = derange_within(x, tmpl, b, np.random.default_rng([args.seed, s, 1]))
-            y = derange_within(y, tmpl, a, np.random.default_rng([args.seed, s, 0]))
+            y = exchange(x, tmpl, b, np.random.default_rng([args.seed, s, 1]))
+            y = exchange(y, tmpl, a, np.random.default_rng([args.seed, s, 0]))
             der.append(fit_ar_pooled(y[a], y[b], 1).best_r2)
         e = x - mean
         resid = fit_ar_pooled(e[a], e[b], 1)

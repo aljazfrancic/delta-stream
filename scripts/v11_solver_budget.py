@@ -75,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=DEFAULT_ARMS)
     parser.add_argument("--scramble-depths", action="store_true")
     parser.add_argument("--plant-share", type=float, default=0.0)
+    parser.add_argument("--plant-offset", type=int, default=0,
+                        help="Principal directions of the update to skip (check Z4).")
     parser.add_argument("--keep-best", action="store_true",
                         help="keep the outer iterate with the lowest training loss")
     parser.add_argument("--no-solve", action="store_true",
@@ -123,7 +125,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.scramble_depths:
         u0, delta = scramble_depths(u0, delta, [tr, te], args.seed)
     if args.plant_share:
-        delta, planted = plant_signal(u0, delta, tr, args.plant_share)
+        delta, planted = plant_signal(u0, delta, tr, args.plant_share,
+                                      offset=args.plant_offset)
         run.log(f"planted {args.plant_share:g} of the variance at layers {planted}")
     d_te, u_te = delta[te], u0[te]
     ss_tot = ((d_te - d_te.mean(0, keepdim=True)) ** 2).sum(2).numpy()          # [n, L]
@@ -268,7 +271,8 @@ def main(argv: list[str] | None = None) -> int:
         "sources": str(args.sources_npz), "fit": args.fit, "n_layers": n_l,
         "bias": args.bias, "seed": args.seed, "split_seed": split_seed,
         "split_by": args.split_by,
-        "scramble_depths": args.scramble_depths, "keep_best": args.keep_best,
+        "scramble_depths": args.scramble_depths, "plant_share": args.plant_share,
+        "plant_offset": args.plant_offset, "keep_best": args.keep_best,
         "arms": {r["arm"]: r["r2"] for r in rows if r["codes"] == "recorded"},
         "lambda_l1": lam, "tol": args.tol, "deep_steps": args.deep_steps,
         "alive_slots": int(alive.sum()), "slots": int(alive.numel()),

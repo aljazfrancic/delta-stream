@@ -83,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--transfer-rank", type=int, default=128)
     parser.add_argument("--halvings", type=int, default=5)
     parser.add_argument("--kstar-lags", type=int, nargs="+", default=[1, 2, 3, 5, 8])
+    parser.add_argument("--only-kstar", action="store_true",
+                        help="Only k* per depth and AR(1), raw and within templates (check Z5).")
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
 
@@ -98,7 +100,12 @@ def main(argv: list[str] | None = None) -> int:
 
     out: dict = {"bands": {n: list(d) for n, d in bands.items()}, "k": args.k, "sharing": {},
                  "cross_band": {}}
-    for name, x, xa, xb in (("raw", raw, tr, te), ("template_residual", resid, a, b)):
+    if args.only_kstar:
+        out["ar1"] = {n: fit_ar_pooled(x[a], x[b], 1).best_r2
+                      for n, x in (("raw", raw), ("template_residual", resid))}
+        run.log(f"AR(1): {out['ar1']}")
+    for name, x, xa, xb in () if args.only_kstar else (
+            ("raw", raw, tr, te), ("template_residual", resid, a, b)):
         basis = fit_delta_pca(x[xa], 256)
         pooled = fit_ar_pooled(x[xa], x[xb], args.k, ranks=(args.rank,), input_basis=basis)
         cells = {}
@@ -131,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
         kstar.append(row)
         run.log(f"ℓ={ell}: k* raw {row['kstar_raw']}, residual {row['kstar_template_residual']}")
     pd.DataFrame(kstar).to_csv(run.path("tables/kstar.csv"), index=False)
+    if args.only_kstar:
+        run.save_json("tables/kstar.json", out)
+        return 0
     rows = class_transfer(raw, cls, tmpl, tr, te, rank=args.transfer_rank,
                           halvings=args.halvings, seed=args.seed)
     t = pd.DataFrame(rows)

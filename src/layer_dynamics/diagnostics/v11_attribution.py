@@ -77,12 +77,14 @@ def _top_scores(x: np.ndarray, rows: np.ndarray, k: int) -> np.ndarray:
 
 
 def plant_signal(u: torch.Tensor, delta: torch.Tensor, train: np.ndarray, share: float, *,
-                 k: int = 8, decay: float = 0.5) -> tuple[torch.Tensor, list[int]]:
+                 k: int = 8, decay: float = 0.5, offset: int = 0
+                 ) -> tuple[torch.Tensor, list[int]]:
     """Add to every update a signal that depends on *earlier* layers' codes only (check Y7).
 
     ``z_{ℓ+1} = decay·z_ℓ + (top-k principal scores of u_ℓ)``, written into the top-``k``
     principal directions of ``Δ_ℓ`` and scaled so that it is ``share`` of the new update
     variance on ``train`` (exact if it is uncorrelated with ``Δ_ℓ``, as on scrambled depths).
+    ``offset`` skips that many principal directions of ``Δ_ℓ`` first (check Z4).
     Returns the new updates and the layers that carry a signal.
     """
     un, dn = u.numpy(), delta.numpy().astype(np.float64).copy()
@@ -91,7 +93,7 @@ def plant_signal(u: torch.Tensor, delta: torch.Tensor, train: np.ndarray, share:
         if z.any():
             d = dn[train, ell] - dn[train, ell].mean(0)
             _, v = np.linalg.eigh(d.T @ d)
-            s = z @ v[:, ::-1][:, :k].T
+            s = z @ v[:, ::-1][:, offset:offset + k].T
             size = share / (1 - share) * (d ** 2).sum() / ((s[train] - s[train].mean(0)) ** 2).sum()
             dn[:, ell] += np.sqrt(size) * s
             planted.append(ell)

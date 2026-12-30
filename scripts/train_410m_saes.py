@@ -62,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="R4: train the SAEs (and alive masks) on the Gate-3 TRAIN "
                              "rows only (standard split, this run's --seed); all rows "
                              "are still encoded. Output gets a _trainonly suffix.")
+    parser.add_argument("--split-by", default="random", choices=["random", "relation_template"],
+                        help="Which split --exclude-test holds out (check Z6).")
+    parser.add_argument("--triples", type=Path, default=None)
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -80,9 +83,14 @@ def main(argv: list[str] | None = None) -> int:
 
     train_rows = None
     if args.exclude_test:
-        from layer_dynamics.diagnostics.dataset import train_test_split_idx
+        from layer_dynamics.diagnostics.dataset import entity_split_idx, train_test_split_idx
 
-        train_rows, held = train_test_split_idx(n, test_frac=0.2, seed=args.seed)
+        if args.split_by == "random":
+            train_rows, held = train_test_split_idx(n, test_frac=0.2, seed=args.seed)
+        else:
+            pq = args.triples or Path("data") / mcfg["name"] / "filtered_triples.parquet"
+            train_rows, held = entity_split_idx(n, pq, args.split_by, test_frac=0.2,
+                                                seed=args.seed)
         run.log(f"--exclude-test: SAEs fit on {len(train_rows)} train rows only "
                 f"({len(held)} eval rows untouched by dictionary training)")
     cs, state_dicts = build_compressed_sources_trained(
@@ -128,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         "k": int(args.k), "l1_coeff": float(args.l1_coeff),
         "standardize": not args.no_standardize, "epochs": int(args.epochs),
         "lr": float(args.lr), "seed": int(args.seed),
-        "exclude_test": bool(args.exclude_test),
+        "exclude_test": bool(args.exclude_test), "split_by": args.split_by,
         "n_train_rows": int(len(train_rows)) if train_rows is not None else int(n),
         "n_examples": int(n), "n_source_layers": int(n_states - 1), "d_model": int(d),
         "M_star": int(m_star), "init_l0": init_l0, "out_npz": str(out_npz),

@@ -41,7 +41,7 @@ from layer_dynamics.activations import (
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.device import describe
 from layer_dynamics.diagnostics.dataset import deltas
-from layer_dynamics.modeling import load_model
+from layer_dynamics.modeling import load_model, load_untrained_model
 from layer_dynamics.runlog import init_run
 
 
@@ -66,6 +66,8 @@ def _write_store(path: Path, w: np.ndarray, df: pd.DataFrame, *, model_name: str
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_common_args(parser)
+    parser.add_argument("--untrained", action="store_true",
+                        help="Random weights (T4's network); stores get an -untrained name (Z5).")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -76,7 +78,10 @@ def main(argv: list[str] | None = None) -> int:
     df = pd.read_parquet(parquet).reset_index(drop=True)
     run.log(f"loaded {len(df)} examples from {parquet}")
 
-    model = load_model(mcfg["name"], device=mcfg.get("device", "auto"), dtype=mcfg["dtype"])
+    tail = "-untrained" if args.untrained else ""
+    kw = {"device": mcfg.get("device", "auto"), "dtype": mcfg["dtype"]}
+    model = (load_untrained_model(mcfg["name"], seed=args.seed, **kw) if args.untrained
+             else load_model(mcfg["name"], **kw))
     run.log(f"model {mcfg['name']} on {describe(next(model.parameters()).device.type)}")
     n_layers, d_model = model.cfg.n_layers, model.cfg.d_model
     run.log(f"parallel_attn_mlp={getattr(model.cfg, 'parallel_attn_mlp', False)}")
@@ -99,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Sanity 2 — the residual trajectory matches the Phase-1 store (same prompts,
     # same token position; any drift means the streams describe a different run).
-    stored_h5 = Path("data") / mcfg["name"] / "residual_stream.h5"
+    stored_h5 = Path("data") / f"{mcfg['name']}{tail}" / "residual_stream.h5"
     store_dev = None
     if stored_h5.exists():
         with h5py.File(stored_h5, "r") as f:
@@ -117,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         rt = float(np.abs(deltas(w) - writes).max())
         roundtrip[stream] = rt
         tag = stream.removesuffix("_out")
-        out_h5 = Path("data") / f"{mcfg['name']}-{tag}stream" / "residual_stream.h5"
+        out_h5 = Path("data") / f"{mcfg['name']}{tail}-{tag}stream" / "residual_stream.h5"
         _write_store(out_h5, w, df, model_name=mcfg["name"], stream=stream,
                      n_layers=n_layers, d_model=d_model, seed=args.seed)
         run.log(f"wrote {out_h5} (round-trip max|deltas(w) - writes| = {rt:.3e})")

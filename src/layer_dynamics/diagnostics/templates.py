@@ -38,8 +38,12 @@ def derange_within(x: np.ndarray, groups: np.ndarray, rows: np.ndarray,
     """At every depth, give each of ``rows`` the value of another row of its group.
 
     A fresh cyclic shift of a random order per group and depth, so no row keeps its own value
-    (groups of one are left alone; callers drop them). What survives is exactly what the
-    members of a group share.
+    (groups of one are left alone; callers drop them).
+
+    **Too weak for small groups** (v1.1 check Z2): nothing stops two neighbouring depths from
+    taking the same source, which happens with probability 1/(n − 1). A group of two is swapped
+    whole and stays two intact trajectories. Kept to regenerate the tables of checks P and Y5;
+    use :func:`exchange_within` for anything new.
     """
     groups = np.asarray(groups).astype(str)
     out = x.copy()
@@ -49,6 +53,50 @@ def derange_within(x: np.ndarray, groups: np.ndarray, rows: np.ndarray,
             order = rng.permutation(idx)
             out[order, ell] = x[np.roll(order, 1), ell]
     return out
+
+
+def exchange_within(x: np.ndarray, groups: np.ndarray, rows: np.ndarray,
+                    rng: np.random.Generator) -> np.ndarray:
+    """At every depth, give each of ``rows`` the value of another row of its group, and never
+    let two neighbouring depths come from the same row.
+
+    One random order per group, shifted by a different amount at each depth. With more members
+    than depths no two depths of a row share a source at all. What survives an AR(1) fit is
+    what the members of a group share. Groups need three members.
+    """
+    groups = np.asarray(groups).astype(str)
+    out = x.copy()
+    for g in np.unique(groups[rows]):
+        idx = rng.permutation(rows[groups[rows] == g])
+        n, depths = len(idx), x.shape[1]
+        if n < 3:
+            raise ValueError(f"group {g!r} has {n} rows; an exchange needs at least 3")
+        if n > depths:
+            shifts = rng.permutation(np.arange(1, n))[:depths]
+        else:
+            shifts = [int(rng.integers(1, n))]
+            while len(shifts) < depths:
+                shifts.append(int(rng.choice([s for s in range(1, n) if s != shifts[-1]])))
+        for ell, s in enumerate(shifts):
+            out[idx, ell] = x[np.roll(idx, s), ell]
+    return out
+
+
+def pair_differences(x: np.ndarray, groups: np.ndarray, rows: np.ndarray,
+                     rng: np.random.Generator) -> np.ndarray:
+    """``(x_i − x_j)/√2`` for disjoint random pairs of ``rows`` within a group.
+
+    Whatever the members of a group share cancels exactly, with no group mean to estimate, and
+    the variance is the within-group variance. One row per group is dropped if its size is odd.
+    """
+    groups = np.asarray(groups).astype(str)
+    left, right = [], []
+    for g in np.unique(groups[rows]):
+        idx = rng.permutation(rows[groups[rows] == g])
+        half = len(idx) // 2
+        left += list(idx[:half])
+        right += list(idx[half:2 * half])
+    return (x[left] - x[right]) / np.sqrt(2.0)
 
 
 def group_folds(groups: np.ndarray, n_folds: int, seed: int) -> list[np.ndarray]:

@@ -28,6 +28,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
@@ -40,7 +41,9 @@ from layer_dynamics.diagnostics.dataset import (
     load_residual_stream,
     train_test_split_idx,
 )
+from layer_dynamics.diagnostics.templates import usable_templates
 from layer_dynamics.diagnostics.v11_attribution import plant_signal, scramble_depths
+from layer_dynamics.diagnostics.v11_reference import contribution_shares
 from layer_dynamics.runlog import init_run
 from layer_dynamics.ssm import LowRankSSM, SSMDims
 
@@ -146,8 +149,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="Residual store (default: the config model's).")
     parser.add_argument("--split-by", default="random",
                         choices=["random", "object", "relation_template"])
+    parser.add_argument("--pair-contributions", action="store_true",
+                        help="Also write what each source layer contributes to each target, as "
+                             "a share of the within-template variance (check Z3).")
+    parser.add_argument("--triples", type=Path, default=None,
+                        help="Prompt table for --pair-contributions (default: the model's).")
     parser.add_argument("--scramble-depths", action="store_true", help="As in check N2.")
     parser.add_argument("--plant-share", type=float, default=0.0, help="As in check Y7.")
+    parser.add_argument("--plant-offset", type=int, default=0,
+                        help="Principal directions of the update to skip (check Z4).")
     parser.add_argument("--rank", type=int, default=32)
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--lr", type=float, default=3e-3)
@@ -240,7 +250,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.scramble_depths:
         u, delta = scramble_depths(u, delta, [tr, te], args.seed)
     if args.plant_share:
-        delta, planted = plant_signal(u, delta, tr, args.plant_share)
+        delta, planted = plant_signal(u, delta, tr, args.plant_share,
+                                      offset=args.plant_offset)
         run.log(f"planted {args.plant_share:g} of the variance at layers {planted}")
     if args.n_train is not None:  # R3: tr is already a random permutation → prefix is random
         tr = tr[: args.n_train]
@@ -271,6 +282,12 @@ def main(argv: list[str] | None = None) -> int:
             lambda: PackedPerLayer(L, D, widths, r, seed=init_seed),
             r * (L * D + sum(widths)) + L * D)
     builders = {k: v for k, v in builders.items() if k in args.models}
+
+    tmpl, pairs_out = None, {}
+    if args.pair_contributions:
+        pq = args.triples or Path("data") / mcfg["name"] / "filtered_triples.parquet"
+        t = pd.read_parquet(pq)["relation_template"].astype(str).to_numpy()
+        tmpl = np.where(np.isin(t, usable_templates(t, tr, te)), t, "")
 
     rows = []
     conv_rows: list[dict] = []
@@ -311,6 +328,9 @@ def main(argv: list[str] | None = None) -> int:
                 ss_res, ss_tot = _per_example_ss(model, u_te, d_te,
                                                  bs=args.batch_size, device=device)
                 ss_arrays[name] = ss_res
+                if tmpl is not None:
+                    pairs_out[name] = contribution_shares(model, u_te, d_te, tmpl[te],
+                                                          device=device)
                 ss_tot_arr = ss_tot
             _free(model)
         rows.append({"model": name, "n_params": n_params, "n_params_M": round(n_params / 1e6, 2),
@@ -343,6 +363,7 @@ def main(argv: list[str] | None = None) -> int:
         "packed_widths": widths,
         "init_seed": init_seed, "split_by": args.split_by, "h5": str(h5),
         "scramble_depths": args.scramble_depths, "plant_share": args.plant_share,
+        "plant_offset": args.plant_offset,
         "n_train": int(len(tr)), "n_test": int(len(te)),
         "lambda_selection": "validation" if val is not None else "test",
         "n_val": int(len(val)) if val is not None else 0,
@@ -361,8 +382,9 @@ def main(argv: list[str] | None = None) -> int:
         summary["ssm_vs_clt_test_r2_gap"] = round(ssm["test_r2"] - clt["test_r2"], 4)
         summary["clt_param_ratio_vs_ssm"] = round(clt["n_params"] / ssm["n_params"], 2)
     run.save_json("tables/baseline_clt.json", summary)
-    import pandas as pd
-
+    if pairs_out:
+        pd.concat([t.assign(model=k) for k, t in pairs_out.items()]).to_csv(
+            run.path("tables/pair_contributions.csv"), index=False)
     pd.DataFrame(grid_rows).to_csv(run.path("tables/lambda_grid.csv"), index=False)
     if conv_rows:
         pd.DataFrame(conv_rows).to_csv(run.path("tables/convergence.csv"), index=False)

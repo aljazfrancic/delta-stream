@@ -1,0 +1,30 @@
+{
+  "cells": 112,
+  "centred": {
+    "exchanged": [
+      9,
+      14,
+      13
+    ],
+    "real": 112
+  },
+  "h5": "data/pythia-410m-deduped/residual_stream.h5",
+  "n_prompts": 901,
+  "n_templates": 12,
+  "raw": {
+    "exchanged": [
+      88,
+      87,
+      87
+    ],
+    "real": 111
+  },
+  "scaled": {
+    "exchanged": [
+      0,
+      1,
+      1
+    ],
+    "real": 112
+  }
+}

@@ -145,3 +145,119 @@ Twelve or fewer templates with ≥ 30 prompts; updates raw, centred per template
 
 `V11_DATE=2026-12-30 scripts/run_v11_reference_checks.sh gpu` and `... cpu`, side by side; then `scripts/v11_reference_summary.py`.
 `collect_multipos.py` also checks its states against the store at an absolute tolerance of 1e-3 and exits 1 above it; the store is written either way and Z1 has its own check (1e-3 of the state's norm).
+
+## Results (2026-12-30)
+
+Verdicts are the rows above, applied by `scripts/v11_reference_summary.py` to the saved tables
+(`runs/2026-12-30-v11j-summary/tables/summary.json`). Every named run finished; none was repeated.
+
+| Check | Row |
+|---|---|
+| Z1 | **reads elsewhere** |
+| Z2 | **partial** (known before the freeze) |
+| Z3 | **partial**; no score tracks the network |
+| Z4 | **control failed in one cell of five**; in the other four nothing moves by more than 0.13 of the frozen gain |
+| Z5 | **raw updates only** |
+| Z6 | **depends on the model**; on new templates **stands** |
+| Z7 | **holds within templates** |
+
+### Z1
+
+| Store | Pooled share of the update variance | Largest layer | Share of the variance between paired prompts |
+|---|---|---|---|
+| 410m | 0.051 | 0.372 (ℓ=17) | 0.204 |
+| GPT-2-small | 0.117 | 0.207 (ℓ=9) | 0.419 |
+| 410m, untrained | 0.089 | 0.101 (ℓ=17) | 0.300 |
+
+A block run on its own input returned its own output exactly; the network's states agree with the stored ones to 2.9e-4 of their norm at worst.
+Ridge, held out, 410m / GPT-2-small: v_ℓ 0.9208 / 0.8988; with the state at the last subject token +0.0007 [−0.0006, +0.0021] / −0.0010 [−0.0035, +0.0015]
+(at ℓ=17 of 410m +0.055); with all earlier updates +0.0037 [+0.0030, +0.0045] / +0.0098 [+0.0084, +0.0116].
+
+### Z2
+
+Share of the within-template AR(1) R² that is kept, and the R² explained within a cell by the previous update, as a share of the within-template variance:
+
+| Store | cells ≥ 3 | cells ≥ 5 | individual part, ≥ 3 / ≥ 5 |
+|---|---|---|---|
+| 410m | 0.637 (18 cells, 90 test prompts) | 0.413 (6) | 0.084 / 0.134 |
+| GPT-2-small | 0.579 (15, 80) | 0.226 (6) | 0.068 / 0.106 |
+| Qwen2-0.5B | 0.538 (52, 241) | 0.523 (13) | 0.122 / 0.137 |
+| 410m, untrained, two draws | 0.555, 0.533 | 0.508, 0.479 | 0.014, 0.014 / 0.020, 0.018 |
+| GPT-2-small, untrained | 0.168 | −0.007 | 0.076 / 0.116 |
+
+Template exchange, strict (recorded): 410m 0.921 (0.926), untrained 0.998 and 0.998, GPT-2-small 0.877 (0.878), untrained 0.572, Qwen2 0.700, Pythia-160m 0.536 (0.553), Pythia-70m 0.931. No row of P1 changes.
+
+### Z3
+
+Rank correlation with the direct effect at the query, raw / adjusted with its 95% interval over target layers:
+
+| Map | 410m | GPT-2-small | 410m, untrained |
+|---|---|---|---|
+| CLT | 0.76 / +0.22 [+0.05, +0.37] | 0.68 / −0.18 [−0.43, +0.08] | 0.84 / +0.22 [+0.11, +0.34] |
+| SSM | 0.65 / −0.04 [−0.17, +0.11] | 0.72 / +0.07 [−0.17, +0.39] | — |
+| `lag` | 0.29 / +0.26 [+0.04, +0.42] | 0.23 / +0.54 [+0.05, +0.77] | 0.29 / +0.08 [−0.14, +0.29] |
+| `unique` | 0.48 / +0.26 [+0.07, +0.42] | 0.69 / +0.30 [−0.05, +0.56] | 0.70 / −0.26 [−0.45, −0.04] |
+| size of Δ_j | 0.29 | 0.17 | 0.11 |
+| **distance** | **0.81** | **0.91** | 0.79 |
+| two halves of the reference | 1.00 / 0.96 | 1.00 / 0.91 | 1.00 / 0.98 |
+
+The clause "if `distance` alone reaches the raw agreement, the paper says so" applies to every score on both trained models.
+With the total effect as reference, CLT +0.02 / −0.22, SSM +0.23 / −0.23, `lag` +0.06 / +0.57 (adjusted, 410m / GPT-2-small); with the write exchanged at all positions, `lag` +0.65 [+0.44, +0.78] / +0.48 [+0.20, +0.59],
+`unique` +0.52 / +0.31, CLT +0.15 / −0.23, SSM +0.04 / +0.01. Codes at j read as block j − 1: CLT raw 0.86 / 0.87, adjusted −0.06 / +0.08.
+
+*Computed after the results were known, no row:* source, target and distance (with the bend) account for 98.7% (410m) and 99.5% (GPT-2-small) of the variance of the reference's normal scores, so there is
+little beyond them for a score to find. Median direct effect at distance 1 and 5: 0.43 and 0.17 (410m), 0.32 and 0.04 (GPT-2-small).
+
+### Z5
+
+| Stream | k* = 1, raw | k* = 1, within templates | median k*, raw / within | AR(1), raw / within |
+|---|---|---|---|---|
+| MLP | 23 of 23 | 2 of 23 | 1 / 3 | 0.664 / 0.440 |
+| attention | 6 of 23 | 1 of 23 | 2 / 3 | 0.498 / 0.222 |
+| MLP, untrained | 23 of 23 | 18 of 23 | 1 / 1 | 0.637 / 0.127 |
+| attention, untrained | 3 of 23 | 1 of 23 | 2 / 2 | 0.232 / 0.163 |
+
+These are orders on the prompts of the 15 usable templates. On all prompts the recorded attention order rises to 10 at ℓ=22; here it is 5 there.
+
+### Z7
+
+Significant cells, real / after the exchange (three draws):
+
+| Store | raw | centred | centred and scaled |
+|---|---|---|---|
+| 410m (12 templates, 901 prompts) | 111 / 88, 87, 87 of 112 | 112 / 9, 14, 13 | 112 / 0, 1, 1 |
+| 410m, untrained | 112 / 85, 83, 86 | 112 / 11, 10, 10 | 112 / 0, 0, 1 |
+| GPT-2-small (15, 881) | 43 / 38, 39, 38 of 43 | 43 / 14, 10, 10 | 43 / 1, 0, 1 |
+
+### Z4
+
+Held-out R² of the SSM minus the rank-32 per-layer decoder. "Move": difference to the same codes without a signal.
+
+| Codes, share, directions | frozen gain (tied) | tied, re-inferred | move / frozen | untied, re-inferred | move / frozen |
+|---|---|---|---|---|---|
+| L1, none (recorded) | – | −0.0001 | – | +0.0341 | – |
+| L1, 0.15, 1–8 (recorded, Y7) | 0.1341 | +0.0002 | 0.002 | +0.0135 | −0.15 |
+| L1, 0.15, 33–40 | 0.1322 | +0.0001 | 0.001 | +0.0294 | −0.04 |
+| **L1, 0.05, 1–8** | **0.0244** (0.49 of the share; 0.5 asked for) | −0.0001 | 0.001 | +0.0244 | −0.40 |
+| TopK, none | – | −0.0153 | – | +0.0151 | – |
+| TopK, 0.15, 1–8 | 0.1554 | −0.0241 | −0.06 | +0.0070 | −0.05 |
+| TopK, 0.15, 33–40 | 0.1543 | +0.0048 | 0.13 | +0.0316 | 0.11 |
+
+The control misses its threshold in the weak planting, so that cell says nothing and the row "blind wherever we planted", which needs all five, is not granted. The paper says "hardly responds" and names the cell.
+
+*Correction to the design section above:* it speaks of the first 32 directions and of directions 33–64. The code, unchanged since the freeze, plants in **eight** directions, 1–8 or 33–40, as Y7 did.
+
+### Z6
+
+Held-out R², frozen codes, one initialisation; interval over answers; share = (two − one) / (transcoder − one), with the recorded dictionaries in brackets:
+
+| Cell | transcoder | one dictionary | two dictionaries | transcoder − two | share |
+|---|---|---|---|---|---|
+| 410m | 0.8483 | 0.8298 | 0.8545 (0.8566) | −0.0062 [−0.0085, −0.0044] | **1.33** (1.45) |
+| GPT-2-small | 0.8590 | 0.8448 | 0.8534 (0.8536) | +0.0056 [+0.0026, +0.0091] | **0.61** (0.62) |
+| 410m, new templates | 0.6620 | 0.6555 | 0.6952 (0.6783) | −0.0333 [−0.0458, −0.0222] | not used |
+
+The interval on new templates excludes zero, so that lead **stands**. The two-dictionary decoder gained there with a dictionary that had not seen the test prompts, the opposite of what a leak does; one fit each, not interpreted.
+
+Ridge, held out, second L1 dictionary against all earlier layers: 410m next to MLSAE +0.0257 [+0.0225, +0.0298] against +0.0330, share **0.78** (0.86); GPT-2-small next to res-jb +0.0177 [+0.0133, +0.0228] against +0.0209, share 0.84 (0.85).
+Y1 asked for 0.8 in all six pairs, so its first half no longer holds; its row was *partial* already. The TopK dictionary, and the L1 dictionaries where they are the layer's own codes, were not trained again and have seen the test prompts.

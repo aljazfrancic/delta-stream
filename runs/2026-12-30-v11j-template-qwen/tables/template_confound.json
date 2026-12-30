@@ -1,0 +1,45 @@
+{
+  "h5": "data/Qwen/Qwen2-0.5B/residual_stream.h5",
+  "n_templates": 89,
+  "n_test": 417,
+  "n_train": 1568,
+  "strict": true,
+  "strip": {
+    "0": {
+      "ar_deranged": [
+        0.3691757331372306,
+        0.3697387190228465,
+        0.37170908286366766
+      ],
+      "ar_real": 0.5285980003176393,
+      "ar_real_rank": 128,
+      "ar_residual": 0.4175374903234438,
+      "ar_residual_share_of_total": 0.20633952405950218,
+      "fold_r2_disjoint": 0.35005102195429283,
+      "fold_r2_seen": 0.4199006436666879,
+      "fold_retention": 0.8336520251494521,
+      "retention": 0.7003580126777886,
+      "template_r2": 0.5058179712205912,
+      "variance_share_of_raw": 1.0
+    },
+    "50": {
+      "ar_deranged": [
+        0.28204735825056193,
+        0.2814125359724039,
+        0.2835196234666054
+      ],
+      "ar_real": 0.4316157545409497,
+      "ar_real_rank": 128,
+      "ar_residual": 0.3596042413755144,
+      "ar_residual_share_of_total": 0.2019895148866753,
+      "fold_r2_disjoint": 0.25322404192488357,
+      "fold_r2_seen": 0.33142508064106624,
+      "fold_retention": 0.7640461048846376,
+      "retention": 0.6541153860261556,
+      "template_r2": 0.43830052138971,
+      "variance_share_of_raw": 0.633993533584306
+    }
+  },
+  "templates_in_several_classes": 0,
+  "usable": 26
+}

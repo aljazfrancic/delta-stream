@@ -1,0 +1,45 @@
+{
+  "h5": "data/pythia-160m-deduped/residual_stream.h5",
+  "n_templates": 67,
+  "n_test": 52,
+  "n_train": 248,
+  "strict": true,
+  "strip": {
+    "0": {
+      "ar_deranged": [
+        0.4976979464659804,
+        0.5080285053727633,
+        0.46291637270941177
+      ],
+      "ar_real": 0.9134547845701109,
+      "ar_real_rank": 128,
+      "ar_residual": 0.8642492801588807,
+      "ar_residual_share_of_total": 0.4042933248559552,
+      "fold_r2_disjoint": 0.5982592564805151,
+      "fold_r2_seen": 0.744304859020956,
+      "fold_retention": 0.8037825485479883,
+      "retention": 0.5359297651641388,
+      "template_r2": 0.532202879264613,
+      "variance_share_of_raw": 1.0
+    },
+    "50": {
+      "ar_deranged": [
+        0.5894486346674781,
+        0.5859997708005122,
+        0.5894604432724833
+      ],
+      "ar_real": 0.7129925833320412,
+      "ar_real_rank": 128,
+      "ar_residual": 0.3893936128727983,
+      "ar_residual_share_of_total": 0.1442467491818572,
+      "fold_r2_disjoint": 0.1604868726763825,
+      "fold_r2_seen": 0.4377051256115605,
+      "fold_retention": 0.3666552281108215,
+      "retention": 0.8251179091244273,
+      "template_r2": 0.6295605669603581,
+      "variance_share_of_raw": 0.18649099102256636
+    }
+  },
+  "templates_in_several_classes": 0,
+  "usable": 6
+}

@@ -1,0 +1,30 @@
+{
+  "cells": 43,
+  "centred": {
+    "exchanged": [
+      14,
+      10,
+      10
+    ],
+    "real": 43
+  },
+  "h5": "data/gpt2/residual_stream.h5",
+  "n_prompts": 881,
+  "n_templates": 15,
+  "raw": {
+    "exchanged": [
+      38,
+      39,
+      38
+    ],
+    "real": 43
+  },
+  "scaled": {
+    "exchanged": [
+      1,
+      0,
+      1
+    ],
+    "real": 43
+  }
+}

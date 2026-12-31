@@ -57,7 +57,7 @@ generic text, but kernels do not transfer across token positions (eleven of
 twelve transfers negative; \cref{sec:phase2:scope}), so every claim below is a claim
 about that regime.
 
-\paragraph{What we found.} The title asks whether cross-layer scores, which relate one layer's update to another's, show how updates travel through depth. The short answer is: hardly. The scores we registered, and the ones we added, mostly measure something else, and simple controls show what (\cref{tab:summary}). One of them, what each layer contributes inside a transcoder, does follow effects measured in the network. It shows that near layers matter more than far ones and which layers matter much overall, and not which layer matters to which.
+\paragraph{What we found.} The title asks whether cross-layer scores, which relate one layer's update to another's, show how updates travel through depth. The short answer is: hardly. The scores we registered, and the ones we added, mostly measure something else, and simple controls show what (\cref{tab:summary}). One of them, what each layer contributes inside a transcoder, does follow effects measured in the network. It shows that near layers matter more than far ones and, on three of the four networks where we measured, which layers matter much overall. On the primary model it does not show which layer matters to which; the other three are too small for us to tell.
 
 H1 passes both of its pre-registered nulls on the primary model and the
 scrambled one on five more. Untrained networks clear the scrambled null as well, so clearing it says that this is a stack of residual blocks, and nothing about what it learned. Post-hoc controls divide up
@@ -82,10 +82,10 @@ network shows a gain of the same size. A per-layer decoder with the SSM's number
 a cross-layer signal of the kind we were looking for. We planted one in several ways, and it moved the SSM's margin by at most 13\% of what a score on frozen codes gives for it.
 
 With the codes frozen the score can see such a signal, and a cross-layer transcoder that reads all earlier layers beats a per-layer
-decoder with the same number of parameters, by $0.016$--$0.019$ on three splits of the primary model and by $0.012$--$0.016$ on three of GPT-2-small. This is still no evidence that an update needs earlier layers. Next to the layer's own input the earlier codes add almost nothing, so what they do is mostly fill in what the codes of that input leave out. A second dictionary of the same layer does much of the same: when both decoders read one as well, $22\%$ and $48\%$ of the lead are left. On the primary model a ridge regression on the input itself scores $0.921$, more than any
+decoder with the same number of parameters, by $0.016$--$0.019$ on three splits of the primary model and by $0.012$--$0.016$ on three of GPT-2-small. This is still no evidence that an update needs earlier layers. Next to the layer's own input the earlier codes add almost nothing, so what they do is mostly fill in what the codes of that input leave out. A second dictionary of the same layer does much of the same: when both decoders read one as well, $22\%$ \CI{$13$}{$28$} and $48\%$ \CI{$32$}{$65$} of the lead are left (one split, one fit per decoder). On the primary model a ridge regression on the input itself scores $0.921$, more than any
 decoder we fit there.
 
-We then measured what such scores are taken to show (\cref{sec:evaluation:routes}). Exchange what one block wrote between two prompts, run a later block again, and its update changes: earlier writes do matter, the nearer ones more. On four models the transcoder's contributions have a rank correlation of $0.79$--$0.95$ with these effects, and the distance between the two layers, by itself, one of $0.75$--$0.89$. The transcoder is ahead of distance on two of the four and level on the others. It is ahead on an untrained network as well. The SSM and two regressions are behind distance more often than not. Take distance and the overall weight of each layer out, and the transcoder's agreement cannot be told from zero on any of the four.
+We then measured what such scores are taken to show (\cref{sec:evaluation:routes}). Exchange what one block wrote between two prompts, run a later block again with everything in between held fixed, and its update changes: earlier writes do matter, the nearer ones more. On four models the transcoder's contributions have a rank correlation of $0.79$--$0.95$ with these direct effects, and the distance between the two layers, by itself, one of $0.75$--$0.89$. The transcoder is ahead of distance on two of the four and level on the others. It is ahead on an untrained network as well, and on none of the four when the blocks in between are allowed to pass the change on. The SSM and two regressions are behind distance more often than not. Take out distance and the overall weight of each layer, and on the primary model the transcoder's agreement is gone, as far as we can detect ($-0.04$ \CI{$-0.24$}{$+0.16$}). The other three networks have $55$ pairs of layers each, too few to tell.
 
 At matched dimension the state decodes the recalled answer at mid-depth better than
 PCA summaries of the codes it is built from, and still does once a look-ahead in
@@ -120,9 +120,9 @@ better decomposition tool, or as evidence that layers propagate through a small 
     \addlinespace
     A cross-layer state beats a per-layer decoder of its rank, $+0.046$ (\cref{sec:evaluation:gate3}) & a state passes information on & equal output dimensions; scrambled layers; an untrained network; a planted signal & nothing; 49--84\%; as much; the score hardly responds to it \\
     \addlinespace
-    A transcoder beats a per-layer decoder of its rank, $+0.059$ (\cref{sec:evaluation:clt}) & a layer needs what earlier layers hold & equal size; a second dictionary of the same layer for both & $0.012$--$0.019$ on two models; 22\% and 48\% of that \\
+    A transcoder beats a per-layer decoder of its rank, $+0.059$ (\cref{sec:evaluation:clt}) & a layer needs what earlier layers hold & equal size; a second dictionary of the same layer for both & $0.012$--$0.019$ on two models; 22\% and 48\% of that on one split \\
     \addlinespace
-    A transcoder's contributions from each layer to each other (\cref{sec:evaluation:routes}) & this is a map of what goes where & direct effects measured in four networks, against distance & as good as distance or better, on an untrained network too; nothing we can tell from zero about single pairs \\
+    A transcoder's contributions from each layer to each other (\cref{sec:evaluation:routes}) & this is a map of what goes where & direct effects measured in four networks, against distance & as good as distance or better, on an untrained network too; about single pairs nothing detectable on the primary model, no answer on three smaller ones \\
     \addlinespace
     The state decodes the answer better than PCA of its codes, $+0.10$ and $+0.12$ (\cref{sec:evaluation:probe}) & the state holds the fact & the per-layer decoder's own projection; new templates & no lead over the projection; $+0.04$ on new templates, not separated from zero \\
     \bottomrule
@@ -134,7 +134,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
   \item A set of controls for scores that relate one layer's update to another's, with what each one removes here: an untrained network, prompts exchanged within a template, a per-layer decoder of the same size and of the same output
     dimensions, scrambled layers, a second dictionary of the same layer, a regression on the layer's input, and a planted signal
     (\cref{sec:phase1,sec:phase2,sec:evaluation}).
-  \item A comparison of four such scores with direct effects measured in four networks. A transcoder's contributions follow them as well as the distance between the layers does, or better. Beyond distance and the overall weight of each layer, their agreement cannot be told from zero on any of the four (\cref{sec:evaluation:routes}).
+  \item A comparison of four such scores with direct effects measured in four networks. A transcoder's contributions follow them as well as the distance between the layers does, or better, and not better when the total effect is measured instead. Beyond distance and the overall weight of each layer, we detect no agreement of the transcoder on the primary model, and three 12-layer networks have too few pairs of layers to decide (\cref{sec:evaluation:routes}).
   \item A pre-registered, gate-structured characterisation of residual-update
     dynamics on six models from three families. H1 holds above its nulls and H2 fails, and untrained networks give both outcomes too. What training strengthens is a
     smaller, within-template part of H1 (\cref{sec:phase1,sec:phase2}).
@@ -143,7 +143,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
     rank on every model, dictionary and split we tried at the operating point, and the gain is what a second set of
     output dimensions is worth (\cref{sec:decomposition,sec:evaluation:gate3}).
   \item An account of what a cross-layer transcoder gains on frozen codes. On the primary model, 71\% of its gain over
-    a per-layer decoder of its rank is width. The rest holds on three splits of each of two models, and on new templates. It shrinks to $22\%$ and $48\%$ when both decoders also read a second dictionary of the same layer (\cref{sec:evaluation:ceilings,sec:evaluation:clt}).
+    a per-layer decoder of its rank is width. The rest holds on three splits of each of two models, and on new templates. On the split where we tried it, it shrinks to $22\%$ and $48\%$ when both decoders also read a second dictionary of the same layer (\cref{sec:evaluation:ceilings,sec:evaluation:clt}).
   \item A probing result: compressions of the
     codes trained to reconstruct $\Delta$ keep answer-identity information
     that PCA of the same codes discards, at least on prompt templates the probe has seen, and the cross-layer state keeps no

@@ -10,8 +10,8 @@ carry $t$ intervals over the eight candidate features, which are the
 independent unit there. Test prompts are not independent either: the 311 share
 94 answers, one of them 33 times, which leaves about 31 effective clusters, and 58 templates (25).
 Where a claim could turn on it we resample answers instead of prompts
-(\emph{answer-clustered} intervals) and say so; resampling templates changes no interval in
-\cref{sec:evaluation:gate3} by more than $0.001$. Several supporting numbers --- the T1--T5 battery, the sublayer split, the Qwen full-depth contrast --- carry no interval at all. Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. Each post-hoc check had a decision rule that was committed before its runs. The text says what was measured, and \cref{tab:confounds,tab:attribution,tab:reference,tab:alignment} list the rules with their outcomes, including those that came out ``partial''. \Cref{app:operating} tabulates every operating
+(\emph{answer-clustered} intervals) and say so. On this split, resampling templates instead moves the ends of the intervals in
+\cref{sec:evaluation:gate3} by less than $0.001$, and by up to $0.003$ for the untrained network. Several supporting numbers --- the T1--T5 battery, the sublayer split, the Qwen full-depth contrast --- carry no interval at all. Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. The checks of \cref{app:dictseeds,app:checks,app:protocol,app:bias,app:confounds,app:attribution,app:reference,app:alignment} had decision rules that were committed before their runs. Some numbers were added to them without a rule. The text says so where a claim uses them, and the memos in the repository name them all. The post-hoc analyses of version~1.0 had no rules (\cref{app:prereg}). The text says what was measured, and \cref{tab:checks,tab:protocol,tab:confounds,tab:attribution,tab:reference,tab:alignment} list the rules with their outcomes, including those that came out ``partial''. \Cref{app:operating} tabulates every operating
 point and which claim uses which. A ``seed'' with no further qualification
 is the seed of an SSM fit over a fixed dictionary; a dictionary's training seed is always named as such
 (\cref{sec:evaluation:stability,app:dictseeds}). For the reconstruction gaps that seed sets the
@@ -57,7 +57,7 @@ each update into the 32 output dimensions of $D_\ell$. The SSM writes into those
 the SSM with $C_\ell$ and $D_\ell$ sharing one output factor (post hoc, with the reading rule committed first; \cref{app:confounds}). The state path is as before, but it has to write where the per-layer decoder writes. Over the MLSAE
 dictionary this tied SSM scores $0.828$, $0.829$ and $0.826$ in the three fits. The per-layer decoder scores $0.830$, $0.830$ and
 $0.827$, the untied SSM $0.876$, $0.872$ and $0.867$. Over the L1 dictionary the three are $0.839$, $0.839$ and
-$0.880$ (\cref{fig:outdim}, left). Between $-3\%$ and $0\%$ of the gain is left, and none of it at any single layer: \textbf{the equal-rank gain is what a second set of 32 output dimensions is
+$0.880$ (\cref{fig:outdim}, left). Between $-3\%$ and $0\%$ of the gain is left, and at most $0.001$ at any single layer: \textbf{the equal-rank gain is what a second set of 32 output dimensions is
 worth, and not evidence for a cross-layer state}. 
 
 Could this control have come out otherwise? Hardly. We planted a signal that only earlier layers carry in data whose layers are otherwise unlinked, in five ways: over L1 and TopK codes, in the leading or in later directions of the updates, and at $0.15$ or $0.05$ of their variance
@@ -68,7 +68,7 @@ that layers are unlinked. What we say about the state itself rests on the frozen
 
 A second control cuts the link between layers instead. Codes and updates are permuted together across examples, with a new permutation at
 every depth, so each layer keeps its own regression problem and nothing connects one to the next. The SSM still beats the per-layer decoder, by
-$+0.032$ \CI{$+0.030$}{$+0.033$} (MLSAE) and $+0.034$ \CI{$+0.033$}{$+0.035$} (L1), which is 69\% and 84\% of the real gain. The MLSAE fit diverged after its sixth outer iteration and is read there. A second one, with another scramble and other initial weights, diverged as well,
+$+0.032$ \CI{$+0.030$}{$+0.033$} (MLSAE) and $+0.034$ \CI{$+0.033$}{$+0.035$} (L1), which is 69\% and 84\% of the real gain. The MLSAE fit diverged after its sixth outer iteration and is read there. A second one, with another scramble and other initial weights (added without a rule), diverged as well,
 is read at its fifth, and keeps 49\%. How much of the shortfall is the early stop depends on how the real pair is stopped. With both real decoders read at
 the scrambled SSM's iteration, 85\% and 65\% of the gain is left in the two fits. With only the real SSM read there, and the per-layer decoders run to the end as they were on the
 scrambled layers, it is 98\% and 81\%. A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
@@ -99,7 +99,7 @@ rank 64 (4.02M) has as many parameters and as many output dimensions, and the ga
 fits on the MLSAE dictionary the SSM's margin is
 $+0.0039$, $-0.0076$ and $-0.0031$. Each interval excludes zero and the sign changes between
 fits. The fits differ in their train/test split and in their initial weights, and it is the split that matters: two more initialisations on the first fit's split give
-$+0.0044$ and $+0.0027$ (post hoc, \cref{app:confounds}). Which of the two decoders is ahead, by under $0.01$, depends on which prompts are held out. Over
+$+0.0044$ and $+0.0027$ (post hoc and without a rule, \cref{app:confounds}). Which of the two decoders is ahead, by under $0.01$, depends on which prompts are held out. Over
 the L1 dictionary the wider per-layer decoder is ahead, on Pythia-160m it is
 ahead in all three fits, and over the trained TopK dictionary it is slightly
 behind. Solving the held-out codes helps the SSM on one dictionary
@@ -111,10 +111,10 @@ zero on both dictionaries. No entry reaches
 a third of the matched-rank gain.
 
 \paragraph{Across models, and without training.} The equal-rank gain rises along the Pythia line, $+0.007$, $+0.020$ and $+0.043$ at 6, 12 and 24 layers (three fits each). But GPT-2-small and the Qwen2 prefix gain as much with
-12 layers ($+0.048$, $+0.045$) as Pythia does with 24, so depth does not set it, and against a per-layer decoder of the same size no mean is above zero on any model. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains $+0.048$ at the operating point and the
+12 layers ($+0.048$, $+0.045$) as Pythia does with 24, so depth does not set it, and against a per-layer decoder of the same size no mean over three splits is above zero on any model. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains $+0.048$ at the operating point and the
 trained one $+0.040$. On GPT-2-small the untrained network gains three times as much ($+0.105$ against $+0.035$). The size of the gain is thus no evidence of something learned. \Cref{sec:evaluation:depth} has the series, its confounds and the other penalties.
 
-\paragraph{With solved codes.} The protocol stops the held-out codes after 100 steps. Solving them keeps the gap at equal penalty ($+0.043$ and $+0.034$), but the SSM then uses about $1.6\times$ as many active latents. At the per-layer decoder's own sparsity the
+\paragraph{With solved codes.} The protocol stops the held-out codes after 100 steps. Solving them keeps the gap at equal penalty ($+0.043$ and $+0.034$), but the SSM then uses $1.7$ and $1.5$ times as many active latents. At the per-layer decoder's own sparsity the
 difference is $0.000$ over the MLSAE and $-0.032$ over the L1 dictionary (\cref{app:solver}, \cref{fig:pareto}).
 
 \paragraph{The score does not depend on which feature is which.}
@@ -134,7 +134,7 @@ under the penalty, and not whether the SAE's features predict the update}. This 
   the same size: held-out $\Rsq$ of the SSM minus that of the per-layer
   decoder, at $\lambda_{L1}{=}1$ under the re-inference protocol. Sizes are for
   \pythia{}. Intervals resample answers, and on the template-disjoint splits templates (17 are held out, and four of them supply 73\% of the test prompts); ``three fits'' rows are mean$\pm$sd over three splits with one
-  initialisation each.}
+  initialisation each. The row with three initialisations was added without a rule.}
   \label{tab:gaps}
   \setlength{\tabcolsep}{5pt}
   \begin{tabular}{lll}
@@ -190,8 +190,8 @@ $\vl$ itself the earlier codes add $0.001$. That remainder is at most $15\%$ of 
 \begin{table}[t]
   \centering
   \footnotesize
-  \caption{Linear baselines for the update, held-out $\Rsq$ by ridge regression, no optimiser. ``Lookup'': the template's mean update. ``Own'': from the layer's own codes. The columns with a sign are what is added
-  to the one before them: the codes of all earlier layers, a second dictionary trained on the \emph{same} layer, and, next to the layer's input $\vl$, again the codes of all earlier layers. $^*$The TopK dictionary was trained on all prompts, the test prompts included, as were the L1 codes in the ``trained L1'' rows.}
+  \caption{Linear baselines for the update, held-out $\Rsq$ by ridge regression, no optimiser. ``Lookup'': the template's mean update. ``Own'': from the layer's own codes. The columns with a sign are gains over ``own''
+  from adding the codes of all earlier layers, or instead a second dictionary trained on the \emph{same} layer, and the gain over $\vl$ from adding the codes of all earlier layers to the layer's input. $^*$The TopK dictionary was trained on all prompts, the test prompts included, as were the L1 codes in the ``trained L1'' rows.}
   \label{tab:ceilings}
   \setlength{\tabcolsep}{1.5pt}
   \begin{tabular}{@{}lcccccc@{}}
@@ -256,7 +256,7 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
     two reach about $0.926$. On Qwen2 a spike in the first fit had decided the penalty the refits use; at the penalty without it
     the two refits give $-0.026$ and $-0.024$. With the learning rate taken
     to zero no fit spikes, and three fits of the primary model give $-0.040$ each time (\CI{$-0.041$}{$-0.040$}; descriptive, planned after the row above was known). We read this as a CLT lead that single fits can lose to the optimiser.
-    \item \textbf{Equal size: the CLT is ahead of a per-layer decoder, and most of its lead goes once both also read a second dictionary of the same layer.} We gave a
+    \item \textbf{Equal size: the CLT is ahead of a per-layer decoder, and much of its lead goes once both also read a second dictionary of the same layer.} We gave a
     per-layer decoder the CLT's number of parameters and no cross-layer path (rank 312 on the primary model; learning rate taken to zero; post hoc, \cref{app:attribution,app:alignment}). Width alone makes up 71\% of what the CLT
     gains over the rank-32 per-layer decoder. The rest is there on every split we tried. With penalties chosen on held-out training prompts, the CLT is ahead by $0.016$--$0.019$ on three splits of the primary model and by $0.012$--$0.016$ on three of
     GPT-2-small, and all six answer-clustered intervals are above zero (\cref{tab:cltsize}). On templates the decoders were not fit on it is ahead by $+0.018$ \CI{$+0.004$}{$+0.035$}, over three splits of the primary model and with templates resampled.
@@ -267,7 +267,7 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
 
     None of this is evidence that an update needs earlier layers. Next to $\vl$ itself earlier codes add almost nothing, so they mostly stand in for what the codes of $\vl$ miss
     (\cref{sec:evaluation:ceilings}), and a better description of $\vl$ should do some of the same. A \emph{second dictionary of the layer} is such a description. The one the CLT reads is public. We trained the second one on the prompts of our task, without the test prompts (\cref{app:reference}), so it differs from the first in training data as well as
-    in kind. When the CLT and the per-layer decoder of its size both read the two dictionaries, the CLT's lead falls to $+0.004$ and $+0.007$, which is 22\% and 48\% of what it was. It stays above zero on both models.
+    in kind. When the CLT and the per-layer decoder of its size both read the two dictionaries, the CLT's lead falls to $+0.004$ and $+0.007$, which is 22\% \CI{13}{28} and 48\% \CI{32}{65} of what it was (recorded split, one fit per arm, answers resampled). It stays above zero on both models. On GPT-2-small the interval leaves open whether more or less than half is gone.
 
     Which addition is worth more to a decoder, the second dictionary or the earlier layers? That depends on which dictionary comes second (\cref{tab:cltsize}). With the public one first, the second dictionary recovers 133\% of the CLT's lead on the primary model and 62\% on GPT-2-small (151\% and 74\% on a second split). With the roles exchanged the shares are 98\% and 237\%. We therefore do not credit the difference between 133\% and 62\% to the models. In three of the four cases the second dictionary is worth as much as the earlier layers or more.
 
@@ -295,8 +295,8 @@ Pythia-70m, where the two are level (\cref{sec:evaluation:depth}). On the primar
 $+0.024$ \CI{$+0.020$}{$+0.029$} and the CLT
 $+0.059$ \CI{$+0.050$}{$+0.069$}, so a first-order state recovers
 41\% of what a free decoder for every layer pair gains, at a fifth of
-the parameters (4.0M against 19.5M). Over all our rank-32 fits of that model the share is 37--44\%,
-lowest with the learning rate taken to zero. It is 53\% on Pythia-160m, 52\% on GPT-2-small and
+the parameters (4.0M against 19.5M). With the best penalty of the grid it is 44\%, with the learning rate taken to zero 37\%, and with only 300
+training prompts 50\%. The share is 53\% on Pythia-160m, 52\% on GPT-2-small and
 79\% on the Qwen2 prefix; on Pythia-70m the CLT's own gain is only
 $+0.010$ \CI{$+0.006$}{$+0.013$} and the SSM recovers none of it. The share does not measure what propagation is worth: a per-layer
 decoder of the SSM's size recovers 47\% of the same gain with no cross-layer path,
@@ -369,28 +369,37 @@ A direct effect says how sensitive a block is to one exchange. It is not a share
 query token gives $0.79$. The input with one write exchanged is also a state that the network may never reach on its own. We use the effects to rank pairs of layers, and for nothing else.
 
 \paragraph{The scores.} Four scores give a number to every pair of layers, all within templates: the $\Rsq$ of $\Dl$ from $\Delta_j$ alone, what $\Delta_j$ adds to all other earlier updates, and the variance of what the codes of a layer contribute to the prediction at $\ell$, in the CLT and in the
-SSM of \cref{sec:evaluation:clt}. The codes of layer $j$ describe the state that \emph{enters} block $j$. They contain what block $j-1$ wrote, and nothing of what block $j$ writes. What a decoder takes from them is therefore set beside the direct effect of block $j-1$, and the first pairs that can be compared are two layers apart.
-We compare rank correlations with those of the distance $\ell - j$ on the same pairs. Then we take an effect of the source layer, of the target layer and of their distance out of both maps and ask what is left of the agreement. Each map is the mean of three fits (\cref{app:alignment}).
+SSM of \cref{sec:evaluation:clt}. The codes of layer $j$ describe the state that \emph{enters} block $j$. The last write in that state is block $j-1$'s, and block $j$'s own is not in it. What a decoder takes from the codes of layer $j$ is therefore set beside the direct effect of block $j-1$. The first pairs that can be compared are then two layers apart. For the block
+right before $\ell$ the matching term would be what $\ell$'s \emph{own} codes contribute, which a decoder without any path between layers has as well, so it says nothing about a cross-layer score. (Adding those pairs leaves both decoders on the same side of distance on all four networks, \cref{app:alignment}.)
+We compare rank correlations with those of the distance $\ell - j$ on the same pairs. Then we ask what agreement is left when effects of the distance are taken out of both maps, and when effects of the source layer and of the target layer are taken out too. Each map is the mean of three fits, that of an untrained network one fit. Intervals treat target layers as the units (\cref{app:alignment}).
 
-\paragraph{The transcoder follows the network, about as well as distance does or better.} The CLT's contributions reach a rank correlation of $0.86$ on \pythia{}, $0.87$ on GPT-2-small, $0.95$ on Pythia-160m and $0.79$ on the Qwen2 prefix. Distance reaches $0.79$, $0.89$, $0.82$ and $0.75$. The CLT is ahead of distance on the two
-Pythia models ($+0.07$ \CI{$+0.03$}{$+0.11$} and $+0.13$ \CI{$+0.07$}{$+0.19$}) and level with it on the other two (\cref{fig:routes}D). The SSM is ahead on the Qwen2 prefix, level on Pythia-160m and behind on \pythia{} and GPT-2-small. The two regressions are behind on three models; on the Qwen2 prefix one of them is ahead and one level.
-Agreement of this kind is not learned by the network. On an untrained copy of \pythia{} the CLT reaches $0.89$ and distance $0.80$.
+\paragraph{The transcoder follows the direct effects as well as distance does, or better.} The CLT's contributions reach a rank correlation of $0.86$ on \pythia{}, $0.87$ on GPT-2-small, $0.95$ on Pythia-160m and $0.79$ on the Qwen2 prefix. Distance reaches $0.79$, $0.89$, $0.82$ and $0.75$. The CLT is ahead of distance on the two
+Pythia models ($+0.07$ \CI{$+0.03$}{$+0.11$} and $+0.13$ \CI{$+0.07$}{$+0.19$}) and level with it on the other two (\cref{fig:routes}D). The SSM is ahead on the Qwen2 prefix, level on Pythia-160m and behind on \pythia{} and GPT-2-small. The two regressions are behind on three models. On the Qwen2 prefix one of them has the best agreement of any score on that network: the $\Rsq$ of one lag
+reaches $0.96$ against $0.81$ for distance on its pairs ($+0.15$ \CI{$+0.06$}{$+0.24$}).
+Agreement of this kind does not need training. On an untrained copy of \pythia{} the CLT reaches $0.89$ and distance $0.80$.
 
-\paragraph{Which pairs, it does not tell.} Beyond source, target and distance, the CLT's agreement with the direct effects is $-0.04$, $+0.03$, $+0.29$ and $+0.09$ on the four models, and every interval includes zero (\cref{fig:routes}E). The SSM's is $-0.12$, $+0.29$, $+0.13$ and $-0.42$. We had asked for $0.4$ on all four to say that a score finds the routes, and for at most $0.2$ on all four to say that it holds nothing beyond
-distance, so the verdict for both is \emph{partial}. The fits are not to blame: beyond the margins, three fits of one map agree with one another at $0.90$--$0.96$ for the CLT and at $0.69$--$0.76$ for the SSM. What the transcoder adds to distance is thus how much a layer sends and receives over all its pairs, and not which layer sends to which.
+The lead over distance belongs to the direct effect. Let every block after $j$ run on with the changed state, so that blocks in between pass the change on, and measure the \emph{total effect} at $\ell$. Distance alone then reaches $0.80$--$0.92$, and the CLT is ahead of it on none of the four ($+0.01$, $-0.01$, $-0.14$, $+0.01$). With the direct effect of a write exchanged at all positions, not
+only at the query, the CLT is ahead on the two Pythia models and just ahead on the Qwen2 prefix (\cref{tab:maps}). The codes of layer $j$ also hold all writes before the last one. With the whole state entering block $j$ exchanged instead of that one write, the CLT stands to distance as before on all four networks, with smaller leads where it is ahead.
 
-There are hints of more. With the write exchanged at all positions, or with the total effect as the reference, the CLT keeps $+0.23$ and $+0.24$ beyond the margins on \pythia{}, with intervals above zero, and nothing we can tell from zero on the other three. The two regressions keep $+0.27$ to $+0.65$ on all four models when the write is exchanged at all positions, all intervals above zero.
-That is one of three references, and we had set no rule for it.
+\paragraph{On three of four models it also shows which layers weigh much.} With distance alone taken out of both maps, the CLT's agreement with the direct effects is $+0.46$ \CI{$+0.36$}{$+0.56$} on \pythia{}, $+0.74$ \CI{$+0.51$}{$+0.88$} on Pythia-160m and $+0.46$ \CI{$+0.17$}{$+0.67$} on the Qwen2 prefix, and $+0.64$ on the untrained \pythia{}. On GPT-2-small it is $+0.08$ \CI{$-0.29$}{$+0.43$}, so there we see
+nothing beyond distance. The SSM's is $+0.48$ on the Qwen2 prefix, but $-0.37$ on \pythia{} and $-0.59$ on GPT-2-small, all three with intervals that exclude zero: on those two models it gives more weight to layers that matter less.
 
-Two limits belong to this. Departures from the margins are small to begin with: source, target and distance leave $0.4$--$1.3\%$ of the variance of the ranked map of direct effects, so on these prompts there is little else for a score to find, and on the three 12-layer networks only a strong agreement could be told from none.
+\paragraph{Which pairs matter, it does not show on the primary model, and three networks are too short to say.} With the effects of source and target taken out as well, only departures of single pairs are left. On \pythia{} the CLT's agreement on them is $-0.04$ \CI{$-0.24$}{$+0.16$} (\cref{fig:routes}E). We had asked for at least $0.4$ to say that a score finds the routes, and the interval excludes that. On the three 12-layer networks the values are $+0.03$, $+0.29$ and $+0.09$, with
+intervals that reach from below $-0.3$ to above $+0.7$. Those networks have 55 pairs each. On synthetic maps of that size an agreement of $0.4$ is told from zero in $13\%$ of cases and one of $0.8$ in $64\%$, so these three decide nothing. The SSM's values are $-0.12$, $+0.29$, $+0.13$ and $-0.42$, and every interval includes zero. By the row fixed in advance the verdict for both decoders is \emph{partial}.
+The fits are not to blame: beyond the margins, three fits of one map agree with one another at $0.90$--$0.96$ for the CLT and at $0.69$--$0.76$ for the SSM.
+
+There are hints of more, for the two regressions. On \pythia{} what $\Delta_j$ adds to all other updates keeps $+0.26$ \CI{$+0.05$}{$+0.45$} beyond the margins. When the write is exchanged at all positions it keeps $+0.52$ \CI{$+0.37$}{$+0.65$}, and one lag keeps $+0.65$ \CI{$+0.39$}{$+0.81$}. One lag also stays above zero, if barely, on GPT-2-small and Pythia-160m ($+0.48$ \CI{$+0.02$}{$+0.78$} and $+0.42$
+\CI{$+0.04$}{$+0.69$}), and not on the Qwen2 prefix. We had set no rule for these comparisons, they are a few among many (\cref{tab:beyond}), and the same score is far behind distance on all three models, so we do not build on them.
+
+Two limits belong to this. Departures from the margins are small to begin with: on the pairs compared here, source, target and distance leave $0.3$--$0.7\%$ of the variance of the ranked direct effects, so on these prompts there is little else for a score to find. (Distance alone leaves $20$--$41\%$.)
 And we compared pairs of \emph{layers}. Whether the edges between single features in a transcoder's attribution graph are right is a different question, and these numbers do not answer it.
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includesvg[width=\linewidth]{fig19_direct_effects}
   \caption{What layers pass on, measured in the network, and what the scores say. \emph{A}: share of the variance of $\Dl$ that is set by the states at other positions, with the state at the query held fixed. \emph{B}: direct effect of the write of block $j$ on
-  block $\ell$ at the query token (\pythia{}; colour is the rank over the pairs). \emph{C}: the variance that the codes which first contain that write, those of layer $j+1$, contribute to the rank-32 CLT's prediction at $\ell$. \emph{D}: rank correlation of a map with the direct effects, minus that of distance on the same pairs.
-  \emph{E}: agreement with the direct effects after effects of source, target and distance are taken out of both maps; dotted, the $0.4$ asked for; open markers, the agreement of three fits of a map with one another. Bars are 95\% intervals over target layers.}
+  block $\ell$ at the query token (\pythia{}; colour is the rank over the pairs). \emph{C}: the variance that the codes which first contain that write, those of layer $j+1$, contribute to the rank-32 CLT's prediction at $\ell$. \emph{D}: rank correlation of four scores with the direct effects, minus that of distance on the same pairs.
+  \emph{E}: agreement with the direct effects after effects of source, target and distance are taken out of both maps; dotted, the $0.4$ asked for; open markers, the agreement of three fits of a decoder's map with one another. Bars are 95\% intervals with target layers as units, in \emph{D} a bootstrap and in \emph{E} a jackknife that estimates the effects again each time (\cref{app:alignment}).}
   \label{fig:routes}
 \end{figure}
 
@@ -446,14 +455,14 @@ reaches $0.20$ (largest $+0.124$). Over the L1 dictionary five of the six do, up
 contributions to the updates}.
 
 These latents do not hold the fact, though. The six L1 candidates are active on every one of the 1{,}555 prompts at nearly the same strength (coefficient of variation
-$0.08$--$0.19$), and each holds 67--87\% of the squared norm of the state. We checked this after seeing the result. Setting the latent to its
+$0.08$--$0.19$), and each holds 67--87\% of the squared norm of the state. We checked this after seeing the result, without a rule. Setting the latent to its
 mean over all prompts, instead of to zero, costs at most $0.024$, and removing the same amount along a random direction does 31--80\% of the
 damage. The answer needs a component that all prompts share. Over the MLSAE dictionary the one sizeable drop is no larger
 than a random direction's of the same size ($+0.148$), and five of the six candidates are active on at least 90\% of prompts. That is a limit of
 the screen itself: it picked features that are nearly always on, which cannot tell one fact from another.
 
 \paragraph{Features that differ between prompts.}
-We therefore screened again (post hoc, \cref{app:attribution}), among refit-stable latents that fire on at least 100 and at most half of the prompts: the twelve purest per dictionary, all of purity 1.00, which fire on 15--49\% of prompts.
+We therefore screened again (post hoc, \cref{app:attribution}), among refit-stable latents that fire on at least 100 and at most half of the prompts: the twelve purest per dictionary, all of purity 1.00, which fire on 15--48\% of prompts.
 \textbf{No contribution to the updates reaches $0.20$} (0 of 24). Over the MLSAE dictionary the mean drops lie between $-0.035$ and $+0.015$. Over the L1 one they lie between $-0.096$ and
 $+0.137$, and there the test has little room: the prompts of ten of the twelve candidates are answered with a mean probability of $0.20$--$0.27$. Relative to that probability the largest drops are $46\%$, $39\%$ and
 $37\%$. Two of these three narrowly exceed the 95th percentile over ten random features of similar mass, and one does not. So the null extends to features that vary, firmly over the MLSAE
@@ -562,7 +571,7 @@ linear, the state, the feedthrough image and the prefix PCA are all
 trained to reconstruct $\Delta$, cross-layer or per-layer, keep
 answer-identity information that the variance-optimal compression discards,
 and the cross-layer state keeps no more of it than the per-layer one. On templates new to the probe the per-layer projection is clearly
-ahead of the state (whole-trajectory codes, state minus projection $-0.083$ \CI{$-0.136$}{$-0.036$} and $-0.097$ \CI{$-0.141$}{$-0.058$}, templates resampled).
+ahead of the state (whole-trajectory codes, state minus projection $-0.083$ \CI{$-0.136$}{$-0.036$} and $-0.096$ \CI{$-0.141$}{$-0.058$}, templates resampled).
 
 Scope: peak decoding reaches $0.80$/$0.82$ top-1 for the depth-causal state
 from 32 dimensions, but with 205
@@ -588,7 +597,7 @@ recall is assembled.
   8--15, prompts resampled. Thin lines: codes fit to each example's
   whole trajectory; the state then jumps at $\ell{=}17$ by looking ahead to that
   layer's write, and the feedthrough's image of the current code keeps pace
-  with it. The raw stream (grey) leads at every depth band
+  with it. The raw stream (grey) is ahead of the depth-causal state (blue) at every depth band
   (\cref{sec:evaluation:probe,app:checks}).}
   \label{fig:probe}
 \end{figure}

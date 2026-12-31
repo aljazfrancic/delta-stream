@@ -104,7 +104,7 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
 kernels are specific to a relation class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
 SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
@@ -124,9 +124,10 @@ collection):
    test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. On raw updates one
    lag suffices (k\*≈1); the extra lags that help within templates stand in for the layer's input.
 3. **Neither cross-layer model shows which layers matter to which.** Measured directly, by exchanging what one
-   layer wrote between two prompts and running a later layer again, earlier writes do matter, the nearer ones more. A transcoder's contributions follow these effects as well as the
-   distance between the layers does, or better (rank correlation 0.79 to 0.95 on four models, against 0.75 to 0.89), on an untrained network too. Once distance and the overall
-   weight of each layer are taken out, its agreement cannot be told from zero on any of the four. The state-space
+   layer wrote between two prompts and running a later layer again, earlier writes do matter, the nearer ones more. A transcoder's contributions follow these direct effects as well as the
+   distance between the layers does, or better (rank correlation 0.79 to 0.95 on four models, against 0.75 to 0.89), on an untrained network too. When the blocks in between may pass the
+   change on, they are no better than distance on any of the four. With distance and the overall weight of each layer taken out, no agreement is detectable on
+   Pythia-410m, and the three 12-layer networks have too few pairs of layers to decide. The state-space
    model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
    (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the
    per-layer decoder's output dimensions, 49% to 84% of it is still there with the layers scrambled across
@@ -135,7 +136,7 @@ collection):
    of the SSM at every rank and training-set size tried (by 0.033 to 0.040 at rank 32; over refits the
    two are separated on three of five models, and on the primary one only when the optimiser's spikes are removed), and beats a
    per-layer decoder of its own size by +0.016 to +0.019 (Pythia-410m) and +0.012 to +0.016 (GPT-2-small), over three splits each. When both also read a
-   second dictionary of the *same* layer, 22% and 48% of that lead are left. On Pythia-410m a ridge regression on the layer's input (0.921) beats every decoder fit there. The state
+   second dictionary of the *same* layer, 22% [13, 28] and 48% [32, 65] of that lead are left (one split). On Pythia-410m a ridge regression on the layer's input (0.921) beats every decoder fit there. The state
    decodes the recalled answer better than PCA of its own codes at mid-depth, reliably so only on
    templates the probe has seen, and no better than the per-layer feedthrough's projection of them.
 4. **The causal test returns a null for single features.** Removing any one feature's contribution to the

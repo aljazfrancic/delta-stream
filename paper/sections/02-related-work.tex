@@ -98,7 +98,9 @@ That components of different layers communicate through the residual stream is n
 Path patching \citep{wang2023ioi,goldowskydill2023path} measures an interaction itself: what one component sends to another is replaced by what it sends on a different input, and
 everything else stays as it was. The direct effects of \cref{sec:evaluation:routes} are path patching between whole blocks, with the update of the receiving block as the outcome in place of the model's answer.
 Checking a transcoder against interventions is not new either: \citet{ameisen2025circuit} perturb features to validate the edges of their attribution graphs, and report deviations.
-What we add is a comparison over all pairs of layers between such effects and scores computed from activations, next to a baseline that knows nothing but the distance.
+Nor is it new to doubt that a transcoder takes the network's own route. \citet{olah2025faithfulness} gives a toy model in which a transcoder matches the outputs by another mechanism. \citet{lange2026unfaithful} show, on a small network whose computation is known, that a sparse cross-layer transcoder can rewrite
+a route through several layers as a sum of direct ones, and report first signs of it in language models. They train the transcoder and follow single circuits. We keep the dictionaries frozen and ask the question layer by layer: over all pairs of layers, do a decoder's contributions, and scores computed from activations, agree with
+measured direct effects better than the mere distance between the layers does?
 The scores we test are regressions and decoder contributions, not composition scores, and our results say nothing about those. Nor do we claim that others read these particular scores as maps of
 communication. We had set out to read them that way ourselves.
 

@@ -31,28 +31,34 @@ def align(contributions: pd.DataFrame) -> pd.DataFrame:
     return t[t["source"] >= 0].reset_index(drop=True)
 
 
-def against_distance(score, effect, source, target, *, n_boot: int = 4000, seed: int = 0) -> dict:
-    """Rank correlation of a score with the measured effects, minus that of ``−(target − source)``
-    on the same pairs. The interval resamples target layers."""
-    score, effect, source, target = (np.asarray(v) for v in (score, effect, source, target))
-    near = source - target
+def against(score, other, effect, target, *, n_boot: int = 4000, seed: int = 0) -> dict:
+    """Rank correlation of a score with the measured effects, minus that of another predictor on
+    the same pairs. The interval resamples target layers."""
+    score, other, effect, target = (np.asarray(v) for v in (score, other, effect, target))
 
     def both(i):
         r = stats.rankdata(effect[i])
-        return [np.corrcoef(stats.rankdata(x[i]), r)[0, 1] for x in (score, near)]
+        return [np.corrcoef(stats.rankdata(x[i]), r)[0, 1] for x in (score, other)]
 
     layers, rng = np.unique(target), np.random.default_rng(seed)
     rows = {t: np.flatnonzero(target == t) for t in layers}
     draws = []
     for _ in range(n_boot):
         i = np.concatenate([rows[t] for t in rng.choice(layers, len(layers))])
-        if np.ptp(near[i]) and np.ptp(score[i]):
+        if np.ptp(other[i]) and np.ptp(score[i]):
             a, b = both(i)
             draws.append(a - b)
     a, b = both(np.arange(len(score)))
     lo, hi = np.percentile(draws, CI)
-    return {"score": float(a), "distance": float(b), "difference": float(a - b),
+    return {"score": float(a), "other": float(b), "difference": float(a - b),
             "ci_lo": float(lo), "ci_hi": float(hi), "n_pairs": len(score)}
+
+
+def against_distance(score, effect, source, target, *, n_boot: int = 4000, seed: int = 0) -> dict:
+    """:func:`against` with nearness, ``−(target − source)``, as the other predictor."""
+    got = against(score, np.asarray(source) - np.asarray(target), effect, target, n_boot=n_boot,
+                  seed=seed)
+    return {"distance" if k == "other" else k: v for k, v in got.items()}
 
 
 def reproducibility(maps: list[np.ndarray], source, target) -> dict:

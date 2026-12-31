@@ -164,23 +164,41 @@ def contribution_shares(model, u: torch.Tensor, delta: torch.Tensor, groups: np.
 
 
 # --- comparing two maps over pairs of layers (Z3) -------------------------------------------
-def beyond_margins(x: np.ndarray, source: np.ndarray, target: np.ndarray) -> np.ndarray:
+def normal_scores(x: np.ndarray) -> np.ndarray:
+    """The ranks of a map as quantiles of the normal distribution."""
+    return stats.norm.ppf((stats.rankdata(x) - 0.5) / len(x))
+
+
+def take_out(x: np.ndarray, basis: np.ndarray, *, rounds: int = 3) -> np.ndarray:
+    """Normal scores of a map minus their least-squares fit on the columns of ``basis``.
+
+    Ranking bends additive effects, so the square and cube of the fitted part are taken out too.
+    The fitted part changes when they are, so this is repeated: each round takes the square and
+    cube of the part fitted in the round before.
+    """
+    y, full = normal_scores(x), basis
+    for _ in range(rounds):
+        fit = full @ np.linalg.lstsq(full, y, rcond=None)[0]
+        z = (fit - fit.mean()) / max(fit.std(), 1e-12)
+        full = np.column_stack([basis, z ** 2, z ** 3])
+    return y - full @ np.linalg.lstsq(full, y, rcond=None)[0]
+
+
+def dummies(*labels: np.ndarray) -> np.ndarray:
+    """One indicator column per value of each label."""
+    return np.concatenate([(v[:, None] == np.unique(v)[None]).astype(float) for v in labels], 1)
+
+
+def beyond_margins(x: np.ndarray, source: np.ndarray, target: np.ndarray, *, rounds: int = 3
+                   ) -> np.ndarray:
     """What a map over pairs holds beyond an effect of its source, its target and its distance.
 
-    The ranks of the map are turned into normal scores and the three additive effects taken out.
-    Ranking bends additive effects, so the square and cube of the fitted part are taken out too
-    (three rounds): without them two maps that share nothing but their margins still agree, at
-    0.4 to 0.6 when their noise is small. Scores may be negative, which rules out logarithms.
+    The ranks of the map are turned into normal scores and the three additive effects taken out,
+    with the bend that ranking gives them (:func:`take_out`, three rounds): without it two maps
+    that share nothing but their margins still agree, at 0.4 to 0.6 when their noise is small.
+    Scores may be negative, which rules out logarithms.
     """
-    y = stats.norm.ppf((stats.rankdata(x) - 0.5) / len(x))
-    dummies = np.concatenate([(v[:, None] == np.unique(v)[None]).astype(float)
-                              for v in (source, target, target - source)], 1)
-    basis = dummies
-    for _ in range(3):
-        fit = basis @ np.linalg.lstsq(basis, y, rcond=None)[0]
-        z = (fit - fit.mean()) / max(fit.std(), 1e-12)
-        basis = np.column_stack([dummies, z ** 2, z ** 3])
-    return y - basis @ np.linalg.lstsq(basis, y, rcond=None)[0]
+    return take_out(x, dummies(source, target, target - source), rounds=rounds)
 
 
 def adjusted_correlation(x: np.ndarray, y: np.ndarray, source: np.ndarray, target: np.ndarray

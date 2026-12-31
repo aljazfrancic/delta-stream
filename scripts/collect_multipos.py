@@ -37,7 +37,7 @@ import pandas as pd
 from layer_dynamics.activations import collect_trajectories_at_positions, recovers_top1
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.device import describe
-from layer_dynamics.modeling import load_model
+from layer_dynamics.modeling import load_model, load_untrained_model
 from layer_dynamics.runlog import init_run
 from layer_dynamics.token_positions import (
     POSITION_NAMES,
@@ -94,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     add_common_args(parser)
+    parser.add_argument("--untrained", action="store_true",
+                        help="Random weights, on the same prompts (check CC2).")
+    parser.add_argument("--init-seed", type=int, default=0, help="Of the untrained network.")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -104,8 +107,12 @@ def main(argv: list[str] | None = None) -> int:
     df = pd.read_parquet(parquet).reset_index(drop=True)
     run.log(f"loaded {len(df)} examples from {parquet}")
 
-    model = load_model(mcfg["name"], device=mcfg.get("device", "auto"), dtype=mcfg["dtype"])
-    run.log(f"model {mcfg['name']} on {describe(next(model.parameters()).device.type)}")
+    load = {"device": mcfg.get("device", "auto"), "dtype": mcfg["dtype"]}
+    model = (load_untrained_model(mcfg["name"], seed=args.init_seed, **load) if args.untrained
+             else load_model(mcfg["name"], **load))
+    store = Path("data") / (mcfg["name"] + ("-untrained" if args.untrained else ""))
+    run.log(f"model {mcfg['name']} untrained={args.untrained} on "
+            f"{describe(next(model.parameters()).device.type)}")
     n_layers, d_model = model.cfg.n_layers, model.cfg.d_model
 
     abs_pos, valid, multi = _resolve_all(df, model.tokenizer, run.log)
@@ -120,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     # Sanity 1: the final-position trajectory must match the Phase 1 single-position
     # collection (same token, same model) on a few random rows.
     final_j = POSITION_NAMES.index("final")
-    ref_h5 = Path("data") / mcfg["name"] / "residual_stream.h5"
+    ref_h5 = store / "residual_stream.h5"
     rng = np.random.default_rng(args.seed)
     max_abs_diff = None
     if ref_h5.exists():
@@ -134,16 +141,17 @@ def main(argv: list[str] | None = None) -> int:
     else:
         run.log("  sanity1 skipped: Phase-1 residual_stream.h5 not found")
 
-    # Sanity 2: ln_final + unembed of the final-position v_L recovers top-1.
+    # Sanity 2: ln_final + unembed of the final-position v_L recovers top-1 (the recorded top-1
+    # is the trained network's, so there is nothing to compare an untrained one with).
     checks = []
-    for i in rng.choice(len(df), size=min(5, len(df)), replace=False):
+    for i in [] if args.untrained else rng.choice(len(df), size=min(5, len(df)), replace=False):
         rec = model.tokenizer.decode([recovers_top1(model, traj[i, final_j, -1])])
         expected = df.iloc[i]["top1_token"]
         checks.append((int(i), rec == expected))
     n_ok = sum(ok for _, ok in checks)
     run.log(f"  sanity2 ln_final+unembed recovers top-1: {n_ok}/{len(checks)}")
 
-    out_h5 = Path("data") / mcfg["name"] / "residual_stream_multipos.h5"
+    out_h5 = store / "residual_stream_multipos.h5"
     str_dt = h5py.string_dtype(encoding="utf-8")
     with h5py.File(out_h5, "w") as f:
         f.create_dataset("residual_stream", data=traj, compression="gzip", compression_opts=4)

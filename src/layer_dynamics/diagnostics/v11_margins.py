@@ -18,7 +18,7 @@ import pandas as pd
 from scipy import stats
 
 from layer_dynamics.diagnostics.v11_alignment import _by_cluster, _draws
-from layer_dynamics.diagnostics.v11_reference import beyond_margins
+from layer_dynamics.diagnostics.v11_reference import beyond_margins, normal_scores
 
 CI = (2.5, 97.5)
 METHODS = ("fixed", "refit", "jackknife")
@@ -28,7 +28,7 @@ METHODS = ("fixed", "refit", "jackknife")
 def beyond_distance(x: np.ndarray, source: np.ndarray, target: np.ndarray) -> np.ndarray:
     """Normal scores of a map minus their mean at each distance. What a layer weighs over all its
     pairs is still in it, in contrast to :func:`v11_reference.beyond_margins`."""
-    y = stats.norm.ppf((stats.rankdata(x) - 0.5) / len(x))
+    y = normal_scores(x)
     lag = np.unique(target - source, return_inverse=True)[1]
     return y - (np.bincount(lag, y) / np.bincount(lag))[lag]
 
@@ -71,18 +71,21 @@ def refit_interval(x, y, source, target, out: Callable = beyond_margins, *, n_bo
     return float(lo), float(hi)
 
 
-def jackknife(stat: Callable[[np.ndarray], float], units: np.ndarray, *, bounded: bool = False
-              ) -> dict:
+def jackknife(stat: Callable[[np.ndarray], float], units: np.ndarray, *other: np.ndarray,
+              bounded: bool = False) -> dict:
     """``stat`` of a mask over the rows, with a leave-one-unit-out interval (t quantile).
 
-    Every unit is left out once and everything is estimated again from the rest. ``bounded``: for
-    a correlation, computed on Fisher's scale, so that the interval stays inside (−1, 1).
+    Every unit is left out once and everything is estimated again from the rest. ``other``: more
+    labels in which a unit can appear; it is then left out wherever it does (a layer both as
+    source and as target). ``bounded``: for a correlation, computed on Fisher's scale, so that
+    the interval stays inside (−1, 1).
     """
-    names = np.unique(units)
+    labels = (units, *other)
+    names = np.unique(np.concatenate(labels))
     n = len(names)
     f = (lambda r: np.arctanh(np.clip(r, -0.999999, 0.999999))) if bounded else np.asarray
     value = stat(np.ones(len(units), bool))
-    left = f(np.array([stat(units != u) for u in names]))
+    left = f(np.array([stat(np.all([v != u for v in labels], axis=0)) for u in names]))
     half = stats.t.ppf(0.975, n - 1) * np.sqrt((n - 1) / n * ((left - left.mean()) ** 2).sum())
     ends = np.array([f(value) - half, f(value) + half])
     lo, hi = np.tanh(ends) if bounded else ends
@@ -109,19 +112,29 @@ def interval(x, y, source, target, *, method: str, out: Callable = beyond_margin
 
 
 # --- which interval holds (BB1) ---------------------------------------------------------------
-def synthetic_maps(n_nodes: int, agree: float, uneven: bool, rng: np.random.Generator):
+def synthetic_maps(n_nodes: int, agree: float, uneven: bool, rng: np.random.Generator, *,
+                   neighbours: float = 0.0):
     """Two maps over all pairs of ``n_nodes`` layers with one set of margins and a known agreement
     beyond them.
 
     Source and target effects (sd 1) and a slope of −0.3 per layer of distance are common to both.
     What is left of a pair has correlation ``agree`` between the maps, and sd 0.2 in the first
     (about 1% of the variance, as in the measured effects) and 0.4 in the second. ``uneven``: its
-    size differs between target layers, by a log-normal factor of sd 0.5.
+    size differs between target layers, by a log-normal factor of sd 0.5. ``neighbours``: what is
+    left of two pairs with one source and neighbouring targets has this correlation, in each map.
     """
     s, t = np.array([(s, t) for t in range(1, n_nodes) for s in range(t)]).T
     margins = rng.standard_normal(n_nodes)[s] + rng.standard_normal(n_nodes)[t] - 0.3 * (t - s)
     size = np.exp(0.5 * rng.standard_normal(n_nodes) * uneven)[t]
-    a, b = rng.standard_normal((2, len(s)))
+    rest = rng.standard_normal((2, len(s)))
+    if neighbours:
+        at = np.zeros((n_nodes, n_nodes), int)
+        at[s, t] = np.arange(len(s))
+        for j in range(n_nodes):
+            for k in range(j + 2, n_nodes):
+                rest[:, at[j, k]] = (neighbours * rest[:, at[j, k - 1]]
+                                     + np.sqrt(1 - neighbours ** 2) * rest[:, at[j, k]])
+    a, b = rest
     b = agree * a + np.sqrt(1 - agree ** 2) * b
     return margins + 0.2 * size * a, margins + 0.4 * size * b, s, t
 

@@ -1,0 +1,106 @@
+{
+  "accuracy": {
+    "random": {
+      "feed_image": 0.5819935691318328,
+      "prefix_pca_causal": 0.38384244372990356,
+      "state": 0.5590836012861736,
+      "state_causal": 0.5028135048231511
+    },
+    "template_disjoint": {
+      "feed_image": 0.2978295819935691,
+      "prefix_pca_causal": 0.1370578778135048,
+      "state": 0.20136655948553053,
+      "state_causal": 0.17805466237942122
+    }
+  },
+  "baseline": {
+    "majority": 0.10610932475884244,
+    "template_majority": 0.2765273311897106
+  },
+  "by_template": {
+    "random": {
+      "state_causal\u2212prefix_pca_causal": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.17767028875379934,
+        "ci_lo": 0.05329917639088317,
+        "kish_n": 25.155006501950584,
+        "n_boot": 10000,
+        "n_clusters": 58,
+        "value": 0.1189710610932476
+      },
+      "state\u2212feed_image": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0038166484360454313,
+        "ci_lo": -0.04381443298969072,
+        "kish_n": 25.155006501950584,
+        "n_boot": 10000,
+        "n_clusters": 58,
+        "value": -0.022909967845659164
+      }
+    },
+    "template_disjoint": {
+      "state_causal\u2212prefix_pca_causal": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.11449611319347883,
+        "ci_lo": -0.04771012163061037,
+        "kish_n": 25.155006501950584,
+        "n_boot": 10000,
+        "n_clusters": 58,
+        "value": 0.0409967845659164
+      },
+      "state\u2212feed_image": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.05758426966292135,
+        "ci_lo": -0.14120050160309885,
+        "kish_n": 25.155006501950584,
+        "n_boot": 10000,
+        "n_clusters": 58,
+        "value": -0.09646302250803858
+      }
+    }
+  },
+  "contrasts": {
+    "random": {
+      "state_causal\u2212prefix_pca_causal": {
+        "ci_hi": 0.1587620578778135,
+        "ci_lo": 0.08038585209003216,
+        "diff": 0.1189710610932476,
+        "significant": true
+      },
+      "state\u2212feed_image": {
+        "ci_hi": -0.006028938906752411,
+        "ci_lo": -0.04019292604501608,
+        "diff": -0.022909967845659164,
+        "significant": true
+      }
+    },
+    "template_disjoint": {
+      "state_causal\u2212prefix_pca_causal": {
+        "ci_hi": 0.07717041800643087,
+        "ci_lo": 0.003215434083601286,
+        "diff": 0.0409967845659164,
+        "significant": true
+      },
+      "state\u2212feed_image": {
+        "ci_hi": -0.07154340836012862,
+        "ci_lo": -0.12258842443729903,
+        "diff": -0.09646302250803858,
+        "significant": true
+      }
+    }
+  },
+  "layers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

@@ -8,6 +8,9 @@ templates and scored on that fold's test prompts, so the split differs and nothi
 does: same checkpoint, same codes, same arms, same classifier and grid, middle depth band.
 The random split is scored beside it, together with what the template alone predicts.
 
+The recorded intervals resample prompts. ``by_template`` resamples templates, which is what a
+split over templates asks for (check AA5, ``runs/v11-alignment-checks/memo.md``).
+
 CPU only. Criteria: ``runs/v11-confound-checks/memo.md``.
 """
 
@@ -23,6 +26,7 @@ import torch
 
 from layer_dynamics.checkpoint import load_ssm
 from layer_dynamics.cli import add_common_args, resolve_out
+from layer_dynamics.diagnostics.bootstrap import cluster_ratio_ci
 from layer_dynamics.diagnostics.templates import group_folds
 from layer_dynamics.runlog import init_run
 
@@ -70,7 +74,8 @@ def main(argv: list[str] | None = None) -> int:
               "template_disjoint": [(tr[~np.isin(tmpl[tr], f)], te[np.isin(tmpl[te], f)])
                                     for f in folds]}
 
-    out: dict = {"layers": layers, "accuracy": {}, "contrasts": {}}
+    out: dict = {"layers": layers, "accuracy": {}, "contrasts": {}, "by_template": {}}
+    saved = {"test_idx": te}
     major = pd.Series(y[tr]).mode()[0]
     by_template = pd.Series(y[tr]).groupby(tmpl[tr]).agg(lambda v: v.mode()[0])
     out["baseline"] = {"majority": float((y[te] == major).mean()), "template_majority": float(
@@ -95,8 +100,13 @@ def main(argv: list[str] | None = None) -> int:
         out["contrasts"][name] = {f"{p}−{q}": _paired_acc_ci(correct[p][te], correct[q][te],
                                                              n_boot=10_000, seed=args.seed)
                                   for p, q in CONTRASTS}
+        out["by_template"][name] = {f"{p}−{q}": cluster_ratio_ci(
+            correct[p][te].mean(1) - correct[q][te].mean(1), np.ones(len(te)), tmpl[te])
+            for p, q in CONTRASTS}
+        saved |= {f"{name}__{arm}": c[te] for arm, c in correct.items()}
         run.log(f"{name}: accuracy {out['accuracy'][name]}; {out['contrasts'][name]}")
     run.log(f"baselines {out['baseline']}")
+    np.savez_compressed(run.path("tables/correct.npz"), **saved)
     run.save_json("tables/probe_templates.json", out)
     return 0
 

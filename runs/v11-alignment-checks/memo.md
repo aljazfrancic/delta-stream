@@ -129,3 +129,45 @@ Direct effects are only used if the network reproduces the stored states (limits
 ## Running
 
 `V11_DATE=2026-12-30 scripts/run_v11_alignment_checks.sh gpu` and `... cpu`, side by side; then `scripts/v11_alignment_summary.py`.
+
+# Results — 2026-12-31
+
+All 49 steps ran, none failed. `runs/2026-12-30-v11k-summary/tables/summary.json` holds every number below, `pairs_<network>.csv` the maps.
+**Gates.** The networks reproduce the stored states within the limits (Pythia-160m 3.1e-3, Qwen2 4.6e-3). On the recorded split the validation prompts chose the recorded penalty in all six arms, and the fits repeat the recorded R² to 1.8e-4 or better.
+
+| Check | Result | Row |
+|---|---|---|
+| **AA1** aligned map − distance, 410m / GPT-2-small / 160m / Qwen2 | CLT +0.072 [+0.034, +0.114] / −0.013 [−0.064, +0.012] / +0.126 [+0.071, +0.185] / +0.047 [−0.005, +0.091] | **depends on the network** |
+| | SSM −0.086 [−0.137, −0.035] / −0.081 [−0.118, −0.029] / +0.054 [−0.005, +0.136] / +0.049 [+0.010, +0.088] | **depends on the network** |
+| beyond source, target, distance | CLT −0.04 / +0.03 / +0.29 / +0.09, every interval includes zero | **partial** |
+| | SSM −0.12 / +0.29 [+0.13, +0.48] / +0.13 / −0.42 [−0.64, −0.18] | **partial** |
+| **AA2** three fits with one another, beyond the margins | CLT 0.90 / 0.94 / 0.96 / 0.93; SSM 0.76 / 0.69 / 0.73 / 0.75 | **pinned down**, both |
+| **AA3** CLT − per-layer decoder of its size, three splits | 410m +0.0186, +0.0172, +0.0155; GPT-2-small +0.0141, +0.0162, +0.0123; lowest interval end +0.008 | **holds over splits** |
+| **AA4a** share recovered, recorded order / exchanged | 410m 1.33 [1.21, 1.48] / 0.98 [0.91, 1.07]; GPT-2-small 0.62 [0.45, 0.79] / 2.37 [1.82, 3.15] | **the order of the dictionaries** |
+| **AA4b** lead with both dictionaries in both arms | 410m +0.0040 [+0.0022, +0.0058], 22% kept; GPT-2-small +0.0068 [+0.0036, +0.0108], 48% kept | **the same information** |
+| **AA5** new templates, three splits pooled, templates resampled | +0.018 [+0.004, +0.035] (single splits +0.007 [−0.012, +0.019], +0.035 [+0.005, +0.068], +0.013 [+0.008, +0.018]) | **holds on new templates** |
+| CLT − two dictionaries | −0.033 [−0.064, −0.014] | **stands** |
+| **AA6** mean of the layers' own leads | 410m +0.0117 [+0.0089, +0.0148], positive in 17 of 23; GPT-2-small +0.0058 [+0.0039, +0.0082], 9 of 12 | **partial** (one layer short on 410m) |
+| **AA7** | sums over sources: above 1 at 18 of 23 targets on 410m (largest 3.9, where the whole query state gives 0.79), 1 of 11, 7 of 11, 8 of 11 | — |
+
+## What this does to the paper
+
+- "No score agrees as well as distance" is withdrawn. Against the write its codes contain, the transcoder's map is ahead of distance on both Pythia models and level on GPT-2-small and Qwen2. The untrained 410m gives the same (0.886 against 0.796).
+- What it adds to distance is the overall weight of each layer. On single pairs nothing can be told from zero on any network, and since the maps are reproducible this is a statement about the score and not about the fits.
+- "Depends on the model" is withdrawn. The share follows the order of the dictionaries.
+- The lead at equal size is firmer than the paper said (splits, untouched test prompts, new templates) and smaller as evidence for earlier layers (22% and 48% left). It sits in the last layers: blocks 17–23 supply 87% of it on 410m, the last two 91% on GPT-2-small.
+
+## Said against these results
+
+- The two-dictionary decoder has the size of the CLT over the public codes. It is 12% (410m) and 19% (GPT-2-small) larger than the CLT over L1 codes, so the exchanged shares are a little too high. All other pairs match within 0.3% over alive latents.
+- Both arms on GPT-2-small's L1 codes prefer the smallest penalty tried (0.3).
+- On the 12-layer networks the statistic beyond the margins has a standard deviation of about 0.17 under no agreement. Only strong agreement could be seen there.
+- With other references the picture is not uniform. On 410m the CLT keeps +0.23 [+0.08, +0.38] (write exchanged at all positions) and +0.24 [+0.07, +0.38] (total effect) beyond the margins; on the other three neither differs from zero.
+- Both regressions keep a link beyond the margins on **all four** networks when the write is exchanged at all positions: one lag +0.65, +0.48, +0.42, +0.56; added to all others +0.52, +0.31, +0.38, +0.27; all intervals above zero. One of three references, no rule. Not claimed, but reported.
+
+## Added after the freeze (no row)
+
+- `summary.json`: the untrained 410m map; the regressions against all three references; what source, target and distance leave of the ranked map (0.4–1.3%); medians by distance; `clt_minus_two` on split 1; `last_layers` in AA6. The criteria and their inputs are unchanged.
+- Under AA5, "every interval on a template-disjoint split in the paper resamples templates": the rank-32 and rank-64 gaps (`rank_32_and_64`; no sign changes), and the state probe, run again to have its predictions per prompt
+  (`runs/2026-12-30-v11k-probe-templates-{mlsae,l1}`; accuracies repeat the recorded ones to 0.002). Its lead over PCA of the same codes on new templates is +0.035 [−0.041, +0.092] (MLSAE) and +0.041 [−0.048, +0.115] (L1). With prompts resampled the second had cleared zero.
+  The per-layer projection stays ahead of the state, by 0.083 [0.036, 0.136] and 0.097 [0.058, 0.141].

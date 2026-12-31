@@ -15,11 +15,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics import v11_alignment as v
 from layer_dynamics.diagnostics.bootstrap import cluster_ratio_ci
-from layer_dynamics.diagnostics.v11_reference import adjusted_correlation
+from layer_dynamics.diagnostics.v11_reference import adjusted_correlation, beyond_margins
 from layer_dynamics.runlog import init_run
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,9 +97,15 @@ def maps(net: str, prefix: str) -> tuple[pd.DataFrame, dict, dict] | None:
         for m in SCORES}
     cell["regressions"] = {m: v.against_distance(t[m], t["query"], t["source"], t["target"])
                            for m in ("lag", "unique")}
-    cell["regressions_beyond"] = {m: adjusted_correlation(t[m], t["query"], t["source"],
-                                                          t["target"]) for m in ("lag",
-                                                                                 "unique")}
+    cell["regressions_beyond"] = {m: {r: adjusted_correlation(t[m], t[r], t["source"], t["target"])
+                                      for r in ("query", "total", "all")}
+                                  for m in ("lag", "unique")}
+    # what source, target and distance leave of the ranked map, and its medians by distance
+    ranks = stats.norm.ppf((stats.rankdata(t["query"]) - 0.5) / len(t))
+    cell["left_beyond_margins"] = float(np.var(beyond_margins(
+        *(t[k].to_numpy() for k in ("query", "source", "target")))) / np.var(ranks))
+    by_lag = t.groupby(t["target"] - t["source"])["query"].median()
+    cell["median_by_distance"] = {int(k): float(x) for k, x in by_lag.items()}
     cell["halves"] = adjusted_correlation(a["query_half0"], a["query_half1"], a["source"],
                                           a["target"])
     total = t.groupby("target")["query"].sum()             # AA7: no share of a variance
@@ -110,6 +117,20 @@ def maps(net: str, prefix: str) -> tuple[pd.DataFrame, dict, dict] | None:
     repro = {m: v.reproducibility([a[f"{m}{i}"].to_numpy() for i in range(3)], a["source"],
                                   a["target"]) for m in SCORES}
     return t, cell, repro
+
+
+def untrained() -> dict | None:
+    """The recorded transcoder fit of the untrained 410m, aligned as in AA1 (one fit, no row)."""
+    e = find(f"{Z}effects-410-untrained", "pairs.csv", "")
+    p = find(f"{Z}pairs-410-untrained", "pair_contributions.csv", "")
+    if e is None or p is None:
+        return None
+    t, pair = pd.read_csv(e), pd.read_csv(e.parent / "layers.csv")["pair"].to_numpy()
+    t["query"] /= pair[t["target"]]
+    f = v.align(pd.read_csv(p).query("model == 'clt_full'")[["source", "target", "share"]])
+    a = t.merge(f, on=["source", "target"], validate="1:1")
+    return {"aligned": v.against_distance(a["share"], a["query"], a["source"], a["target"]),
+            "beyond": adjusted_correlation(a["share"], a["query"], a["source"], a["target"])}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -183,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
                                                       for n in TRAINED}) for m in SCORES}
         aa2["verdict"] = {m: v.reproducible_verdict({n: aa2["cells"][n][m]["adjusted"]
                                                      for n in TRAINED}) for m in SCORES}
+    aa1["untrained_410"] = untrained()
     out["AA1"], out["AA2"] = aa1, aa2
 
     # --- AA3, AA4, AA6: the transcoder at equal size --------------------------------------------
@@ -207,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
             c, o, w = (f[f"{k}-s{s}"] for k in ("clt", "one", "two"))
             if c and o and w:
                 aa3["share"].setdefault(net, {})[f"split {s}"] = v.recovered_share(
-                    o["res"], w["res"], c["res"], ans(c)) | {"two": w["r2"]}
+                    o["res"], w["res"], c["res"], ans(c)) | {
+                        "two": w["r2"], "clt_minus_two": lead(c, w, ans(c))}
         c, o, w = f["clt-s0"], f["one-s0"], f["two-s0"]
         cs, os, cb, ob = f["clt-swap"], f["one-swap"], f["clt-both"], f["one-both"]
         if all((c, o, w, cs, os, cb, ob)):
@@ -226,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
                                 ans(c))
                 for k, (a, b) in {"clt over one": (c, o), "two over one": (w, o),
                                   "clt over two": (c, w)}.items()}
+            for t in aa6["cells"][net].values():               # where the pooled lead comes from
+                t["last_layers"] = float(sum(t["of_pooled"][-(7 if net == "410" else 2):]))
     if len(aa3["cells"]) == 2:
         aa3["verdict"] = v.every_verdict([c for t in aa3["cells"].values() for c in t],
                                          "holds over splits", "not over splits")
@@ -259,6 +284,21 @@ def main(argv: list[str] | None = None) -> int:
                                          "not shown on new templates")
         aa5["verdict_two"] = ("stands" if v.side(aa5["clt_minus_two"]["templates"]) == "behind"
                               else "withdrawn")
+    # every other interval the paper gives on a template-disjoint split, templates resampled
+    aa5["rank_32_and_64"] = {}
+    for d in ("mlsae", "l1"):
+        p = path(f"2026-12-29-v11h-tmplsplit-{d}", "ss_by_layer.npz")
+        if p:
+            with np.load(p, allow_pickle=True) as z:
+                g, tot = groups("410", "relation_template", z["test_idx"]), z["ss_tot"].sum(1)
+                ssm = z["ssm_r32__recorded"].sum(1)
+                aa5["rank_32_and_64"][d] = {b: cluster_ratio_ci(
+                    z[f"{b}__recorded"].sum(1) - ssm, tot, g) for b in ("base_r32", "base_r64")}
+    aa5["probe"] = {}
+    for d in ("mlsae", "l1"):
+        p = path(f"probe-templates-{d}", "probe_templates.json")
+        if p:
+            aa5["probe"][d] = json.loads(p.read_text())["by_template"]["template_disjoint"]
     out |= {"AA5": aa5, "AA6": aa6, "missing": sorted(set(missing))}
 
     run.save_json("tables/summary.json", out)

@@ -194,3 +194,7 @@ Figures in `figures/`; all numerics in the two run directories' `tables/`.
 
 "The between-band distance sits 80–104 SD above the within-band sampling spread" is misread. The recorded column (`z_between_over_within_sd`) is the between-band distance divided by the SD of the within-band distances. The within-band distance was never subtracted. Above the larger of the two 95th percentiles within bands it is 47, 55 and 53 SD.
 All three pairs meet the criterion of the script (between-band distance larger than the sum of the two 95th percentiles), so "separated" and the gate stand.
+
+## Addition, 2026-12-31 (tenth review)
+
+The test across token positions (Step 3) had no template control and no untrained one. With template means removed 8 of 12 transfers stay negative and the others keep 13% to 24% of the position's own R². On an untrained copy 6 of the 9 that can be scored are negative. So the failure on raw updates stands, and it does not need training: `runs/v11-size-checks/memo.md` (CC2).

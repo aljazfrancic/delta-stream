@@ -265,3 +265,7 @@ Y1 asked for 0.8 in all six pairs, so its first half no longer holds; its row wa
 ## Correction, 2026-12-31 (ninth review)
 
 The intervals of check Z3 for agreement beyond source, target and distance hold those effects as known and are too narrow. Point values and rows are unchanged. Corrected intervals: `runs/v11-margins-checks/memo.md`.
+
+## Addition, 2026-12-31 (tenth review)
+
+Check Z3 froze "the size of Δ_j alone" as a baseline that the paper would report. The table above has it (0.29, 0.17, 0.11), and the paper did not report it until now. Combined with the size of the target it ranks the direct effects at 0.98 on Pythia-410m and 0.99 on GPT-2-small, ahead of distance and of every score: `runs/v11-size-checks/memo.md`.

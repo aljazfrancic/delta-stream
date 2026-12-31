@@ -112,3 +112,8 @@ All 30 steps ran, none failed. `runs/2026-12-31-v11l-summary/tables/summary.json
 - The jackknife covers less than 92% in two of the twelve settings (0.83 and 0.90), both with strong agreement on 24 layers.
 - The interval has target layers as its units. That source layers, prompts and fits could have been others is not in it.
 - With 48 cells beyond the margins in the table of the paper, a few intervals that barely exclude zero are to be expected.
+
+## Correction, 2026-12-31 (tenth review)
+
+- "It shows which layers matter much overall" is withdrawn as a statement about the transcoder. On Pythia-410m the agreement left after distance alone (+0.46) is an agreement with the sizes of the two updates; with these taken out as well, +0.02 [−0.37, +0.41] is left. The value itself is unchanged. See `runs/v11-size-checks/memo.md` (CC1).
+- The synthetic maps of BB1 have independent departures from the margins. With neighbouring departures correlated at 0.5 the jackknife holds zero in 93% to 98% of cases, against 96% to 99% here, and an agreement of 0.8 at 24 layers in 82% against 88% (same memo).

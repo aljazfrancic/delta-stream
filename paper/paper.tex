@@ -89,6 +89,10 @@ tools; all analyses, decisions, and text were reviewed by the author.
 \bibliography{references}
 
 \appendix
+% large tables: fill float pages and let text run beside them
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
 \input{sections/appendix}
 
 \end{document}

@@ -104,7 +104,7 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md), [ninth memo](runs/v11-prompt-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
 kernels are specific to a relation class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
 SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
@@ -128,8 +128,8 @@ collection):
    what the later one writes, can be read off the stored updates and has a rank correlation of 0.98 to 0.99 with these direct effects on four models. A transcoder's contributions reach 0.79 to 0.95,
    and the distance between the layers 0.75 to 0.89. With the sizes and the distance taken out, no score shows an agreement that we can detect on
    Pythia-410m, and the three 12-layer networks have too few pairs of layers to decide. All this is for writes exchanged at the last token.
-   With writes exchanged at every token the sizes are a poorer guide (0.77, 0.95, 0.80 and −0.03 on the four models, against 0.66, 0.60, 0.59 and 0.73 for distance), and the transcoder and two regressions
-   keep some agreement beyond them on Pythia-410m, found without a rule and not explained in full. The state-space
+   With writes exchanged at every token the sizes are a rougher guide (0.77, 0.95, 0.80 and −0.03 on the four models when added up over positions; 0.93, 0.94, 0.87 and 0.77 when the other positions get a
+   smaller weight, read off the measured effects), and what the scores know beyond them is open. The state-space
    model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
    (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the
    per-layer decoder's output dimensions, 49% to 84% of it is still there with the layers scrambled across
@@ -140,14 +140,14 @@ collection):
    per-layer decoder of its own size by +0.016 to +0.019 (Pythia-410m) and +0.012 to +0.016 (GPT-2-small), over three splits each. When both also read a
    second dictionary of the *same* layer, 22% [13, 28] and 48% [32, 65] of that lead are left (one split). On Pythia-410m a ridge regression on the layer's input (0.921) beats every decoder fit there. The state
    decodes the recalled answer better than PCA of its own codes at mid-depth, reliably so only on
-   templates the probe has seen and only for the probe's first guess, and no better than the per-layer feedthrough's projection of them.
+   templates the probe has seen, and no better than the per-layer feedthrough's projection of them.
 4. **The causal test returns a null for single features.** Removing any one feature's contribution to the
    updates stays below the threshold, over either dictionary. Most of the features screened first are active on
    nearly every prompt, so a second screen used features that differ between prompts, with the same result (0 of 24; over the
    L1 dictionary the prompts leave that test little room). Removing the latent
-   itself from the state does pass the threshold for some L1 latents. Ablating ten to three hundred features at once passes it too. On the corrected fits those groups hold 81% and 90% of an
-   example's activation, and a random direction of the same norm reproduces most of their effect (71% to 95%, depending on the fit). Over the public dictionary,
-   random features with the total activation of the strongest hundred do three times as much as these, and twice as much when the removed vectors are equally long. (v1.0 called recall magnitude-driven without the "most".)
+   itself from the state does pass the threshold for some L1 latents. Ablating the strongest 300 (public dictionary) or 100 features (L1) of every prompt at once passes it too, but those groups hold 81% and 90% of an
+   example's activation, and a random direction of the same norm reaches the threshold as well (74% and 82% of the group's effect). Over the public dictionary,
+   random features with the total activation of the strongest hundred do more than these (+0.21 against +0.08), also when the removed vectors are equally long. (v1.0 called recall magnitude-driven without the "most".)
 
 <details><summary>Full gate-by-gate record</summary>
 

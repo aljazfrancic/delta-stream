@@ -1017,16 +1017,20 @@ def solver_budget(panels: dict[str, tuple[pd.DataFrame, dict]]) -> plt.Figure:
 
 
 def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.DataFrame,
-                   agreement: dict[str, dict[str, dict[str, float]]],
-                   names: dict[str, str]) -> plt.Figure:
-    """What layers pass on, measured in the network, against the scores (repo fig19, checks Z1, Z3).
+                   cells: dict[str, dict[str, dict]]) -> plt.Figure:
+    """What layers pass on, measured in the network, against the scores (repo fig19, checks Z1,
+    AA1, AA2).
 
     ``layers``: network -> (``layers.csv`` with ``context_share``, style, colour). ``pairs``: one
-    network's merged pair table, with the reference in ``query``. ``agreement``: network -> map ->
-    ``raw`` and ``adjusted`` correlation with the reference. ``names``: map -> label, in order.
+    network's merged pair table, with the reference in ``query`` and the aligned map in ``clt``.
+    ``cells``: network -> score (``clt``, ``ssm``) -> ``distance`` (its rank correlation with the
+    reference minus that of distance, with interval), ``beyond`` (agreement beyond the margins,
+    with interval) and ``fits`` (the same agreement between fits of the score).
     """
-    fig, grid = plt.subplot_mosaic("ABC;DDD", figsize=(FULL, 5.6), height_ratios=(1, 1.05))
-    ax = grid["A"]
+    fig = plt.figure(figsize=(FULL, 5.2))
+    top, bottom = fig.add_gridspec(2, 1, height_ratios=(1, 0.95), hspace=0.42)
+    top, bottom = top.subgridspec(1, 3, wspace=0.34), bottom.subgridspec(1, 2, wspace=0.08)
+    ax = fig.add_subplot(top[0])
     for label, (t, style, color) in layers.items():
         depth = t["layer"] / (len(t) - 1)
         ax.plot(depth, t["context_share"], style, color=color, ms=3, lw=1.2, label=label)
@@ -1036,39 +1040,51 @@ def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.D
     ax.set_ylim(0, 0.55)                                 # room for the legend above the peak
     ax.legend(fontsize=7.5, frameon=False, loc="upper left")
     ax.grid(alpha=0.3)
-    for key, col, title in (("B", "query", "B: direct effect, measured"),
-                            ("C", "clt", "C: transcoder's contributions")):
-        ax, m = grid[key], pairs.pivot(index="source", columns="target", values=col)
-        rank = m.stack().rank(pct=True).unstack()
+    maps = [fig.add_subplot(top[k]) for k in (1, 2)]
+    for ax, col, title in zip(maps, ("query", "clt"), (
+            "B: direct effect, measured", "C: transcoder's contributions"), strict=True):
+        m = pairs.pivot(index="source", columns="target", values=col)
+        rank = m.stack().rank(pct=True).unstack().reindex(index=m.index, columns=m.columns)
         im = ax.imshow(rank, origin="lower", cmap="viridis", vmin=0, vmax=1, aspect="auto",
                        extent=[m.columns.min() - 0.5, m.columns.max() + 0.5,
                                m.index.min() - 0.5, m.index.max() + 0.5])
         ax.set_xlabel(r"target layer $\ell$")
         ax.set_title(title, fontsize=9)
-        _int_ticks(ax, y=True)
-    grid["B"].set_ylabel("source layer $j$")
-    fig.colorbar(im, ax=grid["C"], label="rank over pairs", ticks=[0, 0.5, 1])
-    ax, x = grid["D"], np.arange(len(names))
-    look = {n: (dx, c) for n, dx, c in zip(agreement, (-0.17, 0.17), ("C0", "C1"), strict=False)}
-    for net, cells in agreement.items():
-        dx, color = look[net]
-        raw, adj = ([cells[k][s] for k in names] for s in ("raw", "adjusted"))
-        err = np.array([[cells[k]["adjusted"] - cells[k]["ci_lo"],
-                         cells[k]["ci_hi"] - cells[k]["adjusted"]] for k in names]).T
-        ax.plot(x + dx - 0.05, raw, "o", mfc="white", color=color, ms=6, label=f"{net}: raw")
-        # the size of the source and the distance have nothing beyond themselves
-        k = [i for i, n in enumerate(names) if n not in ("size", "distance")]
-        ax.errorbar(x[k] + dx + 0.05, np.array(adj)[k], yerr=np.maximum(err[:, k], 0), fmt="o",
-                    color=color, ms=6, capsize=2,
-                    label=f"{net}: beyond source, target, distance")
-    ax.axhline(0, color="k", lw=0.8)
-    ax.axhline(0.4, color="0.5", lw=0.8, ls=":")
-    ax.set_xticks(x, list(names.values()), fontsize=8)
-    ax.set_ylabel("rank correlation\nwith the direct effect")
-    ax.set_title("D: agreement of each map with B", fontsize=9)
-    ax.legend(fontsize=7.5, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
-    ax.grid(axis="y", alpha=0.3)
-    fig.tight_layout()
+        ax.set_xticks(range(5, int(m.columns.max()) + 1, 5))
+        ax.set_yticks(range(0, int(m.index.max()) + 1, 5))
+    maps[0].set_ylabel("source block $j$")
+    fig.colorbar(im, ax=maps[1], label="rank over pairs", ticks=[0, 0.5, 1])
+
+    y = np.arange(len(cells))[::-1]
+    axes = [fig.add_subplot(bottom[k]) for k in (0, 1)]
+    for m, dy, marker, color, label in (("clt", 0.15, "D", "C2", "transcoder"),
+                                        ("ssm", -0.15, "o", "C0", "state-space model")):
+        for ax, key, mid in ((axes[0], "distance", "difference"), (axes[1], "beyond", "adjusted")):
+            c = [cell[m][key] for cell in cells.values()]
+            x = np.array([v[mid] for v in c])
+            err = np.array([[v[mid] - v["ci_lo"], v["ci_hi"] - v[mid]] for v in c]).T
+            ax.errorbar(x, y + dy, xerr=np.maximum(err, 0), fmt=marker, color=color, ms=6, lw=1.4,
+                        capsize=2, label=label)
+        axes[1].plot([cell[m]["fits"] for cell in cells.values()], y + dy, marker, mfc="white",
+                     color=color, ms=6, label=f"{label}: its fits with one another")
+    for ax, title, label in (
+            (axes[0], "D: agreement with B, minus distance's", "difference in rank correlation"),
+            (axes[1], "E: agreement with B beyond the margins", "correlation")):
+        ax.axvline(0, color="k", lw=0.8)
+        ax.set_title(title, fontsize=9)
+        ax.set_xlabel(label)
+        ax.set_ylim(-0.6, len(cells) - 0.4)
+        ax.grid(axis="x", alpha=0.3)
+    axes[0].set_yticks(y, list(cells))
+    axes[1].set_yticks(y, [])
+    axes[1].axvline(0.4, color="0.5", lw=0.8, ls=":")
+    axes[1].set_xlim(right=1.03)
+    axes[1].set_xticks([-0.5, 0, 0.5, 1])
+    h, names = axes[1].get_legend_handles_labels()
+    order = [names.index(n) for n in ("transcoder", "state-space model")] + [
+        i for i, n in enumerate(names) if "fits" in n]
+    fig.legend([h[i] for i in order], [names[i] for i in order], fontsize=7.5, frameon=False,
+               ncol=4, loc="lower center", bbox_to_anchor=(0.5, -0.045))
     return fig
 
 

@@ -16,14 +16,7 @@ a depth point for the Phase-3 fit only; its differently constructed dataset
 keeps it outside the H1/H2 claim, \cref{sec:phase1:setup}), and the two
 questions this leaves
 open are exactly the ones a reader should ask. First, \emph{does any of this
-hold at 7B?} We do not know, and we state the expectation as a falsifiable
-prediction: the sign pattern (H1 above null, H2 cross-band negative,
-$\kstar\!\approx\!1$) should persist at scale, since it
-held without exception across the six models spanning 124M--774M
-parameters and depths 12--36 in three
-families; for the
-magnitudes
-we make no prediction. Independent evidence at that scale exists for the
+hold at 7B?} We do not know. The sign pattern (H1 above null, H2 cross-band negative, $\kstar\!\approx\!1$) held without exception across six models of 124M--774M parameters and 12--36 layers in three families, and we would expect it at scale. That expectation is worth little, because untrained networks show the first two signs as well. For the parts that separate trained from untrained networks we make no prediction. Independent evidence at that scale exists for the
 qualitative picture, though not for our statistics: per-layer Jacobian
 spectra of three production-scale models (Llama~3.1~8B, OLMo~3~7B,
 Gemma~4~E4B) change systematically with depth, and an untrained checkpoint
@@ -63,15 +56,14 @@ parallel-block architectures like Pythia. Correctness-based probe targets are
 degenerate by construction (the dataset is filtered to model-correct facts),
 which is why the probe targets answer identity.
 
-\paragraph{Methodological.}
-The pre-registration is internal, and the repository's history confirms the
+\paragraph{Registration and H2.} The pre-registration is internal, and the repository's history confirms the
 freeze only from Phase~2 onward; for Phase~1 it rests on our own record
 (\cref{app:prereg}). Stationarity was tested at lags up to five and not
 beyond. What the test rejects is the transfer of a kernel between depth
 bands: a single kernel fit to all depths keeps 74--96\% of each band's own score on the raw updates.
-Untrained networks fail the test as well, so its outcome says nothing about training, and H2's generative form over sources was not tested
-(\cref{sec:phase2:stationarity}).
-The headline protocol updates the test codes against the test $\Delta$ with
+Untrained networks fail the test as well, so its outcome says nothing about training, and H2's generative form over sources was not tested (\cref{sec:phase2:stationarity}).
+
+\paragraph{The scores.} The headline protocol updates the test codes against the test $\Delta$ with
 frozen operators, so it measures reconstruction and is
 not out-of-sample forecasting; nor does it test the features, since swapping the latents' decoders within
 a layer costs at most 3.5\% of the score, and it hardly credits a state for a planted cross-layer signal (\cref{sec:evaluation:gate3}); it also stops 100 steps into a problem that
@@ -86,28 +78,30 @@ approximation is empirically calibrated rather than assumed
 \emph{different depth sets} ($\ell \ge k$), so a larger $k$ can win by landing
 on an easier subset; \cref{sec:phase1:ar} states the confound and
 \cref{app:stats} re-derives every trained-vs-untrained and factual-vs-generic
-contrast at a common $k{=}1$. The pre-registered headline number is left as
-first reported. Finally, the fitted state operator's spectral radius is
+contrast at a common $k{=}1$. The pre-registered headline number is left as first reported. The fitted state operator's spectral radius is
 \emph{not} a gauge-invariant quantity in a depth-indexed SSM
 (\cref{sec:evaluation:operator}); we report it as a property of the
 minimum-Frobenius representative the regulariser selects. The invariant state-path decay is measured in a
 fit with sources at every layer and is conditional on it: where sources are
 withheld, a refit state carries signal two to four layers from early in the
 stack and some of it to the last layer from mid-stack
-(\cref{sec:evaluation:operator}). It fades faster on scrambled layers, so it depends on the data, and it reaches further in an untrained network. The CLT comparison is the residual-write variant on
+(\cref{sec:evaluation:operator}). It fades faster on scrambled layers, so it depends on the data, and it reaches further in an untrained network.
+
+\paragraph{The transcoder.} The CLT comparison is the residual-write variant on
 frozen shared sources with per-pair rank $\le 64$; a natively-trained,
 jointly-sourced CLT could behave differently and remains the right off-box
 follow-up, and the protocol's other feature baseline, a crosscoder or
 shared-dictionary MLSAE, was not run at all (\cref{app:prereg},
 deviation~9). No reconstruction comparison in this paper can show that an update needs earlier layers: next to $\vl$ earlier codes add almost nothing, in linear fits, so they compete with better descriptions of $\vl$
-(\cref{sec:evaluation:ceilings}). The direct effects of \cref{sec:evaluation:routes} are measured between prompts of one template, for pairs of layers and not for features, and on two models. The equal-size comparisons cover two models, and their intervals over initialisations leave out the split. Rank and training-set size were varied on the
+(\cref{sec:evaluation:ceilings}). The direct effects of \cref{sec:evaluation:routes} are measured between prompts of one template, for pairs of layers and not for features, and on four models. They are sensitivities to an exchange, not shares of a variance, and on the three 12-layer networks only a strong agreement beyond distance could have been detected. The equal-size comparisons cover two models and three splits of each, and the comparison on new templates one model. The second dictionary was trained on the prompts of the task and the first on public text, so the two differ in more than their kind. Rank and training-set size were varied on the
 primary model only, and we fit no CLT with fewer than 9.8M parameters there, so how the
 families compare at the SSM's own sizes is open. Several of those fits end on a spike of the optimiser
 (\cref{app:bias}), and best-of-grid selection hides that only in part.
 The state probe compares linear images of the same codes, and the per-layer feedthrough's projection matches the
 state, so it does not show that the cross-layer state carries
-anything a per-layer summary lacks (\cref{sec:evaluation:probe}). We compared the SSM and a per-layer decoder of its size at one
-size per rank, 4M parameters on the primary model, and at one penalty. The $\pm$ on reconstruction gaps comes from three fits that change
+anything a per-layer summary lacks (\cref{sec:evaluation:probe}). We compared the SSM and a per-layer decoder of its size at one size per rank, 4M parameters on the primary model, and at one penalty.
+
+\paragraph{Fits, networks and dictionaries.} The $\pm$ on reconstruction gaps comes from three fits that change
 the split and the initialisation together (\cref{sec:evaluation}).
 Untrained-network controls use a single
 random initialisation each, except the primary model's AR levels, which a second
@@ -124,7 +118,7 @@ dictionary. Our trained dictionaries sit in a regime with more latents than
 training vectors per layer ($M = 8{,}192 > N = 1{,}555$), fit full-batch and
 without an auxiliary dead-latent loss (\cref{sec:decomposition:sources}).
 Post hoc, the L1-versus-TopK refit contrast holds over three
-dictionaries per mechanism, for the heaviest latents only (\cref{sec:evaluation:stability}), and that replication used version~1.0's ranking of the latents. The dictionaries themselves do not
+dictionaries per mechanism, for the heaviest latents only (\cref{sec:evaluation:stability}), and that replication used an earlier ranking of the latents (\cref{app:ssm:stability}). The dictionaries themselves do not
 reproduce across training seeds under either mechanism, and 88\% of alive
 L1 latents keep cosine $\ge 0.7$ with their initialisation
 (\cref{app:dictseeds}). Both are

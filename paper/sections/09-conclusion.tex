@@ -6,14 +6,13 @@ through transformer depth. The first held and the second failed, and neither out
 the predictability is common to the prompts of a template and present in an untrained network, and more than half of what is left is common to
 the prompts with one answer. Kernels do not transfer
 along depth, in untrained networks either. The state-space model this led to reconstructs updates better than a per-layer decoder of its own
-rank because it has more output dimensions, under a score that hardly responds to a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of
-the same size on frozen codes. A second dictionary of the same layer recovers $133\%$ of that lead on one model and $61\%$ on the other, and next to the layer's own input the codes of earlier layers add little on either. Layers do pass things on, and none of the scores shows which layers, beyond the fact that near ones matter more. No single feature's contribution to the updates carries the answer by the bar we set, and
+rank because it has more output dimensions, under a score that hardly responds to a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of the same size on frozen codes. Most of that lead goes when both also read a second dictionary of the same layer, and next to the layer's own input the codes of earlier layers add little. Layers do pass things on. The best of the scores shows how that fades with distance and which layers weigh much, and none shows reliably which layer passes to which. No single feature's contribution to the updates reaches the registered threshold, and
 ablating groups of features does much of what random directions of the same size do.
 
 What we would pass on is the list of controls. A block reads the sum of what came before it, so predicting its update from other layers is not by itself evidence that it came from there. The controls that settled
 it here were an untrained network, prompts exchanged within a template, a baseline of equal size, a second look at the same layer, scrambled layers, a planted signal, and, where it can be had, a direct measurement to compare with.
 
-Several of these statements are weaker than the ones this paper first made. Every gate decision, threshold, and
+Every gate decision, threshold, and
 fallback was written down in advance, in an internal registration, and every correction made
 along the way is listed (\cref{app:prereg,app:changes}). The controls that changed a reading are post hoc. Their criteria were committed before the runs, and where a value had already been seen
 the text says so. The full pipeline --- from cached

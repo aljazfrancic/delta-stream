@@ -302,31 +302,8 @@ $m$ sweep at fixed $k{=}1$ for every store used below, and all
 trained-vs-untrained and factual-vs-generic contrasts we quote are taken from
 that like-for-like table.
 
-\paragraph{T2 --- persistence-matched surrogate.}
-A random walk with independent per-layer Gaussian steps matched to each
-$\Dl$'s mean and (rank-256) covariance --- all persistence, no cross-layer
-dependence --- scores $\Rsq = \mathbf{0.0000}$. That is what the algebra
-requires, so T2 checks the pipeline and says nothing about the network:
-autoregression on the increments of an independent-step walk is zero in
-expectation whatever the states' covariance (the $\mathrm{Var}(\vl)$
-contributions to $\mathrm{Cov}(\Dl,\Delta_{\ell-1})$ cancel). What it does
-settle is the vocabulary. State persistence does not by itself make
-consecutive updates predictable from one another, so the scramble floor was
-already the honest floor, and T5's persistent share is real
-dependence between updates that happens to lie in the persistent subspace
-(slow drift along a few high-variance directions). We set that share aside
-as the least informative part of H1, not as an artefact.
-
-\paragraph{T3 --- lag$\ge$2 Granger, free of the shared term by construction.}
-The shared $\mp\vl$ term couples only lag 1 ($\Delta_{\ell-2}$ shares no
-state term with $\Dl$). Restricting the grid to lags $\ge 2$:
-\textbf{89/89} cells significant (real) versus \textbf{0/89} (null),
-identically on factual and generic stores. So the dependence is not confined to
-the mechanical overlap, though, as above, some dependence at every lag is what
-an additive stream implies. (Strictly, T3 removes the algebraic overlap, not
-any correlation that persistence might induce between $\Dl$ and
-$\Delta_{\ell-2}$; the argument behind T2 covers that, since persistence with
-no cross-layer dependence induces none.)
+\paragraph{T2 and T3 --- two checks that pass by construction.} A random walk with independent steps matched to each $\Dl$'s mean and covariance scores $\Rsq = 0.0000$, so persistence of the state does not by itself make consecutive updates
+predictable. And restricted to lags $\ge 2$, which share no term with $\Dl$, all 89 Granger cells stay significant, against none under the scrambled null. The dependence is not confined to the mechanical overlap (\cref{app:t2t3}).
 
 \paragraph{T4 --- untrained-network control (deflationary).}
 Running the identical battery on a \emph{randomly initialised} \pythia{}
@@ -336,9 +313,7 @@ AR $\Rsq$ is \textbf{0.503 (untrained) vs 0.436 (trained)} on factual prompts
 ($0.518$ at a second initialisation),
 and the untrained network passes every other
 control --- scramble $\approx 0$, surrogate $\approx 0$, lag$\ge$2 Granger
-89/89 --- exactly like the trained one. The inference rule we set for this
-control (``trained $\gg$ untrained $\Rightarrow$ learned'') returns the other
-branch: on the primary model, \textbf{the complement-share AR-on-$\Delta$
+89/89 --- exactly like the trained one. On the primary model, therefore, \textbf{the complement-share AR-on-$\Delta$
 structure is substantially architectural} --- a property of the residual stack with
 per-layer nonlinear
 maps and LayerNorm, not of the learned weights. The comparison is one of levels. Whether
@@ -351,8 +326,7 @@ so a direct transfer cannot tell different dynamics from different
 coordinates. After rotating one network's updates onto the other's, the kernel
 keeps $0.87$ of the target's own $\Rsq$ between the two untrained networks and
 $0.62$--$0.69$ between trained and untrained (a rotation fit on mispaired
-prompts: $0.09$--$0.21$). That reading is post hoc and carries no verdict, but it
-points to dynamics that are largely shared up to a change of basis.
+prompts: $0.09$--$0.21$). This points to dynamics that are largely shared up to a change of basis.
 What training \emph{does}
 change is the persistent/drift component (raw $\Rsq$ 0.543$\to$0.521 factual,
 where the persistent share rises 0.12$\to$0.27; 0.063$\to$0.882 generic,
@@ -372,16 +346,13 @@ structure on GPT-2-small is learned. Separating templates does better, on both m
 
 Neither the scrambled null nor T1--T5 separate what follows one prompt through the
 stack from what every prompt of its template has in common. We did that post hoc (\cref{app:confounds}), on the templates with at
-least 20 training and 5 test prompts (\cref{tab:templates}). The reading rules were committed before the runs reported here, but not
-blind: a review had already measured the first two results below on \pythia{}, its untrained copies and GPT-2-small. The
-other three models, and the kernels on new templates, had not been looked at.
+least 20 training and 5 test prompts (\cref{tab:templates}). The reading rules were committed before the runs reported here, but after a first look at some of the cells (\cref{app:confounds}).
 
 \paragraph{Most of the AR score is common to a template.} Draw every depth of an
 example from a \emph{different} prompt of the same template, so that no example is followed
 through depth at all. AR(1) keeps 92\% of its $\Rsq$ on the primary model, 93\% on Pythia-70m, 88\% on
 GPT-2-small, 70\% on Qwen2 and 54\% on Pythia-160m, where only six templates qualify. A lookup of the template's mean update, which uses no
-lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). By our rule ($\ge 0.8$ retained) the
-score is \emph{mostly between templates} on three of the five trained models. The raw levels of
+lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). On three of the five trained models the score is thus \emph{mostly between templates}. The raw levels of
 \cref{sec:phase1:ar} therefore say mainly that the previous update identifies the template, and that
 the template fixes most of the next update.
 
@@ -389,8 +360,7 @@ the template fixes most of the next update.
 refit. AR(1) then reaches $0.376$ on the trained \pythia{} and $0.137$ and $0.129$ on two untrained
 copies, and $0.492$ against $0.181$ on GPT-2-small. With the 50 persistent directions removed as well
 the numbers are $0.298$ against $0.134$ and $0.126$, and $0.349$ against $0.174$. Within templates a trained
-network's updates are two to three times as predictable as an untrained one's, relative to the variance the templates leave, and by our rule (untrained
-$\le 0.8$ of trained) this part is \emph{partly learned}. T4's verdict is about the other part: an
+network's updates are two to three times as predictable as an untrained one's, relative to the variance the templates leave, so this part is \emph{partly learned}. T4's verdict is about the other part: an
 untrained \pythia{} keeps its whole score under the derangement. The size of the difference
 depends on the scale, as it did for T4: as shares of total update variance the within-template parts are
 $0.110$ against $0.050$ and $0.044$ on \pythia{}, still more than twice as much, but $0.159$ against $0.132$ on GPT-2-small, which is little more.
@@ -398,8 +368,7 @@ $0.110$ against $0.050$ and $0.044$ on \pythia{}, still more than twice as much,
 \paragraph{Much of the rest is shared by prompts with the same answer.} Two prompts of one template can also have the same answer.
 Draw every depth from another prompt with the same template \emph{and} the same answer, never the same one at neighbouring depths, and the within-template AR(1) keeps 64\% of its $\Rsq$ on
 \pythia{}, 58\% on GPT-2-small and 54\% on Qwen2 (18, 15 and 52 template--answer cells of at least three training and three test prompts; post hoc, \cref{app:reference}, with the first two values known when the rule was written).
-We had fixed 80\% on the first two models for ``shared by answer'' and 50\% for ``individual'', so the result is in between. It also depends on the cells: where they hold at least five prompts, six cells per model, 41\% and 23\% are kept.
-An earlier version of this control reported 77\% and 75\%. It had let neighbouring depths come from one prompt about half of the time.
+How much is kept depends on the cells: where they hold at least five prompts, six cells per model, it is 41\% and 23\%.
 
 What follows the individual prompt can also be measured directly, on differences between two prompts of a cell, where everything the cell shares cancels. On \pythia{} the previous update then explains $0.08$ of the within-template variance,
 six times what it explains on the two untrained copies ($0.014$ each). On GPT-2-small it is $0.07$, no more than on its untrained copy ($0.08$). So this part of H1, the one that could be about recalling a fact, is small, and we find it learned on one of two models.
@@ -447,9 +416,7 @@ that carry \emph{no} $\pm\vl$ term. Both independently reproduce H1
 (AR real$-$null on the four deepest updates: attention \textbf{0.542}, MLP
 \textbf{0.653}; Granger 112/112 vs 0/112 both). So H1 does not rest on the mechanical overlap.
 
-On raw writes the two also dissociate. The MLP write, with 78\% of the update energy, needs one lag at every depth. The attention write needs more ($\kstar$ median 2, rising to 10 at $\ell{=}22$). Version~1.0 read this as
-an energy-dominant memoryless channel superposed on a small one with a long memory. \textbf{That reading does not survive the template control} (post hoc, \cref{app:reference}). With template means removed, one lag is enough for the MLP write at 2 of 23 depths, where our rule withdrew the split at half
-of them or fewer. Its median $\kstar$ is then 3, the same as for the attention write, and neither needs more than 5. The first lag had told the kernel which template it was looking at, for the MLP even more than for attention. An untrained network shows the raw dissociation as well
+On raw writes the two also dissociate. The MLP write, with 78\% of the update energy, needs one lag at every depth. The attention write needs more ($\kstar$ median 2, rising to 10 at $\ell{=}22$). That looks like a large memoryless channel beside a small one with a long memory, but \textbf{the reading does not survive the template control} (post hoc, \cref{app:reference}). With template means removed, one lag is enough for the MLP write at 2 of 23 depths. Its median $\kstar$ is then 3, the same as for the attention write, and neither needs more than 5. The first lag had told the kernel which template it was looking at, for the MLP even more than for attention. An untrained network shows the raw dissociation as well
 (MLP 1 at every depth, attention mostly 2).
 
 The split has a second limit. In Pythia's parallel

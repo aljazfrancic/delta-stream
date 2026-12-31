@@ -91,6 +91,17 @@ supported nor challenged by H2's failure. What we can compare directly
 reconstruction the free per-pair decoders buy over a first-order
 depth-indexed state, and over a per-layer decoder, at matched sources.
 
+\paragraph{Measuring what components pass on.}
+That components of different layers communicate through the residual stream is not in question, and there are direct ways to see it.
+\citet{elhage2021mathematical} score a pair of attention heads by how strongly the weights of the later one read from the output space of the earlier one
+(composition scores). \citet{merullo2024talking} predict which heads interact from the weight matrices alone, find low-rank channels, and confirm them by intervening on the model.
+Path patching \citep{wang2023ioi,goldowskydill2023path} measures an interaction itself: what one component sends to another is replaced by what it sends on a different input, and
+everything else stays as it was. The direct effects of \cref{sec:evaluation:routes} are path patching between whole blocks, with the update of the receiving block as the outcome in place of the model's answer.
+Checking a transcoder against interventions is not new either: \citet{ameisen2025circuit} perturb features to validate the edges of their attribution graphs, and report deviations.
+What we add is a comparison over all pairs of layers between such effects and scores computed from activations, next to a baseline that knows nothing but the distance.
+The scores we test are regressions and decoder contributions, not composition scores, and our results say nothing about those. Nor do we claim that others read these particular scores as maps of
+communication. We had set out to read them that way ourselves.
+
 \paragraph{Depth-wise lenses.}
 The Tuned Lens learns per-layer affine probes that decode intermediate
 residual states into the final-output distribution \citep{belrose2023tuned}.
@@ -164,9 +175,7 @@ Convolution Kernel Compensation decomposes high-density surface EMG under a
 convolutive mixing model \citep{holobar2007multichannel}. The analogy ---
 sources with characteristic propagation patterns along a depth-like axis ---
 supplied H2's form (a shared kernel in the depth difference). It supplied
-nothing else: every model fit here is ridge regression, LASSO, alternating
-minimisation, or gradient descent on a linear SSM, and H2 was treated as a
-hypothesis to kill, which the data did.
+nothing else: every model fit here is ridge regression, LASSO, alternating minimisation, or gradient descent on a linear SSM. H2 failed in the autoregressive form we could test, and its form over sources was not tested (\cref{sec:phase2:stationarity}).
 
 \paragraph{Infrastructure.}
 Activations are collected with TransformerLens \citep{nanda2022transformerlens}

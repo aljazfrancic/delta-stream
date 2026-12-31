@@ -5,8 +5,7 @@
 Every score in this paper relates what one layer writes to what other layers wrote, and each looked at first like a statement about propagation. With the controls beside them, they say
 less, and in three different ways. Some of what they pick up is common to the prompts: a template, or a template with its answer. Some belongs to the measuring model: its size, its number of output dimensions, or codes that are refit
 to the target. And some is a description of the layer's own input by other means: next to $\vl$ itself, earlier layers' codes and updates add almost nothing to a linear prediction of $\Dl$.
-None of this says that layers do not use one another's writes. They do. Exchanging what one block wrote changes a later block's update, for the next block by a median of $0.43$ of its variance between prompts on \pythia{} and $0.32$ on GPT-2-small (\cref{sec:evaluation:routes}). The scores agree with these effects in one respect, that
-near layers matter more. The distance between the layers says that better than any of them. We would therefore not read a score of this kind as a map of what goes where, and where such a map is wanted it can be measured, by running one block again for each pair of layers and prompts.
+None of this says that layers do not use one another's writes. They do. Exchanging what one block wrote changes a later block's update, and the nearer the two are, the more (\cref{sec:evaluation:routes}). A transcoder's contributions agree with these effects in two respects, that near layers matter more and that some layers matter more than others. On four models that is as good as knowing the distance between the layers, or better. About which layer matters to which, beyond that, it told us nothing we can rely on, and since its map is reproducible, more fits would not help. We would therefore not read a score of this kind as a map of what goes where, and where such a map is wanted it can be measured, by running one block again for each pair of layers and prompts.
 
 \paragraph{What kind of thing is depth structure?}
 Residual updates are predictable across depth, and most of that predictability is of an
@@ -17,10 +16,9 @@ we had set aside first. What remains within templates is smaller, and two to thr
 trained networks as in untrained ones on both families we checked, though on GPT-2-small the two are close when expressed as shares of all variance. More than half of it is shared by prompts with the same answer. What follows a single prompt through depth is $0.08$ of the variance within
 templates on \pythia{}, six times the untrained network's, and $0.07$ on GPT-2-small, where the untrained network has as much. If there is learned depth-computation in these scores, it is in that remainder. The third lag it asks for is no sign of dynamics of higher order: the layer's input does as well as any number of lags (\cref{sec:phase2:kstar}).
 
-The kernels are not stationary, and we no longer think that this was the question to ask. A kernel from one part of the stack fails on another, with and without the template share. It fails in the same way on
+The kernels are not stationary, and that turns out to say little. A kernel from one part of the stack fails on another, with and without the template share. It fails in the same way on
 networks with random weights, whose layers have nothing in common but their distribution, so a shared kernel would have been the surprise (\cref{sec:phase2:stationarity}). The Granger reach of
-20 layers next to $\kstar\!\approx\!1$ on raw updates is no paradox either: with 1{,}555 prompts small effects are significant, and one lag suffices because it names the template. We had explained the pair by a memoryless MLP channel and an attention channel with a long memory. Within templates
-the two sublayers need the same number of lags (\cref{sec:phase1:sublayer}), and that explanation is withdrawn.
+20 layers next to $\kstar\!\approx\!1$ on raw updates is no paradox either: with 1{,}555 prompts small effects are significant, and one lag suffices because it names the template. Nor does it need a memoryless MLP channel beside an attention channel with a long memory: within templates the two sublayers need the same number of lags (\cref{sec:phase1:sublayer}).
 
 \paragraph{What the state-space model showed.}
 The SSM was the pre-registered consequence of H2's failure, and its gain over a per-layer decoder of equal rank
@@ -34,8 +32,8 @@ link between layers and refit, shuffle the features, and plant a signal to see w
 
 \paragraph{Consequences for cross-layer interpretability methods.}
 A transcoder that reads all earlier layers beats a per-layer decoder with
-as many parameters on frozen codes, by $+0.019$ and $+0.014$ on two models and in every fit. It would be natural to read that as features of earlier layers carrying something that a later layer needs and its own features lack. On the primary model nothing of the kind is needed: a second dictionary of the layer itself does more for the decoder than all earlier layers do ($133\%$ of the lead). On GPT-2-small it recovers $61\%$. What is left there, $0.006$, is about what earlier codes add to a regression on the layer's input ($0.005$).
-This matters where a transcoder's reconstruction is used to argue for its cross-layer edges. Better reconstruction does not by itself show that the edges correspond to anything, and at the level of whole layers we find that the transcoder's contributions follow the network's direct effects no better than distance does (\cref{sec:evaluation:routes}). A comparison at equal size, against a per-layer model with more input from the same
+as many parameters on frozen codes, on every split of two models, by $0.012$ to $0.019$. It would be natural to read that as features of earlier layers carrying something that a later layer needs and its own features lack. Most of it needs nothing of the kind. A second dictionary of the layer itself does about as much for the decoder as all earlier layers do, and once both decoders have it, $0.004$ and $0.007$ of the lead are left. On GPT-2-small that is about what earlier codes add to a regression on the layer's input ($0.005$).
+This matters where a transcoder's reconstruction is used to argue for its cross-layer edges. Better reconstruction does not by itself show that the edges correspond to anything, and at the level of whole layers the transcoder's contributions follow the network's direct effects only as far as distance and the overall weight of each layer go (\cref{sec:evaluation:routes}). A comparison at equal size, against a per-layer model with more input from the same
 layer, is the least one should ask. It does not bear on what a transcoder's graph is otherwise good for, and we tested the residual-write variant on frozen dictionaries only. The small recurrent state picks up little of the transcoder's gain ($+0.006$ at equal output dimensions and nothing measurable at
 equal size), so we cannot recommend it as a cheaper substitute.
 
@@ -71,14 +69,12 @@ codes trained purely to reconstruct updates retain answer-identity information t
 variance-optimal compressions of the same codes discard, and this survives
 removing the look-ahead in the codes; but the per-layer feedthrough's
 projection retains as much as the cross-layer state does
-(\cref{sec:evaluation:probe}). On prompt templates the probe was not fit on, the lead over PCA halves or worse and is no longer
-distinguishable from zero on one of the two dictionaries. The result is also a caution: a probe on
+(\cref{sec:evaluation:probe}). On prompt templates the probe was not fit on, the lead over PCA is about a third as large and not distinguishable from zero over either dictionary. The result is also a caution: a probe on
 codes inferred against the whole trajectory overstates the state's lead, and places a jump one layer early.
 
 \paragraph{The EMG intuition, in retrospect.}
 The convolutive-source-separation analogy \citep{holobar2007multichannel}
-supplied H2, and H2 is false: transformer depth is not a homogeneous
-propagation medium. What survives from the analogy is the discipline it
+supplied H2. In the form we could test, one autoregressive kernel for all depths, H2 fails, and it fails in networks whose layers were drawn separately at random too. The form the analogy suggested, a shared kernel over sources, was not tested (\cref{sec:phase2:stationarity}). What survives from the analogy is the discipline it
 imported --- model the increments, put sources at every position, and treat
 the mixing structure as an estimable, testable object.
 

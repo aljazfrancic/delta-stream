@@ -324,23 +324,25 @@ def output_dimension():
 
 
 def direct_effects():
-    """fig19: what layers pass on, measured in the network, and the scores (v1.1 checks Z1, Z3)."""
-    js = tbl_json("v11j-summary", "summary.json", exact=True)
-    pairs = tbl_csv("v11j-summary", "pairs_410.csv", exact=True)
+    """fig19: what layers pass on, measured in the network, and the scores (v1.1 checks Z1, AA1,
+    AA2)."""
+    js = tbl_json("v11k-summary", "summary.json", exact=True)
+    pairs = tbl_csv("v11k-summary", "pairs_410.csv", exact=True)
     if not js or pairs is None:
         return None
     layers = {}
-    for run, label, style, color in (("410", "Pythia-410m", "-o", "C0"),
+    for run, label, style, color in (("410", "Pythia-410m", "-", "C0"),
                                      ("gpt2", "GPT-2-small", "-s", "C1"),
                                      ("410-untrained", "410m, untrained", "--", "0.5")):
         t = tbl_csv(f"v11j-effects-{run}", "layers.csv", exact=True)
         layers[label] = t.assign(context_share=t["context"] / t["total_variance"]), style, color
-    names = {"clt": "transcoder", "ssm": "state-space\nmodel", "lag": "one lag,\nregression",
-             "unique": "added to all\nother lags", "size": "size of the\nsource update",
-             "distance": "distance\nalone"}
+    names = {"410": "Pythia-410m", "p160": "Pythia-160m", "gpt2": "GPT-2-small",
+             "qwen": "Qwen2 prefix"}
     return figures.direct_effects(layers, pairs, {
-        lab: js["Z3"]["cells"][k]["query"] for k, lab in (("410", "Pythia-410m"),
-                                                          ("gpt2", "GPT-2-small"))}, names)
+        label: {m: {"distance": js["AA1"]["cells"][k]["aligned"][m]["query"],
+                    "beyond": js["AA1"]["cells"][k]["beyond"][m]["query"],
+                    "fits": js["AA2"]["cells"][k][m]["adjusted"]} for m in ("clt", "ssm")}
+        for k, label in names.items()})
 
 
 PAPER_FIGURES = [

@@ -117,9 +117,9 @@ collection):
 1. **Updates are predictable across depth, mostly for an undemanding reason.** H1 holds far above
    both nulls, but untrained networks clear the scrambled one as well. On the primary model 92% of the score survives when every layer's update is
    taken from a different prompt of the same template (75% if every layer has its own kernel; the registered test uses one for all), and
-   its untrained copies keep as much (100%, or 75% and 77%). What varies within a template looks two to three times as strong in trained networks as in untrained
-   ones with one kernel for all layers, but that says how alike the layers are as much as how predictable. With a kernel per layer the untrained networks reach
-   three quarters or more of the trained ones' score, and as a share of all variance about as much or more. No part of H1 is called learned.
+   its untrained copies keep as much (100%, or 75% and 77%). What varies within a template looks much stronger in trained networks than in untrained
+   ones with one kernel for all layers (0.38 against 0.14 and 0.13), but that says how alike the layers are as much as how predictable. With a kernel per layer it is
+   0.70 against 0.55 and 0.53, and as a share of all variance untrained networks have about as much as trained ones or more. No part of H1 is called learned.
 2. **No depth band's kernel fits another.** H2 (depth-stationary kernel) **fails**. One kernel
    pooled over all depths still keeps 74% to 96% of each band's own fit on raw updates (61% to 73% of a kernel per layer with one lag). Untrained networks fail the same
    test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. On raw updates one

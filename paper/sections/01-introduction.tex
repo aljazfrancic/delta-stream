@@ -62,7 +62,7 @@ scrambled one on five more (\cref{sec:phase1}). Untrained networks clear the scr
 the score is common to
 the prompts of a template: replace every depth of an example by a different prompt of the same template, and
 the registered AR(1), with one kernel for all depths, keeps 92\% of its $\Rsq$ on the primary model and 54--93\% over five trained ones. With a kernel for every depth it keeps 75\% and 54--89\%.
-What is left within templates looks two to three times as strong in trained networks as in untrained ones, but only while one kernel serves all depths, and such a score also says how alike the layers are. With a kernel per depth the untrained networks reach three quarters or more of it, and as a share of all variance about as much as the trained ones or more. We call no part of H1 learned.
+What is left within templates looks much stronger in trained networks than in untrained ones ($0.38$ against $0.14$ and $0.13$ on the primary model), but that is with one kernel for all depths, and such a score also says how alike the layers are. With a kernel per depth it is $0.70$ against $0.55$ and $0.53$, and as a share of all variance untrained networks have about as much as trained ones or more. We call no part of H1 learned.
 
 H2 fails in the form we could test (\cref{sec:phase2}): a kernel fit on one third of the depth axis predicts another third's updates \emph{worse
 than that band's own mean}, at every rank, and still does when what templates share is

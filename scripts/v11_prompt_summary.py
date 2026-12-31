@@ -83,7 +83,11 @@ def groups(p: pd.DataFrame, meta: dict, who: pd.DataFrame) -> dict:
         "same_activation_minus_cofiring": alike,
         "share_of_difference_left": {k: alike[k]["drop"]["value"] / alike["as drawn"]["drop"][
             "value"] for k in ("shortened", "lengthened", "equal per layer")},
-        "cofiring_minus_isotropic_specificity": over(special["cofiring"] - special["isotropic"])}
+        "cofiring_minus_isotropic_specificity": over(special["cofiring"] - special["isotropic"]),
+        # described only: the prompts of one candidate at a time
+        "specificity_by_candidate": {str(c["feature"]): {
+            n: float(x[p["prompt"].isin(c["prompts"])].mean()) for n, x in special.items()}
+            for c in meta["candidates"]}}
 
 
 def overlap(prompts: list[list[int]], who: pd.DataFrame) -> dict:

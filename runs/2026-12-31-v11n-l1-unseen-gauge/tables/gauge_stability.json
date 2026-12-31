@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    "runs/2026-12-31-v11n-l1-unseen-s0/checkpoints/ssm_r32.pt",
+    "runs/2026-12-31-v11n-l1-unseen-s1/checkpoints/ssm_r32.pt",
+    "runs/2026-12-31-v11n-l1-unseen-s2/checkpoints/ssm_r32.pt"
+  ],
+  "summary": {
+    "impulse_match@0.7": 0.9183333333333333,
+    "impulse_mean_cos": 0.8323301672935486,
+    "impulse_subspace_overlap_mean": 0.8085225820541382,
+    "n_features": 200,
+    "n_refits": 3,
+    "raw_D_match@0.7": 0.9666666666666667,
+    "raw_D_mean_cos": 0.8929451704025269,
+    "raw_D_subspace_overlap_mean": 0.8542696634928385
+  }
+}

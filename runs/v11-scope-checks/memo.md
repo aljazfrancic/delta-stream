@@ -69,3 +69,51 @@ The three fits of DD2 are done and their gaps are known (seed 0: +0.0391 at equa
 ranks latents by default with the codes of the MLSAE fit, and those are not this dictionary's latents. No refit number was computed. The runner now writes this dictionary's codes first (`phase4_checkpoint.py`, the step
 that wrote them for the other dictionaries) and passes them on. The statistic stays as frozen: the 200 heaviest features in that script's ranking, three refits, 0.9. That ranking adds up slots of different layers
 (check Y8), so `v11_refit_strata.py` runs beside it and gives the same number for (layer, latent) pairs, for 100 and for 200, which is what the paper's stability table has.
+
+## Results — 2026-12-31
+
+Runs `2026-12-31-v11n-{positions-*,group-*,l1-unseen-*,summary}`; every number below is in `v11n-summary/tables/summary.json` unless another file is named.
+
+| Check | Values | Row |
+|---|---|---|
+| DD1 (a) | specificity of the co-firing group minus that of the isotropic direction, nats: MLSAE +0.28 [−0.50, +1.05], L1 +5.30 [+3.88, +6.72] | **depends on the dictionary** (L1) |
+| DD1 (b) | length of the vector removed by the same-activation group over the co-firing group's: MLSAE 1.17 [1.15, 1.20], L1 1.08 [1.06, 1.10] | longer over the MLSAE, so length can account for its larger effect there; not longer over L1 |
+| DD2 | equal rank +0.0391 [+0.0336, +0.0461], equal parameters −0.0049 [−0.0059, −0.0042], match@0.7 0.967 | **repeats** |
+
+Both gates hold: all drops of 2026-12-22 repeat exactly, and the query-token sizes equal the recorded ones.
+
+**DD1, the numbers behind the rows.** Specificity (own answer's fall minus the others'): co-firing 1.16 [−0.10, 2.43] and 8.20 [5.87, 10.53], isotropic 0.89 [0.38, 1.39] and 2.90 [1.82, 3.97], same activation 3.49 [1.57, 5.41] and 10.88 [9.37, 12.40]
+(MLSAE, L1). The draw takes 769 of 1,662 and 1,184 of 1,325 active features. It contains 47% and **91%** of the co-firing hundred, so by the guard above **the L1 half of the control is no test**: version 1.0 and the review read +0.258 against +0.256 as "no more than
+random features", and it is mostly the same features. The co-firing groups hold 46% and 90% of the activation at 100 features and 81% and 98% at 300, so the groups that reach the threshold are most of the code. No control of this kind is possible for them.
+
+**DD2.** Over the dictionary that has seen all prompts the same numbers are +0.0404, −0.0051 and 0.96. Over (layer, latent) pairs match@0.7 is 0.95 for the 100 heaviest and 0.97 for the 200 heaviest (`v11n-l1-unseen-strata`); recorded 0.95 and 0.97.
+
+### Described, no row
+
+- **Writes at all positions.** Summed over the other positions the writes vary 24, 36, 23 and 50 times as much as at the query token (median block; 410m, GPT-2-small, 160m, Qwen2). On 410m the CLT's agreement with the all-positions effects is +0.49 with the query-token sizes and distance out; with the source at the query and elsewhere +0.43 [+0.14, +0.65],
+  summed +0.57 [+0.42, +0.68], source and target both +0.40 [+0.08, +0.64], and with what the target reads elsewhere in place of its size there +0.25 [−0.03, +0.49]. Only the summed version passes both intervals. **The explanation in the paper, that the sizes at other positions were missing, does not hold.**
+- **Beyond source, target and distance**, all positions, 410m: one lag +0.65 [+0.39, +0.81] / [+0.26, +0.86], added R² +0.52 [+0.37, +0.65] / [+0.07, +0.80]. Of the 64 values of that kind (four scores, four references, four networks) these two pass both intervals. One lag keeps 0.54 or more without any one layer,
+  +0.55 without source 0, +0.57 and +0.46 on pairs at least two and three apart, +0.30 (open) on targets below 17. The added R² is at +0.33 without source 0 and +0.30 on pairs at least two apart, both open. Untrained −0.18 and −0.43. Beyond sizes and distance one lag is at +0.07 to +0.39 in the four ways and never passes, the added R² at +0.40 to +0.53 and passes in three.
+- **12-layer networks:** no value at all positions passes both intervals, in any way of taking the sizes out.
+- **Variance of the ranked effects left:** query token 2–4% (sizes, distance) and 0.3–0.7% (margins); all positions 5–16% and 3–5%.
+- **Same activation, size 100:** MLSAE +0.195 [+0.130, +0.261] against +0.063 [−0.017, +0.143], difference +0.132 [+0.097, +0.167], positive for all eight; L1 +0.258 against +0.256.
+- **Confidence** (log-odds of the top token, layers 8–15, depth-causal codes): state 0.18 and 0.14, PCA of the same codes 0.30 and 0.26, raw residual 0.37.
+- **Prompts.** Only the first piece of the object: 179 of 1,555 (410m), 78 of 767 (160m), 3 of 2,540 (Qwen2), 0 of 1,358 (GPT-2-small). 410m answers 1,819 of 21,601 candidates, 1,649 of them above 0.1 and 724 above 0.3. Pythia-70m: 0 of its 1,000 prompts are answered correctly (top tokens " of" 734, " the" 171, " a" 94, " that" 1);
+  over all candidates it answers 110, 74 of them above 0.1.
+
+## What the search for other dropped results found
+
+Version 1.0.2's paper was compared section by section with today's, and so was every rewriting commit of v1.1. Two results had gone although a sentence that they qualify still stood: that the groups' specificity depends on the class (now §6.6, DD1), and that the state reads the model's confidence worse than PCA of the same codes (now §6.7).
+A third had left its trace: §5.2 named an L1 dictionary trained without the test prompts, and its results were gone (DD2). Everything else that left either was withdrawn with a note, was replaced by its corrected value, or carries no sentence that still stands: the rank-64 decoder's denser codes (no longer true at the recorded codes), the early and
+late bands of the probe (replaced), the operator spectrum on GPT-2-small, the strongest regularisation, the H2 distances in SD (withdrawn on record).
+
+## Changed after the freeze
+
+- The runner, before the refit numbers existed (section above).
+- `v11_scope_summary.py` gained two descriptive entries, the probe of confidence and both intervals for the older rows of the paper's table of agreement (`beyond`). No rule, statistic or input of DD1 or DD2 changed.
+
+## Said against these results
+
+- DD1's specificity is a comparison of eight candidates per dictionary, and the candidates share a class and often the prompts. Over the MLSAE the interval is wide enough to hide a difference of a nat.
+- The all-positions values were looked at first and tested afterwards. The table of agreement has 64 cells of each kind, and two that pass is not far from what a two-interval rule lets through where neighbouring cells are related. That an untrained copy does not show them, and that one lag does not hang on one layer, speaks for them. It takes a rule and other prompts to settle it.
+- The effects at all positions sum over positions of different kinds. Which positions carry the agreement was not asked.

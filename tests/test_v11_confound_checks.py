@@ -212,13 +212,15 @@ def test_group_ablation_draws_t_intervals_and_the_ceiling():
     ks = [1, 10, 100]
     rng = np.random.default_rng(0)
     cand = [{"clean_prob": 0.3, **{f"drop_{k}": rng.uniform(0, 0.3, 3).tolist() for k in
-                                    ("top", "normrand_iso", "normrand_shaped", "random")}}
-            for _ in range(8)]
-    fig = figures.group_ablation({"a": {"ks": ks, "per_candidate": cand},
-                                  "b": {"ks": ks, "per_candidate": cand}})
+                                    ("top", "normrand_iso", "normrand_shaped", "random")},
+             "drop_massmatched": rng.uniform(0, 0.3)} for _ in range(8)]
+    panel = {"ks": ks, "mass_match_k": 100, "per_candidate": cand}
+    fig = figures.group_ablation({"a": panel, "b": panel})
     ax = fig.axes[0]
     drawn = ax.containers[0].lines[0].get_ydata()
     assert np.allclose(drawn, np.mean([c["drop_top"] for c in cand], axis=0))
+    matched = ax.containers[4].lines[0].get_ydata()                       # same activation
+    assert np.allclose(matched, np.mean([c["drop_massmatched"] for c in cand]))
     assert any(np.allclose(ln.get_ydata(), 0.3) for ln in ax.lines)      # mean clean probability
     figures.plt.close(fig)
 

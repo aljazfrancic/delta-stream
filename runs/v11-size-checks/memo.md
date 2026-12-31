@@ -141,3 +141,6 @@ All 14 steps ran, none failed. `runs/2026-12-31-v11m-summary/tables/summary.json
 - The size of a source is one number per layer. A block that reads particular directions could still respond more to one source than to another of equal size, and to the extent of the response's spread (a factor of 1.6 to 2.1) it does.
 - With the first interval alone, one of the 16 cells beyond sizes and distance would have counted (SSM on 160m), and eight of the 16 beyond sizes alone.
 - The untrained copies are one or two draws each.
+
+**Note, 2026-12-31 (eleventh review, `runs/v11-scope-checks/memo.md`).** The reason suggested for the transcoder's value with the write exchanged at all positions (+0.49 on 410m), that only the sizes at the query token were taken out, does not hold. With the sizes at the other positions out as well it is +0.40 to +0.57.
+The two regressions agree with those effects beyond source, target and distance (+0.65, +0.52), which this memo does not mention. The null of CC1 is about writes exchanged at the query token.

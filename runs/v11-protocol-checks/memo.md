@@ -496,3 +496,6 @@ Of the K rows, K1, K2, K3a and K4 hold; K3b fails over the MLSAE.
 - Rank-64 SSM with the rate to zero: 0.8265, 0.8288, 0.8238 at λ_reg = 0.3, 1, 3 (constant: diverged, 0.8235, 0.8183).
   Below the rank-32 transcoder either way (0.8483 / 0.8396), so the withdrawal of "SSM dominates to 19M" does **not** depend on the
   optimiser. The rank-16 transcoder (0.8303, constant rate) was not repeated with decay.
+
+**Note, 2026-12-31 (eleventh review, `runs/v11-scope-checks/memo.md`).** Check K3b's runs also hold the control with random features of the same total activation, which this memo does not mention: at 100 features +0.195 against +0.063 for the co-firing group over the MLSAE, +0.258 against +0.256 over L1, where the draw contains 91% of the same features.
+What the memo says of the L1 groups' specificity holds for each of the eight candidates. Over the MLSAE three of the eight groups lower the other classes' answers more than the example's own.

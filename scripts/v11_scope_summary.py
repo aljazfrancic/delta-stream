@@ -5,7 +5,8 @@
   the same total activation removes.
 * DD2: the L1 results over a dictionary that has not seen the test prompts.
 * Not under a rule: the writes exchanged at all positions, against sizes measured there and beyond
-  source, target and distance; what counts as a correct answer in each network's prompts.
+  source, target and distance; what the state's probe says about confidence; what counts as a
+  correct answer in each network's prompts.
 
 Rows, and what had been seen before: ``runs/v11-scope-checks/memo.md``.
 """
@@ -23,6 +24,7 @@ from scipy import stats
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics import v11_size as v
 from layer_dynamics.diagnostics.v11_attribution import t_interval
+from layer_dynamics.diagnostics.v11_margins import beyond_distance
 from layer_dynamics.diagnostics.v11_reference import beyond_margins
 from layer_dynamics.runlog import init_run
 
@@ -132,6 +134,27 @@ def all_positions(net: str, prefix: str) -> dict:
     return out
 
 
+def beyond(net: str) -> dict:
+    """Both intervals for the statistics that had been given with one: distance alone taken out,
+    and source, target and distance, for every reference."""
+    t = csv(M, f"pairs_{net}.csv")
+    var, state = (csv(M, f"layers_{net}.csv")[k].to_numpy() for k in ("write", "state"))
+    out: dict = {}
+    for name, f in (("distance", beyond_distance), ("source, target and distance",
+                                                    beyond_margins)):
+        for ref in ("query", "entering", "all", "total"):
+            cell = out.setdefault(name, {}).setdefault(ref, {})
+            for k in SCORES:
+                a = t[t[k].notna()]
+                cell[k] = v.two_intervals(a[k], a[ref], a["source"], a["target"], f)
+            a = t[t["clt"].notna()]
+            s, g = a["source"].to_numpy(), a["target"].to_numpy()
+            size = (state if ref == "entering" else var)[s] / var[g]
+            if name == "distance":                             # margins take the ratio out
+                cell["ratio of sizes"] = v.two_intervals(size, a[ref], s, g, f)
+    return out
+
+
 def one_lag(run_name: str = M) -> dict:
     """The regressions beyond source, target and distance on Pythia-410m: what they rest on."""
     t = csv(run_name, "pairs_410.csv")
@@ -153,6 +176,17 @@ def one_lag(run_name: str = M) -> dict:
         a = un[un[k].notna()]
         out["untrained"][k] = v.two_intervals(a[k], a["all"], a["source"], a["target"],
                                               beyond_margins)
+    return out
+
+
+def confidence() -> dict:
+    """R² of the log-odds of the model's top token, read off the recorded probes of the corrected
+    fits: mean over layers 8 to 15. Version 1.0 mentioned this, v1.1 had stopped to."""
+    arms = ("state_causal", "prefix_pca_causal", "feed_prev_causal", "resid_pca")
+    out = {}
+    for d in ("mlsae", "l1"):
+        r = js(f"2026-12-22-v11f-probe-{d}", "state_probe_causal.json")["conf_logit_r2"]
+        out[d] = {a: float(np.mean(r[a][8:16])) for a in arms}
     return out
 
 
@@ -192,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     longer = {d: c["length_ratio"]["length"]["mean"] > 1.1 for d, c in dd1.items()}
     out = {"DD1": {"row": row, "mass_group_is_longer": longer, **dd1}, "DD2": unseen(prefix),
            "all_positions": {n: all_positions(n, prefix) for n in NETS}, "one_lag": one_lag(),
+           "probe_of_confidence": confidence(), "beyond": {n: beyond(n) for n in NETS},
            "prompts": {n: prompts(n) for n in STORES}}
     run.save_json("tables/summary.json", out)
     run.log(f"DD1: {row}; same activation, longer vector: {longer}; recorded drops repeat to "

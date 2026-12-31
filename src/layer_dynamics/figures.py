@@ -710,8 +710,13 @@ def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20
 
     Every group size is shown, with 95% t intervals over the candidate features and the mean
     clean probability of the examples, the most any ablation can take away: a ratio of two drops
-    read near that line says little.
+    read near that line says little. Random features of the same total activation were removed at
+    one group size.
     """
+    def mean_and_half(drops):                                            # [candidate, ...]
+        n = len(drops)
+        return drops.mean(0), (stats.t.ppf(0.975, n - 1) * drops.std(0, ddof=1) / math.sqrt(n))
+
     arms = (("top", "-o", "C3", "top-$k$ co-firing features"),
             ("normrand_iso", "-D", "C1", "random direction, same norm (isotropic)"),
             ("normrand_shaped", "-v", "C4", "random direction, same norm (shaped)"),
@@ -722,11 +727,12 @@ def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20
         ks = np.asarray(js["ks"], dtype=float)
         cand = js["per_candidate"]
         for (key, style, color, label), dodge in zip(arms, (0.94, 1.0, 1.06, 1.0), strict=True):
-            drops = np.array([c[f"drop_{key}"] for c in cand])           # [candidate, k]
-            y, n = drops.mean(0), len(drops)
-            half = stats.t.ppf(0.975, n - 1) * drops.std(0, ddof=1) / math.sqrt(n)
+            y, half = mean_and_half(np.array([c[f"drop_{key}"] for c in cand]))
             ax.errorbar(ks * dodge, y, yerr=half, fmt=style, color=color, ms=4.5, lw=1.3,
                         elinewidth=0.9, capsize=2, label=label)
+        y, half = mean_and_half(np.array([c["drop_massmatched"] for c in cand]))
+        ax.errorbar(js["mass_match_k"] * 1.13, y, yerr=half, fmt="^", color="C2", ms=6.5,
+                    elinewidth=0.9, capsize=2, label="random features, same total activation")
         ax.axhline(threshold, ls="--", color="0.4", lw=1, label=f"{threshold:.2f} threshold")
         clean = float(np.mean([c["clean_prob"] for c in cand]))
         ax.axhline(clean, ls=":", color="k", lw=1, label="mean clean probability")
@@ -736,7 +742,7 @@ def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20
     axes[0][0].set_ylabel("mean drop in answer probability")
     fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
                loc="lower center")
-    fig.tight_layout(rect=(0, 0.15, 1, 1))
+    fig.tight_layout(rect=(0, 0.18, 1, 1))
     return fig
 
 

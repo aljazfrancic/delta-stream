@@ -218,6 +218,26 @@ def norm_matched_random_delta(
     return r.to(dtype=delta.dtype, device=delta.device)
 
 
+def removed_length(delta: Tensor) -> Tensor:
+    """Length of each example's removed vector ``delta[N, L, D]``: root of the squared norm summed
+    over layers, ``[N]``."""
+    return delta.pow(2).sum((1, 2)).sqrt()
+
+
+def with_length_of(delta: Tensor, like: Tensor, *, per_layer: bool = False) -> Tensor:
+    """``delta`` rescaled to the length of ``like``, example by example, directions kept.
+
+    One factor per example (:func:`removed_length`), or with ``per_layer`` one per example and
+    layer. Where ``delta`` is zero it stays zero. Two groups of features can hold the same total
+    activation and still remove vectors of different length; this takes the difference out.
+    """
+    if per_layer:
+        have, want = (x.norm(dim=-1, keepdim=True) for x in (delta, like))
+    else:
+        have, want = (removed_length(x).view(-1, 1, 1) for x in (delta, like))
+    return delta * want / have.clamp_min(1e-12)
+
+
 def _content_len(model, prompt: str) -> int:
     """Content-token count (excludes the prepended BOS); query position = this index."""
     return len(model.tokenizer(prompt, add_special_tokens=False)["input_ids"])

@@ -17,7 +17,7 @@ import numpy as np
 from scipy import stats
 
 from layer_dynamics.diagnostics import v11_margins as m
-from layer_dynamics.diagnostics.v11_alignment import side
+from layer_dynamics.diagnostics.v11_alignment import against, side
 from layer_dynamics.diagnostics.v11_reference import dummies, normal_scores, take_out
 
 CI = (2.5, 97.5)
@@ -63,6 +63,17 @@ def per_unit(effect: np.ndarray, var: np.ndarray, source: np.ndarray, target: np
     """What is left of an effect once the ratio is divided out: the squared change of the target's
     write per unit of variance written by the source."""
     return effect / size_ratio(var, source, target)
+
+
+def lead(x, other, effect, target) -> dict:
+    """:func:`v11_alignment.against`, one predictor's rank correlation with the effects minus
+    another's, with a jackknife interval of the same difference beside the bootstrap."""
+    x, other, effect, target = (np.asarray(k) for k in (x, other, effect, target))
+    got = against(x, other, effect, target)
+    jack = m.jackknife(lambda k: stats.spearmanr(x[k], effect[k])[0]
+                       - stats.spearmanr(other[k], effect[k])[0], target)
+    return got | {"side": side(got), "jackknife": [jack["ci_lo"], jack["ci_hi"]],
+                  "side_jackknife": side(jack)}
 
 
 # --- the same comparison inside one target layer ---------------------------------------------
@@ -235,6 +246,24 @@ def unseen_prompts_verdict(equal_rank: dict, equal_size: dict, match: float) -> 
     the test prompts."""
     return ("repeats" if equal_rank["ci_lo"] > 0 and equal_size["ci_lo"] <= 0 and match >= 0.9
             else "differs")
+
+
+def equal_length_verdict(c: dict) -> str:
+    """EE1, t interval of the specificity of one group minus another's, lengths equal."""
+    return {"ahead": "more specific at equal length", "behind": "less specific at equal length",
+            "level": "not separated at equal length"}[side(c)]
+
+
+def first_ranks_verdict(leads: dict[str, dict]) -> str:
+    """EE2 (a): is the state's lead there among the five most likely answers, per dictionary?"""
+    return ("holds among the first five" if all(side(c) == "ahead" for c in leads.values())
+            else "first rank only")
+
+
+def readout_verdict(leads: dict[str, dict]) -> str:
+    """EE2 (b) to (d): a readout of the state minus that of another arm, per dictionary."""
+    return ("reads it worse" if all(side(c) == "behind" for c in leads.values())
+            else "not separated")
 
 
 def beyond_size_verdict(sides: dict[str, str]) -> str:

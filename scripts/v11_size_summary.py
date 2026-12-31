@@ -22,7 +22,7 @@ from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics import v11_margins as m
 from layer_dynamics.diagnostics import v11_size as v
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream
-from layer_dynamics.diagnostics.v11_alignment import against, align, side
+from layer_dynamics.diagnostics.v11_alignment import align
 from layer_dynamics.diagnostics.v11_reference import beyond_margins, normal_scores
 from layer_dynamics.runlog import init_run
 
@@ -114,7 +114,7 @@ def compare(a: pd.DataFrame, ref: str, scores, var: np.ndarray, exchanged: np.nd
             "source": x[s], "target": 1 / var[t]}
     out: dict = {"n_pairs": len(a),
                  "agreement": {k: float(stats.spearmanr(b, y)[0]) for k, b in base.items()},
-                 "size_minus_distance": lead(base["size"], base["distance"], y, t)}
+                 "size_minus_distance": v.lead(base["size"], base["distance"], y, t)}
     out["after_distance"] = {k: m.interval(base[k], y, s, t, method="jackknife",
                                            out=m.beyond_distance)
                              for k in ("size", "source", "target")}
@@ -128,7 +128,7 @@ def compare(a: pd.DataFrame, ref: str, scores, var: np.ndarray, exchanged: np.nd
         out["scores"][k] = {
             "agreement": float(stats.spearmanr(z, y)[0]),
             "with_size": float(stats.spearmanr(z, base["size"])[0]),
-            "minus_size": lead(z, base["size"], y, t),
+            "minus_size": v.lead(z, base["size"], y, t),
             "within_target": v.within_target_lead(z, base["distance"], y, t),
             "within_target_minus_size": v.within_target_lead(z, base["size"], y, t),
             "beyond_size": v.two_intervals(z, y, s, t, v.without_size(
@@ -136,15 +136,6 @@ def compare(a: pd.DataFrame, ref: str, scores, var: np.ndarray, exchanged: np.nd
             "beyond_size_and_distance": v.two_intervals(z, y, s, t, v.without_size(
                 var, distance=True, exchanged=exchanged))}
     return out
-
-
-def lead(x, other, y, t) -> dict:
-    """:func:`against`, with a jackknife interval of the same difference beside it."""
-    got = against(x, other, y, t)
-    jack = m.jackknife(lambda k: stats.spearmanr(x[k], y[k])[0]
-                       - stats.spearmanr(other[k], y[k])[0], t)
-    return got | {"side": side(got), "jackknife": [jack["ci_lo"], jack["ci_hi"]],
-                  "side_jackknife": side(jack)}
 
 
 def response(t: pd.DataFrame, ref: str, var: np.ndarray, norm2: np.ndarray) -> dict:

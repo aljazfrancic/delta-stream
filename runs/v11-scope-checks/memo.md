@@ -117,3 +117,8 @@ late bands of the probe (replaced), the operator spectrum on GPT-2-small, the st
 - DD1's specificity is a comparison of eight candidates per dictionary, and the candidates share a class and often the prompts. Over the MLSAE the interval is wide enough to hide a difference of a nat.
 - The all-positions values were looked at first and tested afterwards. The table of agreement has 64 cells of each kind, and two that pass is not far from what a two-interval rule lets through where neighbouring cells are related. That an untrained copy does not show them, and that one lag does not hang on one layer, speaks for them. It takes a rule and other prompts to settle it.
 - The effects at all positions sum over positions of different kinds. Which positions carry the agreement was not asked.
+
+## Added 2026-12-31, after the twelfth review
+
+One recorded result of this round was left out of the section above and of the paper. `v11n-summary` also holds, under `all_positions.*.agreement`, how well the sizes rank the effects of writes exchanged at all positions. With the source's write summed over positions that is 0.77, 0.95, 0.80 and −0.03 (410m, GPT-2-small, 160m, Qwen2), against 0.88, 0.86, 0.75 and 0.92 for the ratio at the query token.
+"The direct effects follow the sizes of the writes" therefore holds for writes at the query token, and the paper had said it without that limit in several places. `runs/v11-length-checks/memo.md` has the numbers and what follows.

@@ -1,0 +1,42 @@
+{
+  "largest_difference": {
+    "confidence": 0.0,
+    "relation": {
+      "layer": 0.0,
+      "mean": 0.0
+    },
+    "top1": {
+      "layer": 0.003215434083601365,
+      "mean": 0.0004019292604501637
+    },
+    "top5": {
+      "layer": 0.006430868167202619,
+      "mean": 0.0012057877813504841
+    }
+  },
+  "layers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "mean": {
+    "confidence_feed_prev_causal": 0.34255861301951607,
+    "confidence_prefix_pca_causal": 0.25513997338803485,
+    "confidence_state_causal": 0.1410870609734225,
+    "relation_feed_prev_causal": 0.9991961414790996,
+    "relation_prefix_pca_causal": 0.9987942122186495,
+    "relation_state_causal": 0.9413183279742765,
+    "top1_feed_prev_causal": 0.555064308681672,
+    "top1_prefix_pca_causal": 0.3842443729903537,
+    "top1_state_causal": 0.5028135048231511,
+    "top5_feed_prev_causal": 0.7709003215434084,
+    "top5_prefix_pca_causal": 0.7190514469453376,
+    "top5_state_causal": 0.7455787781350482
+  },
+  "n_test": 311
+}

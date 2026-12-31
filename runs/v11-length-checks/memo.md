@@ -78,3 +78,56 @@ on accuracies cannot hold. The script now runs on one thread, and the gate is: R
 **Second correction, same day, still before any interval.** So corrected, the gate passed over the L1 dictionary and failed over the MLSAE: the top-1 accuracy of the per-layer projection is off by 0.0028 in the mean over the eight layers, against the 0.002 allowed. We looked at what differs, with one, three and four threads. The answer among the five most likely and the
 relation class differ from the recorded ones by at most one prompt at a layer, and the R² of the confidence by nothing. Only top-1 predictions turn, up to three of 311 at a layer, and no row above reads them. The gate now applies to the three readouts that the rows read, with the tolerances above. How far top-1 is off is recorded, and the paper keeps the recorded top-1 values.
 Both dictionaries are run with the script in this state.
+
+## Results — 2026-12-31
+
+Runs `2026-12-31-v11o-{length-*,readouts-*,summary}`; every number below is in `v11o-summary/tables/summary.json` unless another file is named.
+
+| Check | Values | Row |
+|---|---|---|
+| EE1 | specificity of the same-activation vector at the co-firing group's length minus that of the group, MLSAE, nats: +1.48 [+1.09, +1.86], positive for all eight | **more specific at equal length** |
+| EE2 (a) | answer among the five most likely, state − PCA: MLSAE +0.012 [−0.019, +0.046], L1 +0.027 [−0.006, +0.065] | **first rank only** |
+| EE2 (b) | R² of the confidence, state − PCA: −0.122 [−0.178, −0.062], −0.114 [−0.167, −0.057] | **reads it worse** |
+| EE2 (c) | the same, state − per-layer projection: −0.155 [−0.204, −0.101], −0.201 [−0.245, −0.147] | **reads it worse** |
+| EE2 (d) | relation class, state − PCA: −0.040 [−0.052, −0.030], −0.057 [−0.074, −0.045] | **reads it worse** |
+
+Gates: the recorded ablations repeat exactly. The confidence R² repeats exactly, the relation class too, the five most likely to 0.0012 in the mean over layers; top-1 is off by up to 0.0028.
+
+**EE1, the drops at equal length (known before, repeated here on the GPU).** MLSAE, same activation minus co-firing: as drawn +0.132 [+0.097, +0.167]; shortened +0.077 [+0.040, +0.113]; co-firing lengthened +0.074 [+0.036, +0.113]; equal at every layer +0.092 [+0.054, +0.129]; all eight positive each time. So 56–69% of the difference is left. Specificity as drawn
++2.32 [+1.62, +3.03], co-firing lengthened +1.76 [+1.42, +2.10], equal at every layer +1.44 [+1.11, +1.77]. An isotropic direction as long as the same-activation vector: drop +0.153 [+0.107, +0.199], specificity 1.20 [0.45, 1.96], both below the same-activation vector's (−0.042 [−0.067, −0.018], −2.29 [−3.47, −1.10]).
+Over L1, where the draw is 91% the same features, the drops are equal at any length and the draw is more specific by 1.27 to 2.69 nats; no conclusion, by the guard.
+
+### Described, no row
+
+- **Writes exchanged at all positions** (410m, GPT-2-small, 160m, Qwen2). Rank correlation with the effects: source summed over positions over the target's update 0.77, 0.95, 0.80, −0.03; the ratio at the query token 0.88, 0.86, 0.75, 0.92 (from the stored updates; 0.87, 0.82, 0.76, 0.92 from the exchanged prompts); distance 0.66, 0.60, 0.59, 0.73; CLT 0.76, 0.59, 0.78, 0.79; SSM 0.55, 0.47, 0.61, 0.79; one lag 0.08, −0.08, −0.05, 0.92.
+  Summed sizes minus distance +0.11 [−0.10, +0.25], +0.35 [+0.14, +0.53], +0.21 [−0.13, +0.32], −0.76 [−1.05, −0.47]. CLT minus summed sizes −0.01 [−0.12, +0.22], −0.35 [−0.54, −0.17], −0.02 [−0.11, +0.30], +0.82 [+0.55, +1.08].
+- **Response per unit of variance**, 10th to 90th percentile: query token 2.0, 1.6, 1.7, 1.6; other positions 11.5, 7.6, 6.3, 13.6; all, summed, 11.2, 6.5, 8.1, 27.6. Among the sources of one target the summed sizes rank the effects at 0.22, 0.82, 0.30, −0.28, and at the query token the sizes there at 0.97, 1.00, 1.00, 1.00.
+- **The other positions alone.** The write there varies 24, 36, 23 and 50 times as much as at the query token and its median effect is 0.049, 0.040, 0.072, 0.078 against 0.056, 0.048, 0.086, 0.117. Its size ranks its effects at 0.85, 0.92, 0.88 and 0.15, over the sources of one target at 0.88, 0.51, 0.86 and 0.02. So on three networks size matters there as well, with a response that varies several times as much; on Qwen2 it does not. The two effects add up to the all-positions one (median ratio 0.98 to 1.01).
+- **State minus the raw stream**, answers resampled: −0.030 [−0.053, −0.006], −0.039 [−0.063, −0.016].
+
+## Recorded quantities that qualify a sentence of the paper and were not in it
+
+Gone through field by field: the summaries of v11j, v11k, v11l, v11m and v11n, the tables behind §6.5 (`v11h-gauge-*`, `v11i-gauge-latents`, `v11i-strata-*`, `v11n-l1-unseen-*`, `v11-e1-sae-seed-stability`) and those behind §6.7 (`v11f-probe-*`, `v11h-summary` P6, `v11k-probe-templates-*`).
+
+1. The summed sizes at all positions (`v11n-summary`, above). In the paper with this round.
+2. The specificity of the same-activation draw (`v11n-summary`, `DD1.mlsae.cofiring_minus_mass`): in App. M, not in §6.6.
+3. All-positions agreement with the sizes of what is exchanged taken out (`v11n-summary`, `all_positions.410.scores`): in App. M, while §6.4 quoted the value with the query-token sizes.
+4. Confidence from the per-layer projection (`v11f-probe-*`, `conf_logit_r2.feed_prev_causal`).
+5. Top-five accuracy of the probe (`v11f-probe-*`, `object_top5_acc`): never mentioned; the state's lead over PCA is mostly gone there. Now EE2 (a).
+6. Relation class (`v11f-probe-*`, `relation_acc`): "near ceiling for every arm" is wrong for the state, 0.960 and 0.941 at mid-depth.
+7. Scores against the ratio of sizes at the other references (`v11m-summary`, `minus_size`). With the total effect the CLT is **ahead** of the ratio on GPT-2-small, +0.14 [+0.07, +0.24], jackknife [+0.03, +0.25], and on 410m by +0.07 [+0.00, +0.13], jackknife [−0.00, +0.15]. At all positions it is behind the ratio at the query token on these two (−0.12, −0.27) and level on the others.
+8. Refits within the stratum that fires on 2–60% of prompts (`v11i-strata-*`): among its 100 heaviest latents the contrast is back, 1.00 over L1 against 0.12 over TopK. App. N says so; §6.5 gave only the comparison over the whole stratum, where the two are level.
+
+Everything else in these files either is in the paper, or repeats a value that is, or bears on no sentence that stands.
+
+## Changed after the freeze
+
+- The gate of EE2, twice, before any of its numbers existed (sections above).
+- `v11_length_summary.py` gained the state against the raw stream with answers resampled, off recorded predictions. No rule, statistic or input of EE1 or EE2 changed.
+
+## Said against these results
+
+- A shortened vector is no longer what removing those features does. EE1 compares directions at one length; it does not say what a smaller random group would do.
+- The draw contains 47% of the co-firing hundred, so the two groups are not independent, and the eight candidates share a class and often the prompts.
+- "First rank only" is a failure to separate. Over L1 the interval reaches +0.065, so a lead among the first five that is half of the one at the first rank is not excluded.
+- The sum over positions gives every position the same weight. Attention does not, and which positions carry the effect was not asked.

@@ -104,7 +104,7 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
 kernels are specific to a relation class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
 SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
@@ -118,15 +118,15 @@ collection):
    both nulls, but untrained networks clear the scrambled one as well. On the primary model 92% of the score survives when every layer's update is
    taken from a different prompt of the same template, and an untrained network has that part in full.
    What varies within a template is two to three times as strong in trained networks as
-   in untrained ones (relative to the variance there), and more than half of it is shared by prompts that also have the same answer.
+   in untrained ones (relative to the variance there), and 23% to 64% of it, depending on the model and on how many prompts share an answer, is shared by prompts that also have the same answer.
 2. **No depth band's kernel fits another.** H2 (depth-stationary kernel) **fails**. One kernel
    pooled over all depths still keeps 74% to 96% of each band's own fit. Untrained networks fail the same
    test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. On raw updates one
    lag suffices (k\*≈1); the extra lags that help within templates stand in for the layer's input.
 3. **Neither cross-layer model shows which layers matter to which.** Measured directly, by exchanging what one
-   layer wrote between two prompts and running a later layer again, earlier writes do matter, the nearer ones more. A transcoder's contributions follow these direct effects as well as the
-   distance between the layers does, or better (rank correlation 0.79 to 0.95 on four models, against 0.75 to 0.89), on an untrained network too. When the blocks in between may pass the
-   change on, they are no better than distance on any of the four. With distance and the overall weight of each layer taken out, no agreement is detectable on
+   layer wrote between two prompts and running a later layer again, earlier writes do matter, and how much is mostly a question of size. The variance of what the earlier layer writes, over that of
+   what the later one writes, can be read off the stored updates and has a rank correlation of 0.98 to 0.99 with these direct effects on four models. A transcoder's contributions reach 0.79 to 0.95,
+   and the distance between the layers 0.75 to 0.89. With the sizes and the distance taken out, no score shows an agreement that we can detect on
    Pythia-410m, and the three 12-layer networks have too few pairs of layers to decide. The state-space
    model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
    (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the

@@ -95,7 +95,7 @@ enumerate them:
     registered embedding-only point; the paired bootstrap intervals; and the
     dictionary-level seed check of \cref{app:dictseeds}; the four checks
     of \cref{app:checks} and the five of \cref{app:protocol}; the refits of
-    \cref{app:bias} with what was read off them again; and the checks of \cref{app:confounds,app:attribution,app:reference,app:alignment}, with the direct effects of \cref{sec:evaluation:routes}.
+    \cref{app:bias} with what was read off them again; and the checks of \cref{app:confounds,app:attribution,app:reference,app:alignment}, with the direct effects of \cref{sec:evaluation:routes} and their comparison with the sizes of the updates.
   \item \emph{Two self-corrections}, made after the draft was written and
     reported in the open because both had propagated into headline sentences.
     (a) The fitted state operator's spectral radius was described as
@@ -248,8 +248,8 @@ frequent 33 times, and Kish's effective number of clusters is 31.
 (10k resamples of the same ratio of sums). They are about twice as wide on the
 parameter-matched gap. The group-ablation contrasts of
 \cref{sec:evaluation:causal} have eight units, for which a percentile
-bootstrap is too narrow; those are $t$ intervals. The comparisons with distance in \cref{sec:evaluation:routes} do resample as few as ten target layers, and there a
-jackknife with a $t$ quantile gives the two decoders the same verdict on every network (\cref{tab:maps}).
+bootstrap is too narrow; those are $t$ intervals. The comparisons with distance in \cref{sec:evaluation:routes} do resample as few as ten target layers. A
+jackknife with a $t$ quantile gives the two decoders and the ratio of sizes the same verdicts against distance there, at the first reference. Where it does not, \cref{app:alignment} says so.
 
 \paragraph{Selection, and the AR depth-set confound.}
 AR best-($k$, rank) maximises held-out $\Rsq$ over 28 symmetric
@@ -468,7 +468,7 @@ released record of a run is its tables and, where one was written, its memo.
 Numeric intermediates (CSV/JSON tables) are tracked in
 git; heavy artefacts (activation stores, checkpoints) are regenerable from
 scripts. A single entry point --- \code{scripts/reproduce.sh} --- checks the
-environment, runs the test suite (362 tests), asserts dataset sizes, and
+environment, runs the test suite (375 tests), asserts dataset sizes, and
 regenerates all 19 paper figures byte-identically from the tracked tables;
 \code{--toy-pipeline} additionally re-runs the full Pythia-70m lane end to
 end. Code, protocol documents, and the progress tracker are released with
@@ -1169,8 +1169,8 @@ Not seen: anything in Z3 and Z5, the other plantings of Z4, and every fit of Z6.
 \paragraph{Exchanges in the network (Z1, Z3).} Pairs of prompts share a template and a token length (1{,}138 prompts on \pythia{}, 1{,}008 on GPT-2-small, at most 24 per template and length, each used once as the receiver). Half the mean squared change of an output after one part of its input is swapped between two such prompts is the share of variance which that part carries, including its interactions with the rest \citep{jansen1999analysis}, provided the parts vary independently. The writes of different blocks do not, so for them we speak of sensitivities (\cref{sec:evaluation:routes}). The split into the query state and the other positions has the same weakness, to a degree we did not measure. A block run on its own input returns its own output exactly, and the network's states agree with the stored ones to $3\times10^{-4}$ of their norm. ``Total variance'' in Z1 is over all prompts, while the exchange stays inside a template, so what other positions
 contribute to the differences \emph{between} templates is not in it.
 
-\paragraph{Agreement beyond the margins (Z3).} Both maps are turned into normal scores over the pairs of layers. Additive effects of source, target and distance are taken out by least squares, together with the square and the cube of the fitted part. We changed this before the freeze, on synthetic maps only: without the last step
-two maps that share nothing but their margins still agree at $0.4$--$0.6$, because ranking bends additive effects. On such maps the final statistic is centred near zero, with a standard deviation of $0.07$ at 24 layers and $0.17$ at 12 (about $0.1$ and $0.2$ on the noisier maps of \cref{app:alignment}), so a single value on GPT-2-small decides little. The intervals we first gave for this statistic were too narrow. Those here and in the text are the ones of check~BB1 in \cref{app:alignment}.
+\paragraph{Agreement beyond the margins (Z3).} Both maps are turned into normal scores over the pairs of layers. Additive effects of source, target and distance are taken out by least squares, together with the square and the cube of the fitted part. Taking those out changes the fitted part, so the step is repeated, three times in all. We added it before the freeze, on synthetic maps only: without it
+two maps that share nothing but their margins still agree at $0.4$--$0.6$, because ranking bends additive effects. With one, two, five or ten rounds in place of three, the values of both decoders in \cref{tab:beyond} still include zero on every network, and that of the CLT on \pythia{} stays between $-0.05$ and $+0.05$. One value of a regression depends on it: what $\Delta_j$ adds to all others on \pythia{} is above zero with three rounds or more, and not with one or two. On such maps the final statistic is centred near zero, with a standard deviation of $0.07$ at 24 layers and $0.17$ at 12 (about $0.1$ and $0.2$ on the noisier maps of \cref{app:alignment}), so a single value on GPT-2-small decides little. The intervals we first gave for this statistic were too narrow. Those here and in the text are the ones of check~BB1 in \cref{app:alignment}.
 The direct effects agree between two halves of the prompts at $0.96$ and $0.91$ beyond the margins. What is left there is small, $1.3\%$ and $0.5\%$ of the variance of the scores (computed after the results were known).
 With the total effect as the reference, every block in between running on, the CLT is at $+0.02$ and $-0.22$, the SSM at $+0.23$ and $-0.23$, one lag at $+0.06$ and $+0.57$. With the write exchanged at all positions one lag is at $+0.65$ \CI{$+0.39$}{$+0.81$} and $+0.48$ \CI{$+0.02$}{$+0.78$}, and the CLT at $+0.15$ and $-0.23$.
 The table sets the codes of layer $j$ beside the write of block $j$, which those codes do not contain. That was a mistake, and it favoured distance. \Cref{app:alignment} repeats the comparison with the right block, on four networks, and the text uses that one. In the old alignment, on the untrained \pythia{} distance alone reaches $0.79$, the CLT $0.84$ and $+0.22$ \CI{$-0.04$}{$+0.46$}, and one lag $0.29$ and $+0.08$.
@@ -1208,18 +1208,18 @@ the two-dictionary decoders again, one initialisation each. The share of the CLT
 In the regressions of check~Y1 the new L1 dictionary is worth $0.78$ of all earlier layers next to the MLSAE codes ($+0.026$ \CI{$+0.022$}{$+0.030$}; $0.86$ before) and $0.84$ next to the res-jb codes ($0.85$). Check~Y1 had asked for $0.8$ in every pair, so that half of it no longer holds.
 We did not train the TopK dictionary again, nor the L1 dictionaries where they supply a layer's own codes. In those rows every arm reads codes that have seen the test prompts.
 
-\section{Which write the codes contain, and which dictionary comes second}
+\section{The scores against the network, and which dictionary comes second}
 \label{app:alignment}
 
 An eighth internal review found that two sentences of the last round did not follow from its numbers. ``No score agrees with the direct effects as well as distance does'' came from comparing the codes of layer $j$ with the write of block $j$. The codes describe the state before that block writes, and the Pythia models have no codes at layer 0, so every pair with source 0 scored zero by construction.
 And ``how much a second dictionary recovers depends on the model'' came from two models with one pair of dictionaries each. These checks answer that review. They are post hoc. Design, statistics, thresholds and consequences were committed before any of the named runs, to \nolinkurl{runs/v11-alignment-checks/memo.md}.
 The review had measured several cells, so these were \emph{not blind}: AA1 with one fit per map on \pythia{} and GPT-2-small, which already excluded two of its rows; the recorded split of AA3; the regressions behind AA4 and one fit of it, with a dictionary that had seen the test prompts; and the recorded split of AA5, which decides its second part. Not seen: Pythia-160m and Qwen2 in any form, any second fit of a map, the other splits, and
-every fit with the dictionaries exchanged or combined. A row needs all of its cells, and anything else is the row that says so.
+every fit with the dictionaries exchanged or combined. A row needs all of its cells, and anything else is the row that says so. Two later reviews of our own added the checks BB and CC, with memos of their own, which are named where the checks are described.
 
-\begin{table}[t]
+\begin{table}[tp]
   \centering
   \scriptsize
-  \caption{The checks of the eighth review, and below the last rule those of the ninth. The last column is the row fixed before the run. Four networks: \pythia{}, GPT-2-small, Pythia-160m, Qwen2 prefix, in this order. Two networks: the first two.}
+  \caption{The checks of the eighth review, and below the rules those of the ninth and of the tenth. The last column is the row fixed before the run. Four networks: \pythia{}, GPT-2-small, Pythia-160m, Qwen2 prefix, in this order. Two networks: the first two.}
   \label{tab:alignment}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lp{0.42\linewidth}p{0.29\linewidth}p{0.18\linewidth}@{}}
@@ -1241,6 +1241,10 @@ every fit with the dictionaries exchanged or combined. A row needs all of its ce
     \midrule
     BB1 & how often three 95\% intervals for the agreement beyond source, target and distance hold the true value, worst of twelve settings ($\ge 0.92$, else the best): margins fixed; margins estimated again in a bootstrap; jackknife & $0.51$; $0.47$; $0.83$ & jackknife, as the best \\
     BB2 & the blocks right before the target added: CLT and SSM on the same side of distance as before, on all four networks & both, on all four & same reading \\
+    \midrule
+    CC1 & agreement with the direct effects beyond both sizes and distance (two intervals above 0 on all four, on some, on none): CLT; SSM; one lag; added to others & above 0 on none, for each of the four & nothing beyond size that we can detect (four times) \\
+    & \quad beyond both sizes alone, same order & on none; none; none; on the first & as above for three; depends on the network \\
+    CC2 & largest share of a position's own $\Rsq$ that a kernel from another token position keeps ($\le 0.1$; or a mean $\ge 0.5$): raw; within templates; untrained copy, raw and within templates & $0.05$; $0.24$; $0.23$, $0.58$ & no transfer; partial; partial, partial \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1248,11 +1252,23 @@ every fit with the dictionaries exchanged or combined. A row needs all of its ce
 \paragraph{The aligned comparison (AA1).} What a decoder takes from the codes of layer $j$ is compared with the direct effect of block $j-1$. The direct effects for the two new networks were measured as in check~Z3, on 493 prompts of Pythia-160m and 2{,}034 of Qwen2. The limit on the distance between the network's states and the stored ones is
 $5\times10^{-3}$ and $2\times10^{-2}$ there (reached: $3.1\times10^{-3}$ and $4.6\times10^{-3}$), against $10^{-3}$ before. In the first store single prompts differ by rounding, and the second was written from a half-precision model. \Cref{tab:maps} gives the values. With the old alignment the CLT's rank correlations are $0.76$, $0.68$, $0.83$ and $0.83$. It is then below distance on \pythia{} by $0.05$ \CI{$-0.14$}{$+0.02$}, and without the pairs of source 0 above it by $0.04$ \CI{$-0.00$}{$+0.07$}, so on that model part of the difference is the missing codes and the rest the shift by one layer. The direct effects agree between two halves of the prompts at $0.94$, $0.88$, $0.80$ and $1.00$ beyond the margins, so the reference is not what limits the scores.
 
-\begin{table}[tbp]
+\paragraph{An interval that knows about the margins (BB1).} Until a ninth internal review we took the effects of source, target and distance out of two maps once, and then resampled what was left. That treats the effects as known. At 12 layers they are about 29 numbers estimated from 55 pairs, so the intervals we gave for agreement beyond the margins were much too narrow, and we had
+read some of them as evidence. The review had tried two other ways of making them and found them to differ, so we chose by a test that reads no measured map (\nolinkurl{runs/v11-margins-checks/memo.md}, committed first). We made pairs of synthetic maps for 24 and for 12 layers, whose agreement beyond the margins is known ($0$, $0.4$ or $0.8$), with noise that is the same for all target layers or not, 500 pairs of maps in each of the
+twelve settings. The rule was to take the method with the narrowest 95\% intervals among those that hold the true value at least 92\% of the time in every setting, and if there is none, the method whose worst setting is best.
+
+The old intervals hold the true value in $51$--$88\%$ of cases. A bootstrap that takes the effects out again in every resample does so in $47$--$100\%$. Leaving out one target layer at a time and taking the effects out again, with a $t$ quantile on Fisher's scale (a jackknife), does so in $83$--$99\%$. No method passes everywhere. By the second half of the rule we use the jackknife, for every agreement in this paper that is computed after effects are taken out.
+It misses most where two maps of 24 layers agree at $0.8$, because the statistic itself reads about $0.75$ there. Where there is no agreement it holds zero in $96$--$99\%$ of cases and lies above it in at most $4\%$.
+In these maps what is left of one pair is independent of what is left of the next. In the measured ones it is not quite: for one source and neighbouring targets it correlates at $0.20$ in the direct effects on \pythia{} and at $0.17$ in the CLT's map, and at up to $0.53$ in the other maps there. We added such a correlation, of $0.5$, to both synthetic maps afterwards. The interval then holds zero in $93$--$98\%$ of cases and lies above it in at most $6\%$. At an agreement of $0.8$ on 24 layers it holds the value in $82\%$ of cases, against $88\%$ without the correlation in the same simulation. So it is slightly too narrow for such maps. The price is power. At 12 layers it tells an agreement of $0.4$ from zero in $13\%$ of cases and one of $0.8$ in $64\%$; at 24 layers in $91$--$99\%$ and always.
+The interval covers the choice of target layers and the estimation of the margins. It does not cover the source layers, which stay as they are, nor the prompts, nor the fit of a decoder.
+
+\paragraph{The blocks right before the target (BB2).} For these pairs the matching term is what the target layer's own codes contribute, and no run had saved it. We repeated the 24 fits behind the maps (two decoders, four networks, three initialisations) and saved it. That adds 23 pairs on \pythia{} and 11 on each of the others. The repeated maps order the old pairs as the recorded ones do (rank correlation at least $0.998$).
+By the rule the reading is the same: both decoders stay on the same side of distance on all four networks. The CLT's lead becomes $+0.06$ \CI{$+0.03$}{$+0.09$}, $-0.01$ \CI{$-0.04$}{$+0.00$}, $+0.07$ \CI{$+0.04$}{$+0.11$} and $+0.03$ \CI{$-0.00$}{$+0.06$}. Beyond the margins neither decoder's agreement can be told from zero on any network (the CLT on \pythia{}: $+0.04$ \CI{$-0.25$}{$+0.32$}).
+
+\begin{table}[p]
   \centering
   \footnotesize
-  \caption{Four scores against four ways to measure what a layer does to a later one: rank correlation over pairs of layers, minus that of distance on the same pairs. The ``distance'' rows give distance's own rank correlation. CLT and SSM: contributions of the codes; ``$\Rsq$ added to others'': what $\Delta_j$ adds to all other earlier updates. Scores from codes are compared on 253 pairs (\pythia{}) and 55 (the others), and the regressions,
-  which use the updates themselves, on all 276 and 66. Intervals are bootstraps over target layers; bold, zero is outside. No rule was set for any reference but the first.}
+  \caption{The ratio of sizes, distance and four scores against four ways to measure what a layer does to a later one: rank correlation over pairs of layers, and differences between two rank correlations on the same pairs. Ratio of sizes: variance of what the source writes over that of what the target writes (for the whole state, the variance of that state). CLT and SSM: contributions of the codes; one lag: $\Rsq$ of $\Dl$ from $\Delta_j$; added: what $\Delta_j$ adds to all other earlier updates. Scores from codes are compared on 253 pairs (\pythia{}) and 55 (the others), and the regressions,
+  which use the updates themselves, on all 276 and 66. Intervals are bootstraps over target layers; bold, zero is outside. A rule was set for the CLT and the SSM against distance at the first reference, and for nothing else here.}
   \label{tab:maps}
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}lcccc@{}}
@@ -1261,47 +1277,72 @@ $5\times10^{-3}$ and $2\times10^{-2}$ there (reached: $3.1\times10^{-3}$ and $4.
     \midrule
     \multicolumn{5}{@{}l}{\emph{Direct effect, write exchanged at the query token}} \\
     \quad distance & $0.79$ & $0.89$ & $0.82$ & $0.75$ \\
-    \quad CLT & $\mathbf{+0.07}${\scriptsize\,[$+0.03$, $+0.11$]} & $-0.01${\scriptsize\,[$-0.06$, $+0.01$]} & $\mathbf{+0.13}${\scriptsize\,[$+0.07$, $+0.19$]} & $+0.05${\scriptsize\,[$-0.00$, $+0.09$]} \\
-    \quad SSM & $\mathbf{-0.09}${\scriptsize\,[$-0.14$, $-0.04$]} & $\mathbf{-0.08}${\scriptsize\,[$-0.12$, $-0.03$]} & $+0.05${\scriptsize\,[$-0.00$, $+0.14$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.09$]} \\
+    \quad ratio of sizes & $0.98$ & $0.99$ & $0.98$ & $0.99$ \\
+    \quad ratio $-$ distance & $\mathbf{+0.19}${\scriptsize\,[$+0.11$, $+0.27$]} & $\mathbf{+0.10}${\scriptsize\,[$+0.03$, $+0.15$]} & $\mathbf{+0.16}${\scriptsize\,[$+0.10$, $+0.24$]} & $\mathbf{+0.24}${\scriptsize\,[$+0.12$, $+0.39$]} \\
+    \quad CLT $-$ distance & $\mathbf{+0.07}${\scriptsize\,[$+0.03$, $+0.11$]} & $-0.01${\scriptsize\,[$-0.06$, $+0.01$]} & $\mathbf{+0.13}${\scriptsize\,[$+0.07$, $+0.19$]} & $+0.05${\scriptsize\,[$-0.00$, $+0.09$]} \\
+    \quad SSM $-$ distance & $\mathbf{-0.09}${\scriptsize\,[$-0.14$, $-0.04$]} & $\mathbf{-0.08}${\scriptsize\,[$-0.12$, $-0.03$]} & $+0.05${\scriptsize\,[$-0.00$, $+0.14$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.09$]} \\
     \quad distance, all pairs & $0.81$ & $0.91$ & $0.88$ & $0.81$ \\
-    \quad $\Rsq$ of one lag & $\mathbf{-0.53}${\scriptsize\,[$-0.64$, $-0.32$]} & $\mathbf{-0.68}${\scriptsize\,[$-0.88$, $-0.28$]} & $\mathbf{-0.63}${\scriptsize\,[$-0.90$, $-0.12$]} & $\mathbf{+0.15}${\scriptsize\,[$+0.06$, $+0.24$]} \\
-    \quad $\Rsq$ added to others & $\mathbf{-0.33}${\scriptsize\,[$-0.38$, $-0.18$]} & $\mathbf{-0.23}${\scriptsize\,[$-0.37$, $-0.09$]} & $\mathbf{-0.33}${\scriptsize\,[$-0.46$, $-0.15$]} & $-0.00${\scriptsize\,[$-0.11$, $+0.07$]} \\
+    \quad one lag $-$ distance & $\mathbf{-0.53}${\scriptsize\,[$-0.64$, $-0.32$]} & $\mathbf{-0.68}${\scriptsize\,[$-0.88$, $-0.28$]} & $\mathbf{-0.63}${\scriptsize\,[$-0.90$, $-0.12$]} & $\mathbf{+0.15}${\scriptsize\,[$+0.06$, $+0.24$]} \\
+    \quad added $-$ distance & $\mathbf{-0.33}${\scriptsize\,[$-0.38$, $-0.18$]} & $\mathbf{-0.23}${\scriptsize\,[$-0.37$, $-0.09$]} & $\mathbf{-0.33}${\scriptsize\,[$-0.46$, $-0.15$]} & $-0.00${\scriptsize\,[$-0.11$, $+0.07$]} \\
+    \quad CLT $-$ ratio & $\mathbf{-0.12}${\scriptsize\,[$-0.18$, $-0.07$]} & $\mathbf{-0.11}${\scriptsize\,[$-0.18$, $-0.03$]} & $\mathbf{-0.03}${\scriptsize\,[$-0.07$, $-0.01$]} & $\mathbf{-0.20}${\scriptsize\,[$-0.34$, $-0.09$]} \\
+    \quad SSM $-$ ratio & $\mathbf{-0.28}${\scriptsize\,[$-0.38$, $-0.17$]} & $\mathbf{-0.18}${\scriptsize\,[$-0.26$, $-0.06$]} & $\mathbf{-0.10}${\scriptsize\,[$-0.16$, $-0.04$]} & $\mathbf{-0.19}${\scriptsize\,[$-0.34$, $-0.08$]} \\
+    \quad one lag $-$ ratio & $\mathbf{-0.69}${\scriptsize\,[$-0.77$, $-0.52$]} & $\mathbf{-0.76}${\scriptsize\,[$-0.94$, $-0.34$]} & $\mathbf{-0.71}${\scriptsize\,[$-0.97$, $-0.25$]} & $\mathbf{-0.02}${\scriptsize\,[$-0.04$, $-0.01$]} \\
+    \quad added $-$ ratio & $\mathbf{-0.50}${\scriptsize\,[$-0.55$, $-0.38$]} & $\mathbf{-0.30}${\scriptsize\,[$-0.43$, $-0.15$]} & $\mathbf{-0.41}${\scriptsize\,[$-0.55$, $-0.25$]} & $\mathbf{-0.18}${\scriptsize\,[$-0.29$, $-0.10$]} \\
     \addlinespace
     \multicolumn{5}{@{}l}{\emph{Direct effect of the whole state entering the block}} \\
     \quad distance & $0.85$ & $0.95$ & $0.86$ & $0.75$ \\
-    \quad CLT & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.09$]} & $-0.01${\scriptsize\,[$-0.03$, $+0.01$]} & $\mathbf{+0.08}${\scriptsize\,[$+0.03$, $+0.16$]} & $+0.03${\scriptsize\,[$-0.03$, $+0.07$]} \\
-    \quad SSM & $\mathbf{-0.05}${\scriptsize\,[$-0.09$, $-0.00$]} & $\mathbf{-0.04}${\scriptsize\,[$-0.07$, $-0.01$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.00$, $+0.13$]} & $+0.04${\scriptsize\,[$-0.00$, $+0.08$]} \\
+    \quad ratio of sizes & $0.98$ & $0.98$ & $0.98$ & $0.98$ \\
+    \quad ratio $-$ distance & $\mathbf{+0.13}${\scriptsize\,[$+0.05$, $+0.22$]} & $+0.03${\scriptsize\,[$-0.02$, $+0.07$]} & $\mathbf{+0.12}${\scriptsize\,[$+0.06$, $+0.22$]} & $\mathbf{+0.24}${\scriptsize\,[$+0.10$, $+0.38$]} \\
+    \quad CLT $-$ distance & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.09$]} & $-0.01${\scriptsize\,[$-0.03$, $+0.01$]} & $\mathbf{+0.08}${\scriptsize\,[$+0.03$, $+0.16$]} & $+0.03${\scriptsize\,[$-0.03$, $+0.07$]} \\
+    \quad SSM $-$ distance & $\mathbf{-0.05}${\scriptsize\,[$-0.09$, $-0.00$]} & $\mathbf{-0.04}${\scriptsize\,[$-0.07$, $-0.01$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.00$, $+0.13$]} & $+0.04${\scriptsize\,[$-0.00$, $+0.08$]} \\
     \addlinespace
     \multicolumn{5}{@{}l}{\emph{Direct effect, write exchanged at all positions}} \\
     \quad distance & $0.66$ & $0.60$ & $0.59$ & $0.73$ \\
-    \quad CLT & $\mathbf{+0.10}${\scriptsize\,[$+0.06$, $+0.15$]} & $-0.01${\scriptsize\,[$-0.12$, $+0.06$]} & $\mathbf{+0.18}${\scriptsize\,[$+0.06$, $+0.27$]} & $\mathbf{+0.06}${\scriptsize\,[$+0.01$, $+0.10$]} \\
-    \quad SSM & $\mathbf{-0.11}${\scriptsize\,[$-0.15$, $-0.05$]} & $\mathbf{-0.13}${\scriptsize\,[$-0.18$, $-0.05$]} & $+0.02${\scriptsize\,[$-0.05$, $+0.13$]} & $\mathbf{+0.06}${\scriptsize\,[$+0.02$, $+0.11$]} \\
+    \quad ratio of sizes & $0.88$ & $0.86$ & $0.75$ & $0.92$ \\
+    \quad ratio $-$ distance & $\mathbf{+0.22}${\scriptsize\,[$+0.12$, $+0.32$]} & $\mathbf{+0.26}${\scriptsize\,[$+0.15$, $+0.32$]} & $+0.16${\scriptsize\,[$-0.08$, $+0.28$]} & $+0.19${\scriptsize\,[$-0.00$, $+0.36$]} \\
+    \quad CLT $-$ distance & $\mathbf{+0.10}${\scriptsize\,[$+0.06$, $+0.15$]} & $-0.01${\scriptsize\,[$-0.12$, $+0.06$]} & $\mathbf{+0.18}${\scriptsize\,[$+0.06$, $+0.27$]} & $\mathbf{+0.06}${\scriptsize\,[$+0.01$, $+0.10$]} \\
+    \quad SSM $-$ distance & $\mathbf{-0.11}${\scriptsize\,[$-0.15$, $-0.05$]} & $\mathbf{-0.13}${\scriptsize\,[$-0.18$, $-0.05$]} & $+0.02${\scriptsize\,[$-0.05$, $+0.13$]} & $\mathbf{+0.06}${\scriptsize\,[$+0.02$, $+0.11$]} \\
     \quad distance, all pairs & $0.70$ & $0.70$ & $0.72$ & $0.83$ \\
-    \quad $\Rsq$ of one lag & $\mathbf{-0.62}${\scriptsize\,[$-0.75$, $-0.40$]} & $\mathbf{-0.79}${\scriptsize\,[$-1.01$, $-0.37$]} & $\mathbf{-0.77}${\scriptsize\,[$-1.03$, $-0.03$]} & $+0.09${\scriptsize\,[$-0.03$, $+0.17$]} \\
-    \quad $\Rsq$ added to others & $\mathbf{-0.32}${\scriptsize\,[$-0.38$, $-0.16$]} & $-0.19${\scriptsize\,[$-0.35$, $+0.01$]} & $-0.25${\scriptsize\,[$-0.43$, $+0.01$]} & $+0.04${\scriptsize\,[$-0.08$, $+0.11$]} \\
+    \quad one lag $-$ distance & $\mathbf{-0.62}${\scriptsize\,[$-0.75$, $-0.40$]} & $\mathbf{-0.79}${\scriptsize\,[$-1.01$, $-0.37$]} & $\mathbf{-0.77}${\scriptsize\,[$-1.03$, $-0.03$]} & $+0.09${\scriptsize\,[$-0.03$, $+0.17$]} \\
+    \quad added $-$ distance & $\mathbf{-0.32}${\scriptsize\,[$-0.38$, $-0.16$]} & $-0.19${\scriptsize\,[$-0.35$, $+0.01$]} & $-0.25${\scriptsize\,[$-0.43$, $+0.01$]} & $+0.04${\scriptsize\,[$-0.08$, $+0.11$]} \\
     \addlinespace
     \multicolumn{5}{@{}l}{\emph{Total effect}} \\
     \quad distance & $0.90$ & $0.92$ & $0.80$ & $0.89$ \\
-    \quad CLT & $+0.01${\scriptsize\,[$-0.02$, $+0.04$]} & $-0.01${\scriptsize\,[$-0.04$, $+0.03$]} & $-0.14${\scriptsize\,[$-0.28$, $+0.09$]} & $+0.01${\scriptsize\,[$-0.04$, $+0.04$]} \\
-    \quad SSM & $-0.01${\scriptsize\,[$-0.08$, $+0.04$]} & $-0.00${\scriptsize\,[$-0.04$, $+0.03$]} & $+0.02${\scriptsize\,[$-0.04$, $+0.09$]} & $+0.02${\scriptsize\,[$-0.01$, $+0.04$]} \\
+    \quad ratio of sizes & $0.84$ & $0.76$ & $0.63$ & $0.93$ \\
+    \quad ratio $-$ distance & $\mathbf{-0.06}${\scriptsize\,[$-0.10$, $-0.01$]} & $\mathbf{-0.15}${\scriptsize\,[$-0.24$, $-0.07$]} & $-0.17${\scriptsize\,[$-0.34$, $+0.09$]} & $+0.05${\scriptsize\,[$-0.02$, $+0.09$]} \\
+    \quad CLT $-$ distance & $+0.01${\scriptsize\,[$-0.02$, $+0.04$]} & $-0.01${\scriptsize\,[$-0.04$, $+0.03$]} & $-0.14${\scriptsize\,[$-0.28$, $+0.09$]} & $+0.01${\scriptsize\,[$-0.04$, $+0.04$]} \\
+    \quad SSM $-$ distance & $-0.01${\scriptsize\,[$-0.08$, $+0.04$]} & $-0.00${\scriptsize\,[$-0.04$, $+0.03$]} & $+0.02${\scriptsize\,[$-0.04$, $+0.09$]} & $+0.02${\scriptsize\,[$-0.01$, $+0.04$]} \\
     \quad distance, all pairs & $0.91$ & $0.95$ & $0.87$ & $0.92$ \\
-    \quad $\Rsq$ of one lag & $\mathbf{-0.30}${\scriptsize\,[$-0.40$, $-0.18$]} & $\mathbf{-0.38}${\scriptsize\,[$-0.59$, $-0.14$]} & $\mathbf{-0.23}${\scriptsize\,[$-0.31$, $-0.11$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.08$]} \\
-    \quad $\Rsq$ added to others & $\mathbf{-0.18}${\scriptsize\,[$-0.23$, $-0.12$]} & $\mathbf{-0.15}${\scriptsize\,[$-0.32$, $-0.03$]} & $\mathbf{-0.18}${\scriptsize\,[$-0.35$, $-0.04$]} & $-0.06${\scriptsize\,[$-0.15$, $+0.01$]} \\
+    \quad one lag $-$ distance & $\mathbf{-0.30}${\scriptsize\,[$-0.40$, $-0.18$]} & $\mathbf{-0.38}${\scriptsize\,[$-0.59$, $-0.14$]} & $\mathbf{-0.23}${\scriptsize\,[$-0.31$, $-0.11$]} & $\mathbf{+0.05}${\scriptsize\,[$+0.01$, $+0.08$]} \\
+    \quad added $-$ distance & $\mathbf{-0.18}${\scriptsize\,[$-0.23$, $-0.12$]} & $\mathbf{-0.15}${\scriptsize\,[$-0.32$, $-0.03$]} & $\mathbf{-0.18}${\scriptsize\,[$-0.35$, $-0.04$]} & $-0.06${\scriptsize\,[$-0.15$, $+0.01$]} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[tbp]
+\begin{table}[p]
   \centering
   \footnotesize
-  \caption{Agreement of the four scores with the measured effects once other effects are taken out of both maps: correlation of normal scores over the pairs of \cref{tab:maps}. Intervals are the jackknife of check~BB1; bold, zero is outside. For the CLT and the SSM a rule was set in the second block only.}
+  \caption{Agreement of the four scores with the measured effects once other effects are taken out of both maps: correlation of normal scores over the pairs of \cref{tab:maps}. Intervals are the jackknife of check~BB1; bold, zero is outside. In the first two blocks bold asks more: a second jackknife, over layers in both roles, has to exclude zero as well, and a dagger marks values that pass the first only. Rules were set for the first two blocks (CC1) and, for the CLT and the SSM, for the fourth (AA1).}
   \label{tab:beyond}
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
     & \pythia{} & GPT-2-small & Pythia-160m & Qwen2 prefix \\
     \midrule
+    \multicolumn{5}{@{}l}{\emph{Both sizes taken out, write exchanged at the query token}} \\
+    \quad CLT & $+0.34${\scriptsize\,[$-0.07$, $+0.65$]} & $+0.17${\scriptsize\,[$-0.41$, $+0.65$]} & $+0.62${\scriptsize$^\dagger$[$+0.03$, $+0.89$]} & $+0.57${\scriptsize$^\dagger$[$+0.08$, $+0.84$]} \\
+    \quad SSM & $+0.36${\scriptsize$^\dagger$[$+0.00$, $+0.64$]} & $+0.18${\scriptsize\,[$-0.45$, $+0.69$]} & $+0.61${\scriptsize$^\dagger$[$+0.26$, $+0.82$]} & $+0.51${\scriptsize\,[$-0.05$, $+0.83$]} \\
+    \quad $\Rsq$ of one lag & $+0.22${\scriptsize\,[$-0.01$, $+0.43$]} & $+0.34${\scriptsize$^\dagger$[$+0.00$, $+0.61$]} & $+0.27${\scriptsize\,[$-0.03$, $+0.53$]} & $+0.42${\scriptsize$^\dagger$[$+0.06$, $+0.68$]} \\
+    \quad $\Rsq$ added to others & $\mathbf{+0.38}${\scriptsize\,[$+0.23$, $+0.51$]} & $+0.37${\scriptsize\,[$-0.13$, $+0.72$]} & $+0.41${\scriptsize$^\dagger$[$+0.05$, $+0.68$]} & $+0.26${\scriptsize\,[$-0.04$, $+0.52$]} \\
+    \addlinespace
+    \multicolumn{5}{@{}l}{\emph{Both sizes and distance taken out, write exchanged at the query token}} \\
+    \quad CLT & $+0.02${\scriptsize\,[$-0.37$, $+0.41$]} & $-0.15${\scriptsize\,[$-0.65$, $+0.44$]} & $+0.54${\scriptsize\,[$-0.15$, $+0.88$]} & $+0.37${\scriptsize\,[$-0.39$, $+0.83$]} \\
+    \quad SSM & $-0.07${\scriptsize\,[$-0.55$, $+0.45$]} & $-0.20${\scriptsize\,[$-0.80$, $+0.60$]} & $+0.44${\scriptsize$^\dagger$[$+0.13$, $+0.67$]} & $+0.28${\scriptsize\,[$-0.59$, $+0.85$]} \\
+    \quad $\Rsq$ of one lag & $-0.15${\scriptsize\,[$-0.40$, $+0.14$]} & $+0.14${\scriptsize\,[$-0.43$, $+0.63$]} & $+0.19${\scriptsize\,[$-0.19$, $+0.52$]} & $+0.09${\scriptsize\,[$-0.27$, $+0.42$]} \\
+    \quad $\Rsq$ added to others & $+0.10${\scriptsize\,[$-0.08$, $+0.27$]} & $+0.28${\scriptsize\,[$-0.26$, $+0.69$]} & $+0.06${\scriptsize\,[$-0.53$, $+0.61$]} & $+0.10${\scriptsize\,[$-0.29$, $+0.46$]} \\
+    \addlinespace
     \multicolumn{5}{@{}l}{\emph{Distance taken out, write exchanged at the query token}} \\
+    \quad ratio of sizes & $\mathbf{+0.91}${\scriptsize\,[$+0.83$, $+0.95$]} & $\mathbf{+0.94}${\scriptsize\,[$+0.89$, $+0.97$]} & $\mathbf{+0.96}${\scriptsize\,[$+0.81$, $+0.99$]} & $\mathbf{+0.96}${\scriptsize\,[$+0.77$, $+0.99$]} \\
     \quad CLT & $\mathbf{+0.46}${\scriptsize\,[$+0.36$, $+0.56$]} & $+0.08${\scriptsize\,[$-0.29$, $+0.43$]} & $\mathbf{+0.74}${\scriptsize\,[$+0.51$, $+0.88$]} & $\mathbf{+0.46}${\scriptsize\,[$+0.17$, $+0.67$]} \\
     \quad SSM & $\mathbf{-0.37}${\scriptsize\,[$-0.55$, $-0.16$]} & $\mathbf{-0.59}${\scriptsize\,[$-0.78$, $-0.32$]} & $+0.44${\scriptsize\,[$-0.38$, $+0.87$]} & $\mathbf{+0.48}${\scriptsize\,[$+0.19$, $+0.69$]} \\
     \quad $\Rsq$ of one lag & $\mathbf{-0.30}${\scriptsize\,[$-0.50$, $-0.07$]} & $\mathbf{-0.50}${\scriptsize\,[$-0.75$, $-0.12$]} & $-0.11${\scriptsize\,[$-0.83$, $+0.74$]} & $\mathbf{+0.83}${\scriptsize\,[$+0.68$, $+0.92$]} \\
@@ -1328,20 +1369,55 @@ $5\times10^{-3}$ and $2\times10^{-2}$ there (reached: $3.1\times10^{-3}$ and $4.
   \end{tabular}
 \end{table}
 
-\paragraph{An interval that knows about the margins (BB1).} Until a ninth internal review we took the effects of source, target and distance out of two maps once, and then resampled what was left. That treats the effects as known. At 12 layers they are about 29 numbers estimated from 55 pairs, so the intervals we gave for agreement beyond the margins were much too narrow, and we had
-read some of them as evidence. The review had tried two other ways of making them and found them to differ, so we chose by a test that reads no measured map (\nolinkurl{runs/v11-margins-checks/memo.md}, committed first). We made pairs of synthetic maps for 24 and for 12 layers, whose agreement beyond the margins is known ($0$, $0.4$ or $0.8$), with noise that is the same for all target layers or not, 500 pairs of maps in each of the
-twelve settings. The rule was to take the method with the narrowest 95\% intervals among those that hold the true value at least 92\% of the time in every setting, and if there is none, the method whose worst setting is best.
+\paragraph{The sizes of the updates (added after a tenth review, no rule).} Distance had been our only simple predictor of the direct effects. A tenth internal review pointed to a better one, the variance of what the source writes over that of what the target writes, and computed most of what follows, so none of this was blind. We could have had it earlier. The design of check~Z3 names the size of $\Delta_j$ alone as a baseline. It came out at $0.29$ on \pythia{} and $0.17$ on GPT-2-small,
+and we neither combined it with the size of the target nor reported it.
 
-The old intervals hold the true value in $51$--$88\%$ of cases. A bootstrap that takes the effects out again in every resample does so in $47$--$100\%$. Leaving out one target layer at a time and taking the effects out again, with a $t$ quantile on Fisher's scale (a jackknife), does so in $83$--$99\%$. No method passes everywhere. By the second half of the rule we use the jackknife, for every agreement in this paper that is computed after effects are taken out.
-It misses most where two maps of 24 layers agree at $0.8$, because the statistic itself reads about $0.75$ there. Where there is no agreement it holds zero in $96$--$99\%$ of cases and lies above it in at most $4\%$. The price is power. At 12 layers it tells an agreement of $0.4$ from zero in $13\%$ of cases and one of $0.8$ in $64\%$; at 24 layers in $91$--$99\%$ and always.
-The interval covers the choice of target layers and the estimation of the margins. It does not cover the source layers, which stay as they are, nor the prompts, nor the fit of a decoder.
+The variances are taken within templates, from the stored updates. Those between the exchanged prompts themselves do as well ($0.98$, $0.99$, $0.98$, $0.99$). \Cref{tab:sizes} takes the effects apart. Neither size is enough: which of the two carries more of the agreement depends on the network. With distance taken out the ratio still agrees at $+0.91$ to $+0.96$ (\cref{tab:beyond}). Part of the agreement about target layers is built in, for the ratio and for the scores, because all of them, like the effects, are fractions of
+the variance of $\ell$'s update. Among the sources of one target that unit cancels. There the ratio has a rank correlation of $0.97$, $0.95$, $1.00$ and $1.00$ with the effects (mean over the targets with at least four sources), the CLT one of $0.91$, $0.99$, $0.97$ and $0.96$, and distance one of $0.87$, $1.00$, $0.89$ and $0.96$. So the ratio is ahead of both on three networks, and on GPT-2-small it is behind both by about $0.04$.
 
-\paragraph{The blocks right before the target (BB2).} For these pairs the matching term is what the target layer's own codes contribute, and no run had saved it. We repeated the 24 fits behind the maps (two decoders, four networks, three initialisations) and saved it. That adds 23 pairs on \pythia{} and 11 on each of the others. The repeated maps order the old pairs as the recorded ones do (rank correlation at least $0.998$).
-By the rule the reading is the same: both decoders stay on the same side of distance on all four networks. The CLT's lead becomes $+0.06$ \CI{$+0.03$}{$+0.09$}, $-0.01$ \CI{$-0.04$}{$+0.00$}, $+0.07$ \CI{$+0.04$}{$+0.11$} and $+0.03$ \CI{$-0.00$}{$+0.06$}. Beyond the margins neither decoder's agreement can be told from zero on any network (the CLT on \pythia{}: $+0.04$ \CI{$-0.25$}{$+0.32$}).
+\begin{table}[tbp]
+  \centering
+  \scriptsize
+  \caption{Direct effects (write exchanged at the query token) as a ratio of sizes times a response. Left: rank correlation with the effects; ``source'' is the variance of what $j$ writes, ``target'' the inverse variance of what $\ell$ writes. Spread: factor between the 10th and the 90th percentile over all pairs. Per layer: factor by which effect and response change with every layer of distance, among the sources of one target (jackknife over targets). Last column: rank correlation of a block's median response with $1/\lVert\vl\rVert^2$. The CLT was fit on one untrained copy only.}
+  \label{tab:sizes}
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{@{}lcccccccccc@{}}
+    \toprule
+    & \multicolumn{5}{c}{Rank correlation with the effects} & \multicolumn{2}{c}{Spread} & \multicolumn{2}{c}{Per layer of distance} & Response \\
+    & ratio & source & target & distance & CLT & ratio & response & effect & response & and norm \\
+    \midrule
+    \pythia{} & $0.98$ & $0.25$ & $0.69$ & $0.79$ & $0.86$ & $17.8$ & $2.1$ & $0.83${\scriptsize\,[$0.82$, $0.84$]} & $0.98${\scriptsize\,[$0.97$, $0.99$]} & $0.80$ \\
+    \quad untrained & $0.37$ & $0.15$ & $0.69$ & $0.80$ & $0.89$ & $2.0$ & $3.0$ & $0.95${\scriptsize\,[$0.94$, $0.96$]} & $1.00${\scriptsize\,[$1.00$, $1.00$]} & $1.00$ \\
+    \quad second draw & $0.16$ & $0.09$ & $0.41$ & $0.74$ & --- & $1.8$ & $3.3$ & $0.96${\scriptsize\,[$0.95$, $0.97$]} & $1.00${\scriptsize\,[$1.00$, $1.00$]} & $1.00$ \\
+    GPT-2-small & $0.99$ & $0.12$ & $0.75$ & $0.89$ & $0.87$ & $46.3$ & $1.6$ & $0.65${\scriptsize\,[$0.62$, $0.69$]} & $0.96${\scriptsize\,[$0.94$, $0.99$]} & $0.43$ \\
+    \quad untrained & $-0.09$ & $0.54$ & $-0.95$ & $0.37$ & --- & $1.2$ & $3.0$ & $1.01${\scriptsize\,[$1.01$, $1.01$]} & $0.98${\scriptsize\,[$0.97$, $0.99$]} & $1.00$ \\
+    Pythia-160m & $0.98$ & $0.46$ & $0.55$ & $0.82$ & $0.95$ & $54.5$ & $1.8$ & $0.62${\scriptsize\,[$0.58$, $0.66$]} & $0.97${\scriptsize\,[$0.90$, $1.03$]} & $0.35$ \\
+    Qwen2 prefix & $0.99$ & $0.87$ & $-0.01$ & $0.75$ & $0.79$ & $20.8$ & $1.7$ & $0.61${\scriptsize\,[$0.56$, $0.68$]} & $0.96${\scriptsize\,[$0.95$, $0.96$]} & $0.84$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\paragraph{Other references, and distance alone (added after the ninth review, no rule).} \Cref{tab:maps,tab:beyond} hold what the review asked us to report. It had computed most of these numbers itself, so none of this was blind. In the total effect every block after the source runs on. ``The whole state entering the block'' exchanges, in the input of the target alone, the state at the query token that enters the block whose codes are compared. That state is
-all that those codes can describe, where the first reference takes only the last write in it. The two references rank the pairs almost alike ($0.95$ to $0.99$). For the CLT and the SSM at the first reference, a jackknife in place of the bootstrap changes no verdict. Elsewhere in \cref{tab:maps} it moves five borderline cells to level with distance, among them the CLT's lead on the Qwen2 prefix with the write exchanged at all positions.
-Taking distance alone out leaves $33\%$, $20\%$, $30\%$ and $41\%$ of the variance of the ranked direct effects, so at that level there is something for a score to find. On the untrained \pythia{} (one fit) the CLT's agreement is $+0.64$ \CI{$+0.58$}{$+0.70$} then, and $+0.15$ \CI{$-0.11$}{$+0.40$} once source and target are taken out too.
+In the untrained copies the writes differ little in size, and the response decides. It runs from $0.6$--$1.0$ at the first target to $0.03$--$0.06$ at the last, in the order of the inverse squared norm of the state that the block reads. That is what one expects when a layer norm divides a state which keeps growing. The variance of the source's write over that squared norm ranks the pairs there at $0.98$--$1.00$, and in the trained networks at $0.81$--$0.94$, below the ratio of sizes. The CLT, fit on
+the untrained \pythia{} from three initialisations, is at $0.89$, the SSM at $0.80$, and the two regressions at $0.29$ (one lag) and $0.70$.
+
+\paragraph{Beyond the sizes (CC1).} Whether a score knows anything about the effects that the sizes do not say, nobody had computed. Statistic, rule and consequences were committed first (\nolinkurl{runs/v11-size-checks/memo.md}). The logarithms of both variances, each with its own weight, are taken out of the normal scores of both maps, with the bend as in check~Z3, and in a second version one effect for every distance as well. What is left can belong to whole layers. A value therefore counts as above zero only if two intervals exclude zero, the jackknife
+of check~BB1 and one that leaves out a layer both as source and as target. We tried this on synthetic maps that share their sizes and a fall with distance. Where nothing else is shared, a value counts in at most $1\%$ of cases. With both sizes and distance out, an agreement of $0.4$ counts in $84$--$98\%$ of cases at 24 layers and $5$--$8\%$ at 12, and one of $0.8$ in all cases and in $64$--$68\%$.
+
+With sizes and distance taken out no score counts on any network, and the row for all four is ``nothing beyond size that we can detect''. The SSM on Pythia-160m comes closest: $+0.44$ \CI{$+0.13$}{$+0.67$} over targets, and \CI{$-0.17$}{$+0.80$} over layers in both roles. The CLT's interval on \pythia{} ends at $+0.41$, so this statistic does not quite exclude an agreement of $0.4$ there. With the sizes alone taken out, what $\Delta_j$ adds to all other updates counts on \pythia{} ($+0.38$, over layers in both roles \CI{$+0.15$}{$+0.57$}), which gives the row ``depends on the
+network''. It is a matter of distance: with that out as well, $+0.10$ is left. With the other three references we had set no rule. Of 48 values beyond sizes and distance two count, the CLT on \pythia{} with the write exchanged at all positions ($+0.49$ \CI{$+0.20$}{$+0.71$}, over layers in both roles \CI{$+0.05$}{$+0.78$}) and one lag on GPT-2-small with the total effect ($+0.60$ \CI{$+0.37$}{$+0.76$}, \CI{$+0.09$}{$+0.86$}).
+For writes exchanged at all positions the sizes at the query token are not the sizes of what is exchanged, so too little may have been taken out.
+On the untrained \pythia{} the CLT keeps $+0.55$ with the sizes taken out, which would count, and $+0.26$ with distance taken out as well, which would not.
+
+\paragraph{Other references, and distance alone (added after the ninth review, no rule).} \Cref{tab:maps} also has three other references. In the total effect every block after the source runs on. ``The whole state entering the block'' exchanges, in the input of the target alone, the state at the query token that enters the block whose codes are compared. That state is
+all that those codes can describe, where the first reference takes only the last write in it. The two references rank the pairs almost alike ($0.95$ to $0.99$), and the variance of that state in place of that of the write makes the ratio as good a guide as before ($0.98$ on all four). With the write exchanged at all positions the ratio is ahead of distance on two networks and level on two. With the total effect it is behind distance on \pythia{} and GPT-2-small and level on the others. In
+the untrained copies the total effect of a write even grows with distance, by 8\% per layer on both copies of \pythia{} and by 22\% on GPT-2-small.
+
+For the CLT, the SSM and the ratio of sizes at the first reference, a jackknife in place of the bootstrap changes no comparison with distance. Elsewhere in \cref{tab:maps} it moves six cells to level: four borderline ones, among them the CLT's lead on the Qwen2 prefix with the write exchanged at all positions ($+0.06$ \CI{$-0.00$}{$+0.13$}), one lag on Pythia-160m at the first reference, whose interval is very wide (\CI{$-1.36$}{$+0.09$}), and the CLT on GPT-2-small against the ratio of sizes.
+Taking distance alone out leaves $33\%$, $20\%$, $30\%$ and $41\%$ of the variance of the ranked direct effects. What the CLT agrees with at that level on \pythia{} ($+0.46$, \cref{tab:beyond}) are the sizes: with these taken out as well, $+0.02$ is left. On the untrained \pythia{} its agreement is $+0.64$ \CI{$+0.58$}{$+0.70$} (one fit) with distance out and $+0.15$ \CI{$-0.11$}{$+0.40$} once source and target are taken out as well.
+
+\paragraph{Token positions (CC2).} The test of \cref{sec:phase2:scope} had none of the controls that depth bands and relation classes had met. We repeated it on the same 1{,}523 prompts (1{,}218 for training), then on the 15 templates of \cref{tab:templates} with every template's mean update removed at each position (773 and 187 prompts), and both on an untrained copy that reads the same prompts. The rule looks at how much of a position's own $\Rsq$ the kernels of other positions keep: ``no transfer'' if none keeps more than a tenth, ``transfers'' if they keep half on average. A position whose own $\Rsq$ is below $0.05$ is not
+scored, which on the untrained copy leaves out the last subject token. The repeated table equals the recorded one, and it is the only one of the four with the row ``no transfer''. Within templates foreign kernels score $-0.80$ to $+0.09$, where the positions' own reach $0.19$ to $0.62$. On the untrained copy they score $-0.25$ to $+0.05$ against $0.20$ to $0.54$, and six of nine are negative. Within templates they score $-0.11$ to $+0.09$ against $0.12$ to $0.30$ there. Four of nine are negative, and the other five keep 13--58\%. Without training the failure is thus milder, and mildest within templates. The 32 prompts whose subject is a single token have three positions and are not in these
+tables. On them five of six transfers are negative and the sixth is at $+0.02$.
 
 \paragraph{Splits (AA3).} The penalty of each arm is chosen on 15\% of the training prompts of the recorded split, and the arm is then fit on all training prompts. In all six arms the choice is the one we had made on the test prompts, and the fits repeat the recorded ones to within $2\times10^{-4}$ in $\Rsq$. Two more random splits use the same penalties and the same initial weights. A dictionary trained without the test prompts
 of the second split recovers 151\% \CI{130}{192} of the lead there on \pythia{} and 74\% \CI{56}{98} on GPT-2-small. On the recorded split it is 133\% \CI{121}{148} and 62\% \CI{45}{79}.
@@ -1697,9 +1773,9 @@ results are taken to show. Everything new is post hoc. The full list, item by it
     SSM beats a per-layer decoder of its own size, that about half of its gain is learned, and that it dominates the CLT at small sizes or with little data.
   \item \emph{The reconstruction gain} is no longer read as evidence for a cross-layer state (\cref{sec:evaluation:gate3}).
   \item \emph{The CLT's lead at equal size} was added in this version and is not read as evidence that an update needs other layers. It holds over three splits of two models. On one split, 22\% \CI{13}{28} and 48\% \CI{32}{65} of it are left when both decoders also read a second dictionary of the same layer (\cref{sec:evaluation:ceilings,sec:evaluation:clt}).
-  \item \emph{H1.} Most of the predictability is what the prompts of a template share, and more than half of the rest is what those with the same answer share (\cref{sec:phase1:template}).
+  \item \emph{H1.} Most of the predictability is what the prompts of a template share, and much of the rest is what those with the same answer share (\cref{sec:phase1:template}).
   \item \emph{H2.} Untrained networks fail the test as well, so its failure is no finding about training (\cref{sec:phase2:stationarity}).
-  \item \emph{The scores and the network.} Version~1.1 measures direct effects between layers. The CLT's contributions follow them as well as distance does or better. No score tells reliably which pairs depart from distance and from the overall weight of each layer, and on the 12-layer networks that could hardly have been seen (\cref{sec:evaluation:routes}).
+  \item \emph{The scores and the network.} Version~1.1 measures direct effects between layers. The ratio of the sizes of the two updates follows them more closely than the CLT's contributions or any other score. Beyond the sizes and distance we detect no agreement of any score, and on the 12-layer networks that could hardly have been seen (\cref{sec:evaluation:routes}).
   \item \emph{Attention and MLP.} That the MLP write has no memory and the attention write a long one holds for raw updates only (\cref{sec:phase1:sublayer}).
   \item \emph{Order.} $\kstar \approx 1$ holds for raw updates only. The extra lags needed within templates stand in for the state (\cref{sec:phase2:kstar}).
   \item \emph{``Circuit-specific kernels''} came from an intercept carried over between classes (\cref{sec:phase2:scope}).

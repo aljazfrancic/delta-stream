@@ -359,49 +359,50 @@ little of what they add. None of these comparisons can say whether a layer \emph
 \label{sec:evaluation:routes}
 
 The controls so far ask what else could have produced a score. They do not ask whether the scores are right: whether the pairs of layers with a high score are the pairs in which the earlier layer matters to the later one.
-That can be measured in the network (post hoc, \cref{app:reference}).
+That can be measured in the network (post hoc, \cref{app:reference,app:alignment}).
+
+\begin{figure}[!t]
+  \centering
+  \includesvg[width=\linewidth]{fig19_direct_effects}
+  \caption{What layers pass on, measured in the network, and what predicts it. \emph{A}: share of the variance of $\Dl$ that is set by the states at other positions, with the state at the query held fixed. \emph{B}: direct effect of the write of block $j$ on
+  block $\ell$ at the query token. \emph{C}: variance of what block $j$ writes over that of what block $\ell$ writes. \emph{D}: variance that the codes which first contain the write of $j$, those of layer $j+1$, contribute to the rank-32 CLT's prediction at $\ell$, over that of $\Dl$. \emph{B}--\emph{D} are for \pythia{}; colour is the rank over the 253 pairs that all three have, two or more layers apart.
+  \emph{E}: rank correlation with the direct effects, minus that of distance on the same pairs; bars are bootstrap intervals. \emph{F}: agreement of the scores with the direct effects after the sizes of both writes and the distance are taken out of both maps. Bars leave out one target layer at a time, thin lines a layer in both roles (jackknife, \cref{app:alignment}).}
+  \label{fig:routes}
+\end{figure}
 
 \paragraph{The reference.} Take two prompts of one template and one length. In the input of block $\ell$ at the query token, replace what block $j$ wrote by what it wrote for the other prompt, and run block $\ell$ alone. Half the
-mean squared change of its update, in units of the variance of that update between such prompts, is the \emph{direct effect} of $j$ on $\ell$. Layers do pass things on. On four models (\pythia{}, GPT-2-small, Pythia-160m and the Qwen2 prefix) the direct effect of the preceding block is $0.32$--$0.51$ (medians over depths), and it
+mean squared change of its update, over the variance of that update between such prompts, is the \emph{direct effect} of $j$ on $\ell$. Layers do pass things on. On four models (\pythia{}, GPT-2-small, Pythia-160m and the Qwen2 prefix) the direct effect of the preceding block is $0.32$--$0.51$ (medians over depths), and it
 falls with distance, to $0.04$--$0.17$ five layers on (\cref{fig:routes}B). Two halves of the prompts give the same map.
 
 A direct effect says how sensitive a block is to one exchange. It is not a share of its variance. The writes of different blocks are correlated, so the effects of single writes need not add up: on \pythia{} they sum to more than one for 18 of 23 blocks, and at block 15 to $3.9$, where exchanging the whole state at the
 query token gives $0.79$. The input with one write exchanged is also a state that the network may never reach on its own. We use the effects to rank pairs of layers, and for nothing else.
 
-\paragraph{The scores.} Four scores give a number to every pair of layers, all within templates: the $\Rsq$ of $\Dl$ from $\Delta_j$ alone, what $\Delta_j$ adds to all other earlier updates, and the variance of what the codes of a layer contribute to the prediction at $\ell$, in the CLT and in the
+\paragraph{The effects follow the sizes of the writes.} A direct effect is a product of two factors. One is the \emph{ratio of sizes}: the variance of what block $j$ writes over the variance of what block $\ell$ writes, both within templates. The other is the \emph{response}: the squared change of $\ell$'s update per unit of variance that $j$ wrote. The ratio of sizes is read off the stored updates. It needs no intervention, and no model that relates two layers. It
+ranks the pairs almost as the measured effects do, with a rank correlation of $0.98$ on \pythia{}, $0.99$ on GPT-2-small, $0.98$ on Pythia-160m and $0.99$ on the Qwen2 prefix (\cref{fig:routes}C). The distance $\ell - j$ reaches $0.79$, $0.89$, $0.82$ and $0.75$. (We added the ratio after a review of ours had shown how well it does, so this part is description and had no rule.)
+
+Part of this is built in: the effect is in units of the variance of $\ell$'s update, and a larger write disturbs a block more. What is not built in is that the response hardly matters for the order. Between the 10th and the 90th percentile of the pairs the ratio of sizes spans a factor of 18 to 54, and the response one of $1.6$ to $2.1$. Whichever layer wrote it, a block responds to a unit of variance in much the same way. Among the
+sources of one block the response falls by $2$--$4\%$ per layer of distance, and the effect itself by $17$--$39\%$. Near layers thus matter more to a block mainly because later layers write more. In untrained networks all blocks after the first few write about equally much, and the ratio of sizes is a poor guide ($0.37$ and $0.16$ on two untrained copies of \pythia{}, $-0.09$ on one of GPT-2-small). There the
+order comes from the response, which again depends little on the source. It falls from block to block as the norm of the state grows (\cref{app:alignment}).
+
+\paragraph{The scores.} Four scores give a number to every pair of layers, all within templates: the $\Rsq$ of $\Dl$ from $\Delta_j$ alone, what $\Delta_j$ adds to all other earlier updates, and the variance of what the codes of a layer contribute to the prediction at $\ell$, over the variance of $\Dl$, in the CLT and in the
 SSM of \cref{sec:evaluation:clt}. The codes of layer $j$ describe the state that \emph{enters} block $j$. The last write in that state is block $j-1$'s, and block $j$'s own is not in it. What a decoder takes from the codes of layer $j$ is therefore set beside the direct effect of block $j-1$. The first pairs that can be compared are then two layers apart. For the block
 right before $\ell$ the matching term would be what $\ell$'s \emph{own} codes contribute, which a decoder without any path between layers has as well, so it says nothing about a cross-layer score. (Adding those pairs leaves both decoders on the same side of distance on all four networks, \cref{app:alignment}.)
-We compare rank correlations with those of the distance $\ell - j$ on the same pairs. Then we ask what agreement is left when effects of the distance are taken out of both maps, and when effects of the source layer and of the target layer are taken out too. Each map is the mean of three fits, that of an untrained network one fit. Intervals treat target layers as the units (\cref{app:alignment}).
+Each map is the mean of three fits. Intervals treat target layers as the units.
 
-\paragraph{The transcoder follows the direct effects as well as distance does, or better.} The CLT's contributions reach a rank correlation of $0.86$ on \pythia{}, $0.87$ on GPT-2-small, $0.95$ on Pythia-160m and $0.79$ on the Qwen2 prefix. Distance reaches $0.79$, $0.89$, $0.82$ and $0.75$. The CLT is ahead of distance on the two
-Pythia models ($+0.07$ \CI{$+0.03$}{$+0.11$} and $+0.13$ \CI{$+0.07$}{$+0.19$}) and level with it on the other two (\cref{fig:routes}D). The SSM is ahead on the Qwen2 prefix, level on Pythia-160m and behind on \pythia{} and GPT-2-small. The two regressions are behind on three models. On the Qwen2 prefix one of them has the best agreement of any score on that network: the $\Rsq$ of one lag
-reaches $0.96$ against $0.81$ for distance on its pairs ($+0.15$ \CI{$+0.06$}{$+0.24$}).
-Agreement of this kind does not need training. On an untrained copy of \pythia{} the CLT reaches $0.89$ and distance $0.80$.
+\paragraph{Some scores do better than distance, none as well as the sizes.} The CLT's contributions reach a rank correlation of $0.86$ on \pythia{}, $0.87$ on GPT-2-small, $0.95$ on Pythia-160m and $0.79$ on the Qwen2 prefix. They are ahead of distance on the two
+Pythia models ($+0.07$ \CI{$+0.03$}{$+0.11$} and $+0.13$ \CI{$+0.07$}{$+0.19$}) and level with it on the other two (\cref{fig:routes}E). The SSM is ahead of distance on the Qwen2 prefix, level on Pythia-160m and behind on \pythia{} and GPT-2-small. The two regressions are behind on three models, but on the Qwen2 prefix the $\Rsq$ of one lag
+reaches $0.96$ against $0.81$ for distance on its pairs. The ratio of sizes is ahead of all four scores on all four networks. Its lead over the CLT is $0.12$ \CI{$0.07$}{$0.18$}, $0.11$ \CI{$0.03$}{$0.18$}, $0.03$ \CI{$0.01$}{$0.07$} and $0.20$ \CI{$0.09$}{$0.34$} (\cref{tab:maps}).
+What agreement there is does not need training either. On the untrained \pythia{} the CLT reaches $0.89$, distance $0.80$ and the ratio of sizes $0.37$.
 
-The lead over distance belongs to the direct effect. Let every block after $j$ run on with the changed state, so that blocks in between pass the change on, and measure the \emph{total effect} at $\ell$. Distance alone then reaches $0.80$--$0.92$, and the CLT is ahead of it on none of the four ($+0.01$, $-0.01$, $-0.14$, $+0.01$). With the direct effect of a write exchanged at all positions, not
-only at the query, the CLT is ahead on the two Pythia models and just ahead on the Qwen2 prefix (\cref{tab:maps}). The codes of layer $j$ also hold all writes before the last one. With the whole state entering block $j$ exchanged instead of that one write, the CLT stands to distance as before on all four networks, with smaller leads where it is ahead.
+\paragraph{Beyond sizes and distance we detect no agreement.} A score could still know something that the sizes do not. We took both sizes and the distance out of the ranked maps and asked what agreement is left (\cref{fig:routes}F). The rule was fixed before we had computed any of this: a value counts only if two jackknife intervals exclude zero, one over target layers and one over layers in both roles. None of the 16 does. The CLT is at $+0.02$ \CI{$-0.37$}{$+0.41$} on \pythia{}, and at
+$-0.15$, $+0.54$ and $+0.37$ on the three others, with intervals from below $-0.1$ to above $+0.4$. Only on \pythia{} does that mean much. In simulations an agreement of $0.4$ was found in $84$--$98\%$ of cases on maps of its size, and in $5$--$8\%$ on maps of 12 layers. Even there the interval just includes $0.4$. If everything is taken out that a source layer, a target layer or a distance does on average, so that only
+departures of single pairs are left, the CLT is at $-0.04$ \CI{$-0.24$}{$+0.16$} on \pythia{}. We had asked for at least $0.4$ to say that a score finds the routes, and this interval excludes that. The fits are not to blame: three fits of one CLT map agree with one another at $0.90$--$0.96$ on what is left.
 
-\paragraph{On three of four models it also shows which layers weigh much.} With distance alone taken out of both maps, the CLT's agreement with the direct effects is $+0.46$ \CI{$+0.36$}{$+0.56$} on \pythia{}, $+0.74$ \CI{$+0.51$}{$+0.88$} on Pythia-160m and $+0.46$ \CI{$+0.17$}{$+0.67$} on the Qwen2 prefix, and $+0.64$ on the untrained \pythia{}. On GPT-2-small it is $+0.08$ \CI{$-0.29$}{$+0.43$}, so there we see
-nothing beyond distance. The SSM's is $+0.48$ on the Qwen2 prefix, but $-0.37$ on \pythia{} and $-0.59$ on GPT-2-small, all three with intervals that exclude zero: on those two models it gives more weight to layers that matter less.
+This null is about writes exchanged at the query token. When the write is exchanged at all positions, the CLT on \pythia{} keeps $+0.49$ \CI{$+0.20$}{$+0.71$} beyond sizes and distance, and $+0.23$ \CI{$-0.02$}{$+0.46$} beyond source, target and distance. The sizes we took out are those at the query token only, there was no rule for this comparison, and it is one of many (\cref{app:alignment}), so we note it and do not build on it. When the blocks in between are allowed to pass
+the change on (the \emph{total effect}), distance is as good a guide as the CLT on all four networks, and a better one than the ratio of sizes on two.
 
-\paragraph{Which pairs matter, it does not show on the primary model, and three networks are too short to say.} With the effects of source and target taken out as well, only departures of single pairs are left. On \pythia{} the CLT's agreement on them is $-0.04$ \CI{$-0.24$}{$+0.16$} (\cref{fig:routes}E). We had asked for at least $0.4$ to say that a score finds the routes, and the interval excludes that. On the three 12-layer networks the values are $+0.03$, $+0.29$ and $+0.09$, with
-intervals that reach from below $-0.3$ to above $+0.7$. Those networks have 55 pairs each. On synthetic maps of that size an agreement of $0.4$ is told from zero in $13\%$ of cases and one of $0.8$ in $64\%$, so these three decide nothing. The SSM's values are $-0.12$, $+0.29$, $+0.13$ and $-0.42$, and every interval includes zero. By the row fixed in advance the verdict for both decoders is \emph{partial}.
-The fits are not to blame: beyond the margins, three fits of one map agree with one another at $0.90$--$0.96$ for the CLT and at $0.69$--$0.76$ for the SSM.
-
-There are hints of more, for the two regressions. On \pythia{} what $\Delta_j$ adds to all other updates keeps $+0.26$ \CI{$+0.05$}{$+0.45$} beyond the margins. When the write is exchanged at all positions it keeps $+0.52$ \CI{$+0.37$}{$+0.65$}, and one lag keeps $+0.65$ \CI{$+0.39$}{$+0.81$}. One lag also stays above zero, if barely, on GPT-2-small and Pythia-160m ($+0.48$ \CI{$+0.02$}{$+0.78$} and $+0.42$
-\CI{$+0.04$}{$+0.69$}), and not on the Qwen2 prefix. We had set no rule for these comparisons, they are a few among many (\cref{tab:beyond}), and the same score is far behind distance on all three models, so we do not build on them.
-
-Two limits belong to this. Departures from the margins are small to begin with: on the pairs compared here, source, target and distance leave $0.3$--$0.7\%$ of the variance of the ranked direct effects, so on these prompts there is little else for a score to find. (Distance alone leaves $20$--$41\%$.)
+\paragraph{What this leaves.} There is little else in the measured effects for a score to find: both sizes and distance leave $2$--$4\%$ of the variance of their ranks, and source, target and distance $0.3$--$0.7\%$.
 And we compared pairs of \emph{layers}. Whether the edges between single features in a transcoder's attribution graph are right is a different question, and these numbers do not answer it.
-
-\begin{figure}[!t]
-  \centering
-  \includesvg[width=\linewidth]{fig19_direct_effects}
-  \caption{What layers pass on, measured in the network, and what the scores say. \emph{A}: share of the variance of $\Dl$ that is set by the states at other positions, with the state at the query held fixed. \emph{B}: direct effect of the write of block $j$ on
-  block $\ell$ at the query token (\pythia{}; colour is the rank over the pairs). \emph{C}: the variance that the codes which first contain that write, those of layer $j+1$, contribute to the rank-32 CLT's prediction at $\ell$. \emph{D}: rank correlation of four scores with the direct effects, minus that of distance on the same pairs.
-  \emph{E}: agreement with the direct effects after effects of source, target and distance are taken out of both maps; dotted, the $0.4$ asked for; open markers, the agreement of three fits of a decoder's map with one another. Bars are 95\% intervals with target layers as units, in \emph{D} a bootstrap and in \emph{E} a jackknife that estimates the effects again each time (\cref{app:alignment}).}
-  \label{fig:routes}
-\end{figure}
 
 \subsection{Stability: which write directions survive a refit}
 \label{sec:evaluation:stability}

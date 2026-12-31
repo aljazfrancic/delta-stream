@@ -47,7 +47,7 @@ with a probability as low as $0.1$, which limits what the causal test's absolute
 
 \paragraph{Scope of the characterisation.}
 All kernels are fit at the \emph{query position} of factual-recall prompts;
-cross-position transfer is negative (\cref{sec:phase2:scope}), so nothing
+kernels hardly transfer to other positions (\cref{sec:phase2:scope}), so nothing
 here describes token positions in general. The query position is also not closed: attention brings in the states at the other positions, which set 5\% of the update variance on
 \pythia{} and 12\% on GPT-2-small, and 37\% at one layer (\cref{sec:evaluation:ceilings}). What travels through other positions is outside every score in this paper. The generic-text replication uses
 short windows (median 9 content tokens) length-matched to the prompts. The
@@ -93,7 +93,7 @@ jointly-sourced CLT could behave differently and remains the right off-box
 follow-up, and the protocol's other feature baseline, a crosscoder or
 shared-dictionary MLSAE, was not run at all (\cref{app:prereg},
 deviation~9). No reconstruction comparison in this paper can show that an update needs earlier layers: next to $\vl$ earlier codes add almost nothing, in linear fits, so they compete with better descriptions of $\vl$
-(\cref{sec:evaluation:ceilings}). The direct effects of \cref{sec:evaluation:routes} are measured between prompts of one template, for pairs of layers and not for features, and on four models. They are sensitivities to an exchange, not shares of a variance, and on the three 12-layer networks only a strong agreement beyond distance and the overall weight of each layer could have been detected. The equal-size comparisons cover two models and three splits of each, and the comparison on new templates one model. The second dictionary was trained on the prompts of the task and the first on public text, so the two differ in more than their kind. Rank and training-set size were varied on the
+(\cref{sec:evaluation:ceilings}). The direct effects of \cref{sec:evaluation:routes} are measured between prompts of one template, for pairs of layers and not for features, and on four models. They are sensitivities to an exchange, not shares of a variance, and they are in units of the later layer's variance, which builds in part of their agreement with the sizes of the updates and with the scores. We added the comparison with the sizes after a review had shown how well they do. On the three 12-layer networks only a strong agreement beyond sizes and distance could have been detected. On the primary model the null is firm for writes exchanged at the query token only. The equal-size comparisons cover two models and three splits of each, and the comparison on new templates one model. The second dictionary was trained on the prompts of the task and the first on public text, so the two differ in more than their kind. Rank and training-set size were varied on the
 primary model only, and we fit no CLT with fewer than 9.8M parameters there, so how the
 families compare at the SSM's own sizes is open. Several of those fits end on a spike of the optimiser
 (\cref{app:bias}), and best-of-grid selection hides that only in part.

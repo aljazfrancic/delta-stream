@@ -35,12 +35,11 @@ ${\approx}63^\circ$, not 90$^\circ$ (their mean squared cosine is
 $r/D = 1/4$), so one pair sits at chance, one two degrees inside it and the
 closest six degrees inside, and kernels fit to the same anisotropic targets
 would overlap by chance more than isotropic subspaces do, if anything --- the
-angles say what the Frobenius distance says; and a
-\emph{bootstrap} within bands puts the between-band
+angles say what the Frobenius distance says; and a \emph{bootstrap} within bands puts the between-band
 distance (1.39--1.42) far outside sampling spread: a kernel refit to
 a resample of its \emph{own} band's examples lies 0.53, 0.58 and 0.67 from the
-original fit at the 95th percentile (early, middle, late), \textbf{80--104
-standard deviations} below the between-band value. There is \emph{no sign of a phase boundary}, but this
+original fit at the 95th percentile (early, middle, late). Our criterion was that two bands are separated if their
+distance exceeds the sum of their two values, and all three pairs meet it. There is \emph{no sign of a phase boundary}, but this
 test could hardly show one: all three pairwise distances sit at the value
 unrelated kernels take, so the distance is saturated and cannot rank
 adjacent bands against distant ones. We read the result as depth dependence
@@ -161,23 +160,19 @@ lags $0.802$, the state $0.803$, and the state with five lags $0.819$ (GPT-2-sma
 \label{sec:phase2:scope}
 
 \paragraph{Token position.}
-Re-collecting trajectories at four positions per prompt (first subject token,
+We collected trajectories at four positions of the 1{,}523 prompts whose subject has more than one token (first subject token,
 last subject token, a mid-prompt non-subject token, final prompt token) and
-refitting AR($\kstar{=}1$) per position: within-position held-out $\Rsq$ is
+fit AR($\kstar{=}1$) at each. Every kernel is scored with intercepts refit at the position where it is scored, so an intercept carried over, which will matter in the next paragraph, plays no part here. Within-position held-out $\Rsq$ is
 positive at every position (0.28--0.55), while \textbf{eleven of the twelve
-cross-position transfers are negative} (mean $-0.36$; the lone exception,
+cross-position transfers are negative} (mean $-0.36$, worst $-1.18$; the lone exception,
 last-subject-token $\to$ mid-prompt, reaches $+0.024$, i.e.\ it recovers
 $5\%$ of that position's own $\Rsq$). The kernels separate as the depth
-bands do --- relative Frobenius 1.25--1.46, straddling the $\sqrt2$ of
-orthogonality, with mean principal angles 57--60$^\circ$, three to six degrees
-inside the ${\approx}63^\circ$ chance level of
-\cref{sec:phase2:stationarity}: no transfer and little shared subspace, now
-across positions. The scrambled
-null collapses the diagonals, and the persistent share, being common to the
-diagonal and the off-diagonal alike, is discounted --- though, entering additively,
-not exactly cancelled --- by the \emph{retention ratio}
-(cross-position $\Rsq$ divided by the target position's within-position
-$\Rsq$; worst $-2.88$). The Phase-1/2 characterisation is therefore scoped to
+bands do: relative Frobenius distances of 1.25--1.46, straddling the $\sqrt2$ of
+orthogonality, and mean principal angles of 57--60$^\circ$, three to six degrees
+inside the chance level of
+\cref{sec:phase2:stationarity}.
+
+Two controls soften this (post hoc, \cref{app:alignment}). With template means removed at every position, eight of the twelve transfers stay negative, and the other four, all among the last three positions, keep 13--24\% of the position's own $\Rsq$. On an untrained copy most transfers fail as well, though by less: six of the nine that can be scored are negative, and the other three keep at most 23\%. So a kernel hardly carries over to another position, and a network need not be trained for that. The Phase-1/2 characterisation is therefore scoped to
 \emph{context-aggregated factual recall at the query position}; Phase 3 fits
 there, and every claim in this paper inherits that scope.
 
@@ -267,8 +262,8 @@ length-matched to the factual prompt multiset (content lengths 4--24 tokens,
 median 9; one window per distinct document; this narrow-window construction is
 a stated scope condition) --- replicates the \emph{entire} characterisation:
 H1's binary claim holds (null $\approx 0$, Granger 112/112 vs 0/112,
-lag$\ge$2 89/89), H2 fails even more emphatically (every cross-band $\Rsq$
-negative, worst $-144$; bands separated by 39--188 bootstrap SD), and the
+lag$\ge$2 89/89), H2 fails as well (every cross-band $\Rsq$
+negative, worst $-144$, though by the bootstrap criterion of \cref{sec:phase2:stationarity} only the middle and late bands are separated, because kernels refit to resamples differ more on this text), and the
 effective order is low ($\kstar$ median 2). The raw generic AR level (0.935)
 is \emph{higher} than factual (0.650), and \cref{sec:phase1:pressure} is the
 reason that must not be read as ``more computation'': T5 shows the generic

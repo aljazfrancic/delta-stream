@@ -3,14 +3,14 @@
 
 We pre-registered two hypotheses about how residual-stream updates travel
 through transformer depth. The first held and the second failed, and neither outcome turned out to say much about travel. Updates are predictable from earlier updates, but most of
-the predictability is common to the prompts of a template and present in an untrained network, and more than half of what is left is common to
+the predictability is common to the prompts of a template and present in an untrained network, and much of what is left is common to
 the prompts with one answer. Kernels do not transfer
 along depth, in untrained networks either. The state-space model this led to reconstructs updates better than a per-layer decoder of its own
-rank because it has more output dimensions, under a score that hardly responds to a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of the same size on frozen codes. Much of that lead goes when both also read a second dictionary of the same layer, and next to the layer's own input the codes of earlier layers add little. Layers do pass things on. The transcoder's contributions show how that fades with distance and, on three of four models, which layers weigh much. No score showed us reliably which layer passes to which, and only the 24-layer model has enough pairs of layers to ask. No single feature's contribution to the updates reaches the registered threshold, and
+rank because it has more output dimensions, under a score that hardly responds to a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of the same size on frozen codes. Much of that lead goes when both also read a second dictionary of the same layer, and next to the layer's own input the codes of earlier layers add little. Layers do pass things on, and the direct effect of one on another is mostly a matter of how much the two write. That can be read off the stored updates, and it follows the measured effects more closely than any score does. Beyond it and the distance between the layers no score told us anything we could detect, and only the 24-layer model has enough pairs of layers to ask. No single feature's contribution to the updates reaches the registered threshold, and
 ablating groups of features does much of what random directions of the same size do.
 
 What we would pass on is the list of controls. A block reads the sum of what came before it, so predicting its update from other layers is not by itself evidence that it came from there. The controls that settled
-it here were an untrained network, prompts exchanged within a template, a baseline of equal size, a second look at the same layer, scrambled layers, a planted signal, and, where it can be had, a direct measurement to compare with.
+it here were an untrained network, prompts exchanged within a template, a baseline of equal size, a second look at the same layer, scrambled layers, a planted signal, the sizes of the updates, and, where it can be had, a direct measurement to compare with.
 
 Every gate decision, threshold, and
 fallback was written down in advance, in an internal registration, and every correction made

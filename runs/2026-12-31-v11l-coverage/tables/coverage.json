@@ -1,0 +1,9 @@
+{
+  "chosen": "jackknife",
+  "maps_per_cell": 500,
+  "worst_cell": {
+    "fixed": 0.508,
+    "jackknife": 0.83,
+    "refit": 0.474
+  }
+}

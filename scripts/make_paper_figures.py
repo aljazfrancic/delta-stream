@@ -325,10 +325,11 @@ def output_dimension():
 
 def direct_effects():
     """fig19: what layers pass on, measured in the network, and the scores (v1.1 checks Z1, AA1,
-    AA2)."""
-    js = tbl_json("v11k-summary", "summary.json", exact=True)
+    AA2, with the intervals of BB1)."""
+    fits = tbl_json("v11k-summary", "summary.json", exact=True)
+    js = tbl_json("v11l-summary", "summary.json", exact=True)
     pairs = tbl_csv("v11k-summary", "pairs_410.csv", exact=True)
-    if not js or pairs is None:
+    if not js or not fits or pairs is None:
         return None
     layers = {}
     for run, label, style, color in (("410", "Pythia-410m", "-", "C0"),
@@ -338,11 +339,14 @@ def direct_effects():
         layers[label] = t.assign(context_share=t["context"] / t["total_variance"]), style, color
     names = {"410": "Pythia-410m", "p160": "Pythia-160m", "gpt2": "GPT-2-small",
              "qwen": "Qwen2 prefix"}
-    return figures.direct_effects(layers, pairs, {
-        label: {m: {"distance": js["AA1"]["cells"][k]["aligned"][m]["query"],
-                    "beyond": js["AA1"]["cells"][k]["beyond"][m]["query"],
-                    "fits": js["AA2"]["cells"][k][m]["adjusted"]} for m in ("clt", "ssm")}
-        for k, label in names.items()})
+    cells = {label: {m: {"distance": c["minus_distance"], "beyond": c["beyond"]}
+                     for kind in ("codes", "writes")
+                     for m, c in ((m, r["query"]) for m, r in js["networks"][k][kind].items())}
+             for k, label in names.items()}
+    for k, label in names.items():
+        for m in ("clt", "ssm"):
+            cells[label][m]["fits"] = fits["AA2"]["cells"][k][m]["adjusted"]
+    return figures.direct_effects(layers, pairs, cells)
 
 
 PAPER_FIGURES = [

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "lambda_reg": 3.0,
+      "model": "clt_full",
+      "n_params": 8298432,
+      "n_params_M": 8.3,
+      "overfit_gap": 0.062,
+      "test_r2": 0.8951004572320798,
+      "train_r2": 0.9570855492321291
+    }
+  ]
+}

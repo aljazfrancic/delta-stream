@@ -1,0 +1,20 @@
+{
+  "context_of_pair": 0.3588833340127556,
+  "context_of_total": {
+    "at": 10,
+    "largest": 0.13191000261268426,
+    "pooled": 0.047441645326920225
+  },
+  "direct_effects": {
+    "all": 2.6330037191543227,
+    "others": 0.8590373629727924,
+    "query": 1.7760116572557894,
+    "total": 1.2667419743725967
+  },
+  "h5": "data/Qwen/Qwen2-0.5B/residual_stream.h5",
+  "n_prompts": 2034,
+  "rerun_max": 0.0,
+  "state_of_pair": 0.6534253338129503,
+  "store_distance": 0.004637286067008972,
+  "untrained": false
+}

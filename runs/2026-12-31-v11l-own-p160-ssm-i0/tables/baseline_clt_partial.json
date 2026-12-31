@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "lambda_reg": 1.0,
+      "model": "ssm",
+      "n_params": 2524128,
+      "n_params_M": 2.52,
+      "overfit_gap": 0.0544,
+      "test_r2": 0.873789734080958,
+      "train_r2": 0.9281787228143087
+    }
+  ]
+}

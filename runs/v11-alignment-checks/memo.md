@@ -171,3 +171,8 @@ All 49 steps ran, none failed. `runs/2026-12-30-v11k-summary/tables/summary.json
 - Under AA5, "every interval on a template-disjoint split in the paper resamples templates": the rank-32 and rank-64 gaps (`rank_32_and_64`; no sign changes), and the state probe, run again to have its predictions per prompt
   (`runs/2026-12-30-v11k-probe-templates-{mlsae,l1}`; accuracies repeat the recorded ones to 0.002). Its lead over PCA of the same codes on new templates is +0.035 [−0.041, +0.092] (MLSAE) and +0.041 [−0.048, +0.115] (L1). With prompts resampled the second had cleared zero.
   The per-layer projection stays ahead of the state, by 0.083 [0.036, 0.136] and 0.097 [0.058, 0.141].
+
+## Correction, 2026-12-31 (ninth review)
+
+The intervals of agreement beyond source, target and distance given above hold those effects as known and are too narrow, most of all on the 12-layer networks. "All intervals above zero" for the two regressions and the CLT's intervals with the other references on 410m do not stand.
+Point values and rows are unchanged. Corrected intervals and how they were chosen: `runs/v11-margins-checks/memo.md`.

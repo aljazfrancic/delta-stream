@@ -261,3 +261,7 @@ The interval on new templates excludes zero, so that lead **stands**. The two-di
 
 Ridge, held out, second L1 dictionary against all earlier layers: 410m next to MLSAE +0.0257 [+0.0225, +0.0298] against +0.0330, share **0.78** (0.86); GPT-2-small next to res-jb +0.0177 [+0.0133, +0.0228] against +0.0209, share 0.84 (0.85).
 Y1 asked for 0.8 in all six pairs, so its first half no longer holds; its row was *partial* already. The TopK dictionary, and the L1 dictionaries where they are the layer's own codes, were not trained again and have seen the test prompts.
+
+## Correction, 2026-12-31 (ninth review)
+
+The intervals of check Z3 for agreement beyond source, target and distance hold those effects as known and are too narrow. Point values and rows are unchanged. Corrected intervals: `runs/v11-margins-checks/memo.md`.

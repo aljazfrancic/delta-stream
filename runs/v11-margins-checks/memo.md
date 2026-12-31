@@ -74,3 +74,41 @@ The effects measured again must equal the recorded ones to 1e-3 of a target's va
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_margins_checks.sh` (one lane, about an hour; ends with `scripts/v11_margins_summary.py`).
+
+# Results — 2026-12-31
+
+All 30 steps ran, none failed. `runs/2026-12-31-v11l-summary/tables/summary.json` holds every number below, `pairs_<network>.csv` the maps, `runs/2026-12-31-v11l-coverage/tables/coverage.csv` the simulation.
+**Gates.** The effects measured again equal the recorded ones to 5e-7. The 24 repeated fits order the pairs as the recorded maps do (rank correlation at least 0.998).
+
+| Check | Result | Row |
+|---|---|---|
+| **BB1** coverage of 95% intervals, worst of 12 settings (range) | fixed 0.51 (to 0.88); refit 0.47 (to 1.00); jackknife 0.83 (to 0.99) | no method reaches 0.92 everywhere, so **the jackknife**, as the best |
+| **BB2** score − distance with the nearest pairs, 410m / GPT-2-small / 160m / Qwen2 | CLT +0.06 / −0.01 / +0.07 / +0.03; SSM −0.07 / −0.06 / +0.03 / +0.03; the same side of distance as without them in all eight cells | **same reading** |
+
+- **What the jackknife misses.** Its worst cell is 24 layers with an agreement of 0.8 and equal noise. The statistic reads 0.74 there: it understates a strong agreement. Under no agreement it covers 96–99% and lies above zero in 0.2–3.8% of cases. (The interval in use so far lay above zero in 16–21%.)
+- **Power.** An agreement of 0.4 is told from zero in 13–14% of cases at 12 layers and in 91–99% at 24; one of 0.8 in 64–65% and always.
+
+## What this does to the paper
+
+- **An error of ours, corrected.** Every interval beyond the margins in Z3 and AA1 was too narrow. The run tables stay as they are; the paper now quotes the jackknife.
+- **Withdrawn:** "both regressions keep a link beyond the margins on all four networks when the write is exchanged at all positions" (memo of AA1–AA6). With the new interval both do on 410m (+0.65 [+0.39, +0.81], +0.52 [+0.37, +0.65]); one lag barely does on GPT-2-small (+0.48 [+0.02, +0.78]) and Pythia-160m
+  (+0.42 [+0.04, +0.69]); nothing does on Qwen2. Also withdrawn: the CLT's +0.23 and +0.24 on 410m with the other references ([−0.02, +0.46], [−0.03, +0.47]).
+- **Scoped:** the CLT's agreement on single pairs is −0.04 [−0.24, +0.16] on 410m, which excludes the 0.4 asked for. On the 12-layer networks the intervals run from below −0.3 to above +0.7 and decide nothing.
+- **Verdict rows of AA1** are decided by point values and do not change ("partial").
+
+## Described (no row)
+
+- **After distance alone:** CLT +0.46 [+0.36, +0.56] / +0.08 [−0.29, +0.43] / +0.74 [+0.51, +0.88] / +0.46 [+0.17, +0.67], untrained 410m +0.64 [+0.58, +0.70]; SSM −0.37 [−0.55, −0.16] / −0.59 [−0.78, −0.32] / +0.44 [−0.38, +0.87] / +0.48 [+0.19, +0.69].
+  "It shows which layers matter much overall" therefore holds for the CLT on three of four networks.
+- **CLT − distance, other references:** all positions +0.10, −0.01, +0.18, +0.06 (ahead on three; with a jackknife the last is level); total effect +0.01, −0.01, −0.14, +0.01 (level on all); state entering the block +0.05, −0.01, +0.08, +0.03 (the verdicts of the main reference).
+- **Kept share of the lead at equal size:** 22% [13, 28] and 48% [32, 65] with answers resampled, [13, 28] and [33, 63] with templates.
+- **Gaps of §6.1, templates instead of answers:** interval ends move by at most 0.0008 on the recorded split, 0.0031 for the untrained network, 0.0035 on the object-disjoint split.
+- **Tied SSM, single layers:** ahead of the per-layer decoder by at most 0.0013 (at 0, 4, 5 and 12 of 23 layers in the four fits).
+- **SSM's share of the CLT's gain at rank 32:** 44% best of grid, 41% penalty from validation, 37% rate to zero, 36% batch size 256, 42% at N = 600, 50% at N = 300.
+- **Active latents with solved codes, SSM over per-layer:** 1.66 (MLSAE) and 1.48 (L1).
+
+## Said against these results
+
+- The jackknife covers less than 92% in two of the twelve settings (0.83 and 0.90), both with strong agreement on 24 layers.
+- The interval has target layers as its units. That source layers, prompts and fits could have been others is not in it.
+- With 48 cells beyond the margins in the table of the paper, a few intervals that barely exclude zero are to be expected.

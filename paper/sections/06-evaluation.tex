@@ -11,7 +11,7 @@ independent unit there. Test prompts are not independent either: the 311 share
 94 answers, one of them 33 times, which leaves about 31 effective clusters, and 58 templates (25).
 Where a claim could turn on it we resample answers instead of prompts
 (\emph{answer-clustered} intervals) and say so. On this split, resampling templates instead moves the ends of the intervals in
-\cref{sec:evaluation:gate3} by less than $0.001$, and by up to $0.003$ for the untrained network. Several supporting numbers --- the T1--T5 battery, the sublayer split, the Qwen full-depth contrast --- carry no interval at all. Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. The checks of \cref{app:dictseeds,app:checks,app:protocol,app:bias,app:confounds,app:attribution,app:reference,app:alignment} had decision rules that were committed before their runs. Some numbers were added to them without a rule. The text says so where a claim uses them, and the memos in the repository name them all. The post-hoc analyses of version~1.0 had no rules (\cref{app:prereg}). The text says what was measured, and \cref{tab:checks,tab:protocol,tab:confounds,tab:attribution,tab:reference,tab:alignment} list the rules with their outcomes, including those that came out ``partial''. \Cref{app:operating} tabulates every operating
+\cref{sec:evaluation:gate3} by less than $0.001$, and by up to $0.003$ for the untrained network. Several supporting numbers --- the T1--T5 battery, the sublayer split, the Qwen full-depth contrast --- carry no interval at all. Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. The checks of \cref{app:dictseeds,app:checks,app:protocol,app:bias,app:confounds,app:attribution,app:reference,app:alignment} had decision rules that were committed before their runs. Some of the numbers reported with them had no rule. The memos in the repository mark these, and the text does where a claim leans on one. The post-hoc analyses of version~1.0 had no rules (\cref{app:prereg}). The text says what was measured, and \cref{tab:checks,tab:protocol,tab:confounds,tab:attribution,tab:reference,tab:alignment} list the rules with their outcomes, including those that came out ``partial''. \Cref{app:operating} tabulates every operating
 point and which claim uses which. A ``seed'' with no further qualification
 is the seed of an SSM fit over a fixed dictionary; a dictionary's training seed is always named as such
 (\cref{sec:evaluation:stability,app:dictseeds}). For the reconstruction gaps that seed sets the
@@ -71,7 +71,7 @@ every depth, so each layer keeps its own regression problem and nothing connects
 $+0.032$ \CI{$+0.030$}{$+0.033$} (MLSAE) and $+0.034$ \CI{$+0.033$}{$+0.035$} (L1), which is 69\% and 84\% of the real gain. The MLSAE fit diverged after its sixth outer iteration and is read there. A second one, with another scramble and other initial weights (added without a rule), diverged as well,
 is read at its fifth, and keeps 49\%. How much of the shortfall is the early stop depends on how the real pair is stopped. With both real decoders read at
 the scrambled SSM's iteration, 85\% and 65\% of the gain is left in the two fits. With only the real SSM read there, and the per-layer decoders run to the end as they were on the
-scrambled layers, it is 98\% and 81\%. A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
+scrambled layers, it is 98\% and 81\%. (Of these four numbers only the first had a rule.) A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
 earlier layer can be moved to suit a later update, whatever they are about.
 
 A third observation needs no codes at all. Going from 32 to 64 principal components of each layer's updates
@@ -134,7 +134,7 @@ under the penalty, and not whether the SAE's features predict the update}. This 
   the same size: held-out $\Rsq$ of the SSM minus that of the per-layer
   decoder, at $\lambda_{L1}{=}1$ under the re-inference protocol. Sizes are for
   \pythia{}. Intervals resample answers, and on the template-disjoint splits templates (17 are held out, and four of them supply 73\% of the test prompts); ``three fits'' rows are mean$\pm$sd over three splits with one
-  initialisation each. The row with three initialisations was added without a rule.}
+  initialisation each. No rule was set for the rows with three initialisations and with template-disjoint splits.}
   \label{tab:gaps}
   \setlength{\tabcolsep}{5pt}
   \begin{tabular}{lll}
@@ -180,7 +180,7 @@ the level to hold the others against: a block reads $\vl$, and sparse codes desc
 \cref{app:reference}). Give a block the state at the query from one prompt and the states at all other positions from another prompt of the same template and length. Half the mean squared change of its update is the variance that the other
 positions set. That is 5\% of the update variance on \pythia{} and 12\% on GPT-2-small, and 20\% and 42\% of the variance between such prompts. It is concentrated in depth (\cref{fig:routes}A): 37\% at $\ell{=}17$ on \pythia{}, where the answer is written, and
 21\% at $\ell{=}9$ on GPT-2-small. An untrained \pythia{} has 9\%, spread evenly. So a regression on $\vl$ is incomplete, and other regressors could in principle add to it. In linear fits they hardly do. All earlier updates at the query token add $0.004$ to the regression on \pythia{} and $0.010$ on GPT-2-small. The state at the last
-subject token, where attention is known to look in this task \citep{geva2023dissecting}, adds $0.055$ at $\ell{=}17$ and nothing overall ($+0.001$ and $-0.001$). What attention brings in is mostly out of reach for all the regressions of this paper.
+subject token, where attention is known to look in this task \citep{geva2023dissecting}, adds (no rule was set for this comparison) $0.055$ at $\ell{=}17$ and nothing overall ($+0.001$ and $-0.001$). What attention brings in is mostly out of reach for all the regressions of this paper.
 
 \paragraph{What the codes of earlier layers add.} What an earlier layer wrote at the query token reaches block $\ell$ there only as part of the sum $\vl$. Its codes can still help where the codes of
 $\vl$ leave something out. They do help. All earlier layers' codes together raise a regression on the layer's own MLSAE codes by $+0.033$ \CI{$+0.029$}{$+0.038$}. But a \emph{second dictionary of the same
@@ -267,7 +267,7 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
 
     None of this is evidence that an update needs earlier layers. Next to $\vl$ itself earlier codes add almost nothing, so they mostly stand in for what the codes of $\vl$ miss
     (\cref{sec:evaluation:ceilings}), and a better description of $\vl$ should do some of the same. A \emph{second dictionary of the layer} is such a description. The one the CLT reads is public. We trained the second one on the prompts of our task, without the test prompts (\cref{app:reference}), so it differs from the first in training data as well as
-    in kind. When the CLT and the per-layer decoder of its size both read the two dictionaries, the CLT's lead falls to $+0.004$ and $+0.007$, which is 22\% \CI{13}{28} and 48\% \CI{32}{65} of what it was (recorded split, one fit per arm, answers resampled). It stays above zero on both models. On GPT-2-small the interval leaves open whether more or less than half is gone.
+    in kind. When the CLT and the per-layer decoder of its size both read the two dictionaries, the CLT's lead falls to $+0.004$ and $+0.007$, which is 22\% \CI{13}{28} and 48\% \CI{32}{65} of what it was (recorded split, one fit per arm, answers resampled; the intervals were added after a review). It stays above zero on both models. On GPT-2-small the interval leaves open whether more or less than half is gone.
 
     Which addition is worth more to a decoder, the second dictionary or the earlier layers? That depends on which dictionary comes second (\cref{tab:cltsize}). With the public one first, the second dictionary recovers 133\% of the CLT's lead on the primary model and 62\% on GPT-2-small (151\% and 74\% on a second split). With the roles exchanged the shares are 98\% and 237\%. We therefore do not credit the difference between 133\% and 62\% to the models. In three of the four cases the second dictionary is worth as much as the earlier layers or more.
 

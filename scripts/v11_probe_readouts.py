@@ -4,9 +4,10 @@
 The recorded probes (``v11_probe_causal.py``) saved for every test prompt whether the answer and
 the relation class were right, but not whether the answer was among the five most likely, nor how
 well the model's confidence was read. This repeats them at mid-depth for the arms on depth-causal
-codes and saves both. The recorded values must repeat. Where the logistic solver stops depends on
-the number of threads, which turns up to four of the 311 test prompts at one layer, so this runs on
-one thread and compares accuracies within that. Rows: ``runs/v11-length-checks/memo.md``.
+codes and saves both. Those must repeat the recorded values. Where the logistic solver stops
+depends on the number of threads, which turns up to four top-1 predictions of 311 at a layer, so
+this runs on one thread, and how far the top-1 accuracy is off is recorded but no condition: the
+paper takes it from the recorded run. Rows: ``runs/v11-length-checks/memo.md``.
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
 
     kept = {f"{q}_{a}": np.zeros((len(test), len(args.layers)))
             for q in (*FIELDS, "confidence_res") for a in ARMS}
-    total, off = None, {"r2": 0.0, "layer": 0.0, "mean": 0.0}
+    total, r2_off = None, 0.0
     for i, layer in enumerate(args.layers):
         for a, feat in x.items():
             z = feat[:, layer]
@@ -80,23 +81,23 @@ def main(argv: list[str] | None = None) -> int:
                 res, total, _ = probe(_ridge, "confidence", alpha_grid=old["alpha_grid"])
             for q, v in (("top1", one), ("top5", five), ("relation", rel)):
                 kept[f"{q}_{a}"][:, i] = v
-                off["layer"] = max(off["layer"], abs(v.mean() - old[FIELDS[q]][a][layer]))
             kept[f"confidence_res_{a}"][:, i] = res
-            off["r2"] = max(off["r2"], abs(1 - res.sum() / total.sum()
-                                           - old["conf_logit_r2"][a][layer]))
-        run.log(f"  layer {layer}: recorded values repeat to {off['layer']:.1e} in accuracy and "
-                f"{off['r2']:.1e} in R2")
-    off["mean"] = max(abs(kept[f"{q}_{a}"].mean() - np.mean([old[f][a][k] for k in args.layers]))
-                      for q, f in FIELDS.items() for a in ARMS)
-    run.log(f"mean over the layers: accuracies repeat to {off['mean']:.1e}")
-    if (off["r2"] > args.tol_r2 or off["layer"] > args.tol_layer
-            or off["mean"] > args.tol_mean):
+            r2_off = max(r2_off, abs(1 - res.sum() / total.sum() - old["conf_logit_r2"][a][layer]))
+        run.log(f"  layer {layer} done")
+    off = {}
+    for q, f in FIELDS.items():
+        d = np.array([kept[f"{q}_{a}"].mean(0) - [old[f][a][k] for k in args.layers]
+                      for a in ARMS])
+        off[q] = {"layer": float(abs(d).max()), "mean": float(abs(d.mean(1)).max())}
+    run.log(f"recorded values repeat to {r2_off:.1e} in R2; accuracies: {off}")
+    if r2_off > args.tol_r2 or any(off[q]["layer"] > args.tol_layer or off[q]["mean"]
+                                   > args.tol_mean for q in ("top5", "relation")):
         raise SystemExit("the recorded probes do not repeat")
     np.savez_compressed(run.path("tables/readouts.npz"), test_idx=test, layers=args.layers,
                         confidence_tot=total, answers=y["object"][test].astype(str), **kept)
     run.save_json("tables/readouts.json", {
         "layers": args.layers, "n_test": len(test),
-        "largest_difference": {k: float(v) for k, v in off.items()},
+        "largest_difference": off | {"confidence": float(r2_off)},
         "mean": {k: float(v.mean()) for k, v in kept.items() if "confidence" not in k}
         | {f"confidence_{a}": float(1 - kept[f"confidence_res_{a}"].sum()
                                     / (len(args.layers) * total.sum())) for a in ARMS}})

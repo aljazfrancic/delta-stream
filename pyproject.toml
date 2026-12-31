@@ -27,7 +27,7 @@ dependencies = [
     # transformer-lens 2.x uses transformers.TRANSFORMERS_CACHE, removed in
     # transformers 5.0 — hold transformers on the 4.x line. (Also blocks the
     # transformers>=5 advisories — accepted, unused paths; see SECURITY.md.)
-    "transformers>=4.44,<6",
+    "transformers>=4.44,<5",
     "datasets~=3.2",         # CounterFact / Pararel / T-REx loading
     "numpy~=2.1",
     "scipy~=1.14",
@@ -37,7 +37,7 @@ dependencies = [
     "safetensors~=0.4",      # alternative activation storage
     "matplotlib~=3.9",
     "pandas~=2.2",           # filtered_triples.parquet, result tables
-    "pyarrow>=23,<27",         # parquet engine for pandas
+    "pyarrow>=26.0.1,<27",   # parquet engine for pandas (floor = Brotli fix, SECURITY.md)
     "pyyaml~=6.0",           # run configs
     "tqdm~=4.66",
 ]

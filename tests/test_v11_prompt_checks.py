@@ -103,14 +103,20 @@ def test_groups_summary():
         p |= {f"{a}_drop": np.full(n, 0.2 if a.startswith("mass") else 0.1),
               f"{a}_own": np.full(n, 3.0 if a.startswith("mass") else 1.0),
               f"{a}_other": np.full(n, 0.5), f"{a}_length": np.full(n, 2.0)}
-    got = script("v11_prompt_summary").groups(
-        pd.DataFrame(p), {"sizes": [10, 100], "size": 100, "largest_difference": {}}, who)
+    p["cofiring_own"][:10] = 3.5                                     # the first candidate's prompts
+    meta = {"sizes": [10, 100], "size": 100, "largest_difference": {},
+            "candidates": [{"feature": 7, "prompts": [*range(10)]},
+                           {"feature": 8, "prompts": [*range(5, 15)]}]}
+    got = script("v11_prompt_summary").groups(pd.DataFrame(p), meta, who)
     assert got["first_size"] == 100
     assert got["isotropic_over_cofiring"] == pytest.approx(0.8, abs=0.02)
     iso = got["cofiring_minus"]["isotropic"]
     assert (iso[10]["side"], iso[100]["side"]) == ("below", "above")
     assert got["same_activation_minus_cofiring"]["shortened"]["drop"]["value"] == pytest.approx(0.1)
-    assert got["same_activation_minus_cofiring"]["as drawn"]["specificity"]["value"] == 2.0
+    assert got["same_activation_minus_cofiring"]["as drawn"]["specificity"]["value"] == (
+        pytest.approx(2.0 - 2.5 * 10 / 90))
+    assert {k: c["cofiring"] for k, c in got["specificity_by_candidate"].items()} == {
+        "7": 3.0, "8": 1.75}
     assert got["share_of_difference_left"]["shortened"] == pytest.approx(1.0)
 
 

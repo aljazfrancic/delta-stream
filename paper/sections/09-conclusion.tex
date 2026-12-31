@@ -3,8 +3,7 @@
 
 We pre-registered two hypotheses about how residual-stream updates travel
 through transformer depth. The first held and the second failed, and neither outcome turned out to say much about travel. Updates are predictable from earlier updates, but most of
-the predictability is common to the prompts of a template and present in an untrained network, and much of what is left is common to
-the prompts with one answer. Kernels do not transfer
+the predictability is common to the prompts of a template and present in an untrained network, and what is left within templates gives no clear sign of learning. Kernels do not transfer
 along depth, in untrained networks either. At the operating point, the state-space model this led to reconstructs updates better than a per-layer decoder of its own
 rank because it has more output dimensions, under a score that hardly responds to a planted cross-layer signal. A free decoder for every layer pair beats a per-layer one of the same size on frozen codes. Much of that lead goes when both also read a second dictionary of the same layer, and next to the layer's own input the codes of earlier layers add little. Layers do pass things on, and for a write at the query token of a trained network the direct effect is mostly a matter of how much the two layers write. That can be read off the stored updates, and it follows these effects more closely than any score does. Beyond it and the distance between the layers no score told us anything about them that we could detect, and only the 24-layer model has enough pairs of layers to ask. For writes at all tokens size is a rougher guide, and what the scores know beyond it is open. No single feature's contribution to the updates reaches the registered threshold. Large enough groups of features do reach it, and a random direction of the same length comes close or reaches it too.
 

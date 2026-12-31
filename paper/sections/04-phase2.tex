@@ -32,29 +32,20 @@ kernels would take (the metric's ceiling is 2, at $W_a = -W_b$);
 average 57--62$^\circ$, which is the chance level and not a sign of shared
 structure: two random 256-dimensional subspaces of $\mathbb{R}^{1024}$ average
 ${\approx}63^\circ$, not 90$^\circ$ (their mean squared cosine is
-$r/D = 1/4$), so one pair sits at chance, one two degrees inside it and the
-closest six degrees inside, and kernels fit to the same anisotropic targets
-would overlap by chance more than isotropic subspaces do, if anything --- the
-angles say what the Frobenius distance says; and a \emph{bootstrap} within bands puts the between-band
+$r/D = 1/4$), so one pair sits at chance and the closest six degrees inside it; and a \emph{bootstrap} within bands puts the between-band
 distance (1.39--1.42) far outside sampling spread: a kernel refit to
 a resample of its \emph{own} band's examples lies 0.53, 0.58 and 0.67 from the
 original fit at the 95th percentile (early, middle, late). Our criterion was that two bands are separated if their
-distance exceeds the sum of their two values, and all three pairs meet it. There is \emph{no sign of a phase boundary}, but this
-test could hardly show one: all three pairwise distances sit at the value
-unrelated kernels take, so the distance is saturated and cannot rank
-adjacent bands against distant ones. We read the result as depth dependence
-throughout the stack, not segmentation, and claim nothing about how gradually
-the kernel changes.
+distance exceeds the sum of their two values, and all three pairs meet it. Whether the kernel changes gradually or at a boundary this test cannot show: all three distances sit at the value that
+unrelated kernels take. We claim neither.
 
 What these comparisons reject is the \emph{transfer} of a kernel from one
 part of the stack to another. That is narrower than ``a shared kernel fits
 badly'', so we measured the second as well (post hoc; \cref{app:confounds}). One AR(5) kernel
 fit to all nineteen scorable depths at once keeps 77\%, 74\% and 96\% of the held-out $\Rsq$
 that the early, middle and late bands' own kernels reach on their bands
-($0.57 / 0.43 / 0.64$ against $0.74 / 0.58 / 0.67$ at rank 256), and 89\%, 88\% and 96\% at full rank. So one kernel for all depths is worse than a kernel per band, and far from useless.
-The two results do not conflict: a kernel is pinned down only on the
-inputs it was fit to, so one fit on a single band extrapolates badly to the
-others, while one fit on all of them need not. Much of what the pooled kernel keeps is common to a template.
+($0.57 / 0.43 / 0.64$ against $0.74 / 0.58 / 0.67$ at rank 256), and 89\%, 88\% and 96\% at full rank. Of what a kernel for every depth reaches it keeps 87\%, 82\% and 87\%, and with one lag 62\%, 61\% and 73\% (\cref{app:kernels}). So one kernel for all depths is worse than one per band or per depth, and far from useless on raw updates. The two results do not conflict: a kernel is pinned down only on the
+inputs it was fit to, and one fit on all bands has seen them all. Much of what the pooled kernel keeps is common to a template.
 With template means removed it keeps 19\% and 16\% of the early and middle
 bands' own $\Rsq$, and 99\% of the late band's, and every cross-band cell stays negative ($-0.09$ to $-1.04$). H2's failure is
 therefore not a template effect. For following individual examples through depth, one kernel does not serve the first
@@ -64,21 +55,16 @@ two thirds of the stack.
 positive: $+0.11$ to $+0.73$ on \pythia{} data and $+0.53$ to $+1.00$ on GPT-2-small data. So the test finds a shared kernel when there is one. Untrained networks
 do not have one either. On two random initialisations of \pythia{} and one of GPT-2-small every off-diagonal is negative ($-0.47$ to $-0.84$; \cref{fig:h2}, middle).
 Their layers are independent random draws, and nothing makes one resemble the next. \textbf{The failure of H2 is therefore the default for a stack of separate
-layers, and not a finding about training or about how a network computes recall.} Training makes it worse, with cells down to $-1.89$ on \pythia{} and $-2.83$ on
-GPT-2-small, and we claim no more than that.
+layers, and not a finding about training or about how a network computes recall.} The lowest cells of the trained networks are lower ($-1.89$ and $-2.83$), and we claim no more than that.
 
 Three caveats travel with this result. The cap makes it a short-horizon
 test, and stationarity at longer lags is untested --- the protocol deferred
 it to a recheck on the fitted generative model that it defines only for the
 shared-kernel branch, so after the routing below that recheck did not run.
 AR-on-$\Delta$ stationarity is a proxy for H2's generative (MA) form. The
-protocol took its failure as decisive in the rejecting direction, on the
-argument that a stationary MA kernel implies a stationary best AR
-approximation; that implication needs the sources' own statistics to be the
-same at every depth, which per-layer dictionaries of different widths give
-no reason to assume. For per-layer dictionaries the generative form is not even well posed, because
-$W_k$ would have to map features of unrelated dictionaries in the same way at every depth, and
-nothing aligns those dictionaries. We did not test it. Where this paper says that H2 fails, it means the autoregressive form. And the share of the predictability that lies along the
+protocol took its failure as decisive for that form too, but that step needs sources with the same statistics at every depth, which per-layer dictionaries give
+no reason to assume. With such dictionaries $W_k$ would even
+have to map unrelated features in the same way at every depth. We did not test the generative form. Where this paper says that H2 fails, it means the autoregressive form. And the share of the predictability that lies along the
 persistent directions (\cref{sec:phase1:pressure}) is not removed here; the
 attention and MLP writes, which carry no $\pm\vl$ term
 (\cref{sec:phase1:sublayer}), fail the same test in every off-diagonal cell
@@ -172,7 +158,7 @@ orthogonality, and mean principal angles of 57--60$^\circ$, three to six degrees
 inside the chance level of
 \cref{sec:phase2:stationarity}.
 
-Two controls soften this (post hoc, \cref{app:alignment}). With template means removed at every position, eight of the twelve transfers stay negative, and the other four, all among the last three positions, keep 13--24\% of the position's own $\Rsq$. On an untrained copy most transfers fail as well, though by less: six of the nine that can be scored are negative, and the other three keep at most 23\%. So a kernel hardly carries over to another position, and a network need not be trained for that. The Phase-1/2 characterisation is therefore scoped to
+Three controls qualify this (post hoc, \cref{app:alignment}). With template means removed at every position, eight of the twelve transfers stay negative, and the other four, all among the last three positions, keep 13--24\% of the position's own $\Rsq$. With a kernel per depth the counts are the same, and no transfer keeps more than 15\%, or 21\% within templates. On an untrained copy the failure is milder: with one kernel for all depths six of the nine transfers that can be scored are negative and the others keep at most 23\%, and with a kernel per depth two of twelve are negative and the others keep up to 48\%. The Phase-1/2 characterisation is therefore scoped to
 \emph{context-aggregated factual recall at the query position}; Phase 3 fits
 there, and every claim in this paper inherits that scope.
 
@@ -185,11 +171,10 @@ largest cell $+0.12$; \cref{fig:crossclass}, left). That looks like \emph{circui
 class, leaving all operators as they are, and the cross-class mean is $+0.392$, 45\% of the within-class value (\cref{fig:crossclass}, right). Nor is what transfers about features: with the latents' decoders shuffled it is $+0.387$.
 
 A post-hoc check on the AR(1) kernel separates class from template (\cref{app:confounds}). It is scored on half of a class's
-templates, with intercepts refit there. Fit on prompts from the class at large it reaches $0.46$; on the same number of prompts from the
-class's \emph{other} templates, $0.18$; from another class, $-0.36$. So a kernel does not carry over to another class, and
-it loses 60\% of its score inside its own class when the templates change. The loss is uneven: for \emph{language} nothing is left
-($-0.14$), for \emph{geography} and \emph{organization} $0.33$ and $0.35$ remain. So we can say that kernels depend on the
-prompts they were fit on, and not that a class, or a circuit, has its own. With one gain per layer refit as well, the three numbers are $0.46$, $0.28$ and $0.05$, which looks more like a kernel per class.
+templates, with intercepts refit there. Fit on prompts from the class at large, one kernel for all depths reaches $0.46$; on the same number of prompts from the
+class's \emph{other} templates, $0.18$; from another class, $-0.36$. With a kernel per depth the numbers are $0.78$, $0.49$ and $-0.16$ (\cref{app:kernels}). With either estimator a kernel does not carry over to another class, and
+it loses part of its score inside its own class when the templates change, nearly all of it for \emph{language} ($-0.14$ and $0.12$ are left). Our rule for a kernel per class asked that half of the score survive that change. A kernel per depth meets it and a single one does not, so we say only that kernels depend on the
+prompts they were fit on.
 
 \begin{figure}[t]
   \centering
@@ -268,10 +253,7 @@ effective order is low ($\kstar$ median 2). The raw generic AR level (0.935)
 is \emph{higher} than factual (0.650), and \cref{sec:phase1:pressure} is the
 reason that must not be read as ``more computation'': T5 shows the generic
 level is $\approx 0.94$ persistent $+\;{\approx}0$ complement, and at a common
-lag order the persistence-stripped generic structure (0.07) is about six
-times \emph{weaker} than factual (0.44) within the stripped complement, and
-$0.003$ against $0.25$ as a share of total update variance
-(\cref{tab:commondepth}). Generic windows share no template either, and most of the
+lag order the persistence-stripped generic structure is much \emph{weaker} than the factual one, 0.07 against 0.44 with one kernel for all depths and 0.19 against 0.83 with one per depth. So it is on the untrained copy ($0.06$ against $0.50$, and $0.38$ against $0.79$; \cref{tab:commondepth}). Generic windows share no template, and most of the
 factual level is what templates share (\cref{sec:phase1:template}), which fits the difference. So what generalises is H1's
 binary claim --- there is cross-layer structure above the null in the updates of generic text too --- and emphatically not its
 magnitude, which on generic text is almost entirely drift along persistent

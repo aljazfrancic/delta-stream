@@ -120,18 +120,15 @@ operating point in \cref{app:operating}:
 \subsection{Pre-registered sanity checks}
 \label{sec:decomposition:sanity}
 
-All mandatory checks pass on the uncorrected primary fit, where they were run: no collapse to the bias
-solution (operator norms 252 vs bias norm 11; codes active on
-2.5\% of alive latents on the train fit --- held-out
-re-inference at the knee runs denser, 4.2\% (5.2\% on the corrected
-fit, \cref{sec:evaluation:gate3}), and source-SAE $L_0$s are quoted as
-per-token counts);
-per-example reconstruction spot-check median $\Rsq = 0.98$; top-20 features have
-mean relation-class purity 0.83 with human-legible themes (e.g.\ an
-``employed-by/manufactured-by $\to$ company'' feature at layer 9, a
-``premiered-on $\to$ TV network'' feature at layer 1, a ``European place
-$\to$ Europe'' feature at layer 22); dataset stability across disjoint halves
-top-100 Jaccard 0.89. The stability of per-feature write \emph{directions}
+All mandatory checks pass on the uncorrected primary fit, where they were run. The fit does not collapse onto its bias
+(operator norms 252 against a bias norm of 11, and 312 against 67 on the corrected fit). Codes are active on
+2.5\% of alive latents on the training fit, and held-out
+re-inference at the knee runs denser, at 4.2\% (5.2\% on the corrected
+fit, \cref{sec:evaluation:gate3}); source-SAE $L_0$s are quoted as
+per-token counts. The median $\Rsq$ of ten spot-checked prompts is $0.98$.
+Two more checks passed and say little, as descriptive numbers added after a review show. The 20 heaviest features have a mean relation-class purity of $0.83$, but 400 latents drawn at random from the corrected fit
+have $0.87$, and its 20 heaviest $0.81$. The 100 heaviest features agree between two halves of the prompts (Jaccard $0.89$), but so do those of the dictionary's codes with no SSM fitted ($0.87$). Both checks used the ranking that \cref{app:ssm:stability} corrects.
+The stability of per-feature write \emph{directions}
 across refits of the SSM from different initialisations failed its
 pre-registered bar on the TopK source (0.45 < 0.7) --- recorded at Gate 3 as
 a limitation, and taken up in \cref{sec:evaluation:stability}.

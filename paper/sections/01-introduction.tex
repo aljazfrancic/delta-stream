@@ -59,11 +59,10 @@ about that regime.
 
 H1 passes both of its pre-registered nulls on the primary model and the
 scrambled one on five more (\cref{sec:phase1}). Untrained networks clear the scrambled null as well, so clearing it says that this is a stack of residual blocks, and nothing about what it learned. Most of
-the headline $\Rsq$ of $0.65$ is common to
+the score is common to
 the prompts of a template: replace every depth of an example by a different prompt of the same template, and
-AR(1) keeps 92\% of its $\Rsq$ on the primary model, and 54--93\% over five trained models. What is
-left within templates is two to three times as strong in trained networks as in untrained ones on both families
-we checked, relative to the variance there. As a share of all update variance the difference stays on \pythia{} and nearly vanishes on GPT-2-small.
+the registered AR(1), with one kernel for all depths, keeps 92\% of its $\Rsq$ on the primary model and 54--93\% over five trained ones. With a kernel for every depth it keeps 75\% and 54--89\%.
+What is left within templates looks two to three times as strong in trained networks as in untrained ones, but only while one kernel serves all depths, and such a score also says how alike the layers are. With a kernel per depth the untrained networks reach three quarters or more of it, and as a share of all variance about as much as the trained ones or more. We call no part of H1 learned.
 
 H2 fails in the form we could test (\cref{sec:phase2}): a kernel fit on one third of the depth axis predicts another third's updates \emph{worse
 than that band's own mean}, at every rank, and still does when what templates share is
@@ -107,7 +106,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
     \toprule
     Score & It suggests that & Control & What is left \\
     \midrule
-    Updates are predictable from earlier ones, $\Rsq = 0.65$ (H1, \cref{sec:phase1}) & updates carry information forward & other prompts of the same template at every depth; untrained networks & 92\% is kept without following any prompt; the rest is two to three times as strong as in untrained networks, relative to the variance there \\
+    Updates are predictable from earlier ones, $\Rsq = 0.65$ (H1, \cref{sec:phase1}) & updates carry information forward & other prompts of the same template at every depth; untrained networks; a kernel for every depth & 92\% is kept without following any prompt, or 75\% with a kernel per depth; no clear sign that the rest is learned \\
     \addlinespace
     One kernel does not serve all depths (H2, \cref{sec:phase2}) & layers learn to do different things & untrained networks; data with one planted kernel & what separately drawn layers do by default \\
     \addlinespace

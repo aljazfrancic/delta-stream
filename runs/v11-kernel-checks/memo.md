@@ -111,3 +111,5 @@ Runs `2026-12-31-v11r-*` (started on 2026-12-31, the last ones finished after mi
 - The class row of the layer estimator is "class-specific" by the rule, but other templates of the same class also cost it more than a third of the score.
 - The rotation needs the right prompt within templates. That is 0.25 out of the target's own 0.38 in one direction and a negative score in the other, so it is no evidence of a shared kernel either.
 - The layer estimator has 23 kernels and the shared one has one. The nulls and the held-out choice rule out that the difference is fitted noise. They do not make the two scores comparable as amounts of structure.
+
+**Correction, 2027-01-01.** The fourth point just above misreads the transfer table. Its values are shares of the target's own R², so 0.25 means a quarter of the trained network's own within-template score, and −0.14 a score below zero on the untrained one. The rows and the conclusion do not change.

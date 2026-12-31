@@ -109,9 +109,8 @@ pairs ($\ell \in \{6$--$9, 12, 14\}$, where its per-layer $\Rsq$ is positive)
 and the ridge at the other eighteen, whose catastrophic lens failures
 dominate the average. The pre-registered gate is the layer-averaged
 contrast, and it passes
-with a wide margin --- the cheap
-diagnostic separates cleanly from calibrated per-layer refinement --- so the
-AR programme is justified. A shrinkage-CCA backstop (protocol Step 4) finds
+with a wide margin. That says little: the lens-implied update was never fit to $\Dl$ and scores below the
+per-layer mean, so any fit better than the mean would have passed. A shrinkage-CCA backstop (protocol Step 4) finds
 held-out leading canonical correlations $\approx 0.9997$ at every layer,
 collapsing to $\approx 0$ under the scrambled null; we flag immediately that
 this near-1 is largely the definitional $-\vl \subset \Dl$ term amplified by
@@ -154,16 +153,14 @@ peaks at \textbf{0.65} at $k=20$, rank 128 (\cref{fig:h1-ar}).
 A pooled AR($k$) fit can only score target depths $\ell \ge k$, so the
 evaluation set \emph{shrinks with $k$}: at $L=24$, the $k{=}1$ fit averages
 over 23 depths and the $k{=}20$ fit over the four deepest updates
-($\ell = 20$--23), which happen to be the most predictable. The rise from
+($\ell = 20$--23), which one kernel serves better than it serves the whole stack. The rise from
 $\Rsq = 0.52$ ($k{=}1$) to $0.65$ ($k{=}20$) is therefore \emph{not} evidence
 that long lags buy reconstruction. Holding the depth set fixed at
 $\ell \in [20,23]$ and re-sweeping $k$ reverses it: AR(1) is the \emph{best}
 fit there ($\Rsq = 0.684$), and every longer lag order is worse ($0.647$ to
-$0.655$; $k{=}20$ gives $0.650$). The confounded sweep gains $+0.129$ from
-$k{=}1$ to $k{=}20$; the depth-controlled one \emph{loses} $0.034$. This
+$0.655$; $k{=}20$ gives $0.650$). This
 agrees with the per-depth sweeps of \cref{sec:phase2:kstar} (lags $\ge 2$ add
-a median $+0.018$ at a single depth) and it makes the ``statistically deep,
-reconstruction-shallow'' reading stronger, not weaker. We keep the
+a median $+0.018$ at a single depth). We keep the
 pre-registered ``best-$(k,\text{rank})$'' headline for continuity with the
 frozen protocol, but from here on we say which depth set a number is scored
 on, and the $\kstar$ verdict rests on the per-depth fits alone.
@@ -200,23 +197,17 @@ stack from what all prompts of its template have in common (\cref{sec:phase1:tem
 
 \paragraph{Null 2 --- context perturbation (pre-registered, the critical
 control).}
-Each prompt is wrapped in a fixed six-token neutral preamble; the perturbed
-variant replaces the preamble's content words with random function words at
-identical absolute positions. On the 863/1000 sampled examples where the
-wrapped baseline still recovers the answer, the AR fit barely moves
-($k{=}20$: 0.639 wrapped $\to$ 0.696 perturbed; $k{=}1$, the whole-stack fit,
-dips slightly: 0.515 $\to$ 0.496) and the Granger heatmaps correlate at
-\textbf{0.964} (112/112 $\to$ 109/112 significant). The dependence at the query token
-does not need the original context words.
+Every prompt gets a neutral preamble of six tokens in front, the same for all prompts. In the perturbed variant the content words of
+the preamble are random function words at identical absolute positions, drawn anew for each prompt. The prompt's own words are the same in both. On the 863/1000 sampled examples where the
+wrapped baseline still recovers the answer, the AR score goes from 0.515 to 0.496 at $k{=}1$ (from 0.857 to 0.815 with a kernel per depth; \cref{app:kernels}) and from 0.639 to 0.696 at $k{=}20$.
+The Granger heatmaps correlate at
+\textbf{0.964} (112/112 $\to$ 109/112 significant), and every one of the 112 F statistics falls, by 19\% in the median. The dependence
+does not hinge on which neutral words precede the prompt.
 
 That is all this control shows. The correlation of the heatmaps has no scale of its own, and when we
 gave it one, post hoc, it lost its force: on the same prompts the map of the
 trained network correlates at $0.964$ and $0.956$ with those of two \emph{untrained} ones (\cref{app:confounds}). A map that random weights
-reproduce as well as a changed context does says nothing about the context.
-And the $k{=}20$ level \emph{rises} under perturbation, which on this store is the signature of
-persistence. Less informative context makes the stream drift more
-smoothly, and generic text scores \emph{higher} raw ($0.935$) with a complement share of
-${\approx}0$ (\cref{sec:phase1:pressure}). Null~2 passed its pre-registered criterion; it is not
+reproduce as well as a changed context does says nothing about the context. Why the level \emph{rises} at $k{=}20$ we did not measure. Null~2 passed its pre-registered criterion; it is not
 evidence that the dynamics belong to subject--relation processing.
 
 \begin{figure}[t]
@@ -267,17 +258,13 @@ $+\;0.13$ complement}; within the persistent subspace the updates are highly
 predictable ($\Rsq_{\parallel} = 0.90$--$0.95$ over the $m$ sweep), which is
 the drift made explicit (\cref{fig:t5}). The four deepest
 updates are where the stream drifts most, so this is the persistent share at
-its largest; repeating the decomposition on the whole-stack $k{=}1$ fit gives
-$0.52 = 0.27$ persistent $+\;0.25$ complement (\cref{tab:commondepth}). The
-persistent share is the clear majority on the headline fit; on the whole
-stack it is a bare majority ($0.272$ vs $0.248$, a margin that carries no
-interval), which we round to ``roughly half''. We quote both because the
-pre-registered headline is the four-depth number. The split is exact at every
-$m$, but where it falls depends on $m$: on the whole-stack fit the
-persistent part is $0.02$, $0.11$, $0.20$ and $0.27$ of the $0.52$ at
+its largest. On the whole stack, at $k{=}1$, the split is
+$0.52 = 0.27$ persistent $+\;0.25$ complement, and with a kernel for every depth (T4 below) it is $0.87 = 0.36 + 0.51$ (\cref{tab:commondepth}).
+We quote the four-depth numbers because they belong to the
+pre-registered headline. Where the split falls depends on $m$: on the whole-stack fit the
+persistent part is $0.02$, $0.11$, $0.20$ and $0.27$ at
 $m = 1, 5, 20, 50$. We quote $m{=}50$, the largest subspace swept (87\% of
-state variance), so these are the largest persistent shares the sweep
-gives.
+state variance).
 
 \paragraph{T1 --- persistence-stripped refit.}
 Projecting out the top-$m$ principal directions of the \emph{states} and
@@ -285,61 +272,37 @@ refitting: removing the single top direction (32\% of state variance) costs
 only $0.650 \to 0.637$ on the max-over-$k$ sweep ($0.521 \to 0.514$ at
 $k{=}1$, the curve of \cref{fig:t1}); removing the top 50 (87\% of state
 variance) still
-leaves \textbf{$\Rsq = 0.436$}, roughly $4000\times$ this sweep's own scramble
-floor (${\sim}1\times10^{-4}$ on the primary factual store; the floor is
-store-dependent, and \cref{tab:commondepth} reports the largest we saw,
-$7\times10^{-3}$ on GPT-2)
-(\cref{fig:t1}). Three things separate T1's $0.436$ from T5's complement
-share, and the largest is the denominator. T1's $\Rsq$ is relative to the
-variance of the \emph{stripped} updates, T5's shares to the total: at
-$k{=}1$ and $m{=}50$ the complement holds 61\% of the update variance, so
+leaves \textbf{$\Rsq = 0.436$}, against at most $7\times10^{-3}$ for a scrambled null on any store
+(\cref{fig:t1}). T1's $\Rsq$ is relative to the
+variance of the \emph{stripped} updates, 61\% of the whole at $m{=}50$, and T5's shares to the total, so
 T5's whole-stack complement share of $0.248$ is an $\Rsq$ of $0.407$ within the
-complement. Re-optimising the kernel there, which T1 does and T5 does not,
-lifts that to $0.436$. And since each point of the original sweep is a max
-over $k$, stripping flips the selected order from $k{=}20$ to $k{=}1$, i.e.\
-onto the 23-depth evaluation set. \Cref{app:stats} therefore repeats the whole
-$m$ sweep at fixed $k{=}1$ for every store used below, and all
+complement. Refitting the kernel there lifts it to $0.436$. Stripping also flips the best order of the sweep from $k{=}20$ to $k{=}1$, i.e.\
+onto another set of depths. \Cref{app:stats} therefore repeats the
+$m$ sweep at fixed $k{=}1$ for every store, and all
 trained-vs-untrained and factual-vs-generic contrasts we quote are taken from
-that like-for-like table.
+that table.
 
 \paragraph{T2 and T3 --- two checks that pass by construction.} A random walk with independent steps matched to each $\Dl$'s mean and covariance scores $\Rsq = 0.0000$, so persistence of the state does not by itself make consecutive updates
 predictable. And restricted to lags $\ge 2$, which share no term with $\Dl$, all 89 Granger cells stay significant, against none under the scrambled null. The dependence is not confined to the mechanical overlap (\cref{app:t2t3}).
 
 \paragraph{T4 --- untrained-network control (deflationary).}
-Running the identical battery on a \emph{randomly initialised} \pythia{}
-(same prompts, same pipeline), at a common $k{=}1$ so that trained and
-untrained are scored on the same 23 depths: the persistence-stripped ($m{=}50$)
+We ran the same battery on a \emph{randomly initialised} \pythia{}
+(same prompts, same pipeline), at a common $k{=}1$ so that both
+networks are scored on the same 23 depths. With the 50 directions removed the
 AR $\Rsq$ is \textbf{0.503 (untrained) vs 0.436 (trained)} on factual prompts
-($0.518$ at a second initialisation),
-and the untrained network passes every other
+($0.518$ at a second initialisation), and the untrained network passes every other
 control --- scramble $\approx 0$, surrogate $\approx 0$, lag$\ge$2 Granger
-89/89 --- exactly like the trained one. On the primary model, therefore, \textbf{the complement-share AR-on-$\Delta$
-structure is substantially architectural} --- a property of the residual stack with
-per-layer nonlinear
-maps and LayerNorm, not of the learned weights. The comparison is one of levels. Whether
-the two networks also share a \emph{kernel} is harder to say. Fit on one and
+89/89 --- exactly like the trained one.
+
+That the untrained network is ahead means little. One kernel for all depths scores how predictable an update is, and also how alike the maps of the layers are, and the layers of an untrained network are independent draws. With a kernel for every depth, its penalty and rank chosen on training prompts (post hoc, \cref{app:kernels}), the trained networks are ahead: \pythia{} with $0.830$ against $0.794$ and $0.800$, and with $0.865$ against $0.814$ and $0.821$ when nothing is removed; GPT-2-small with $0.739$ against $0.652$, and $0.857$ against $0.671$. As a share of all update variance the part outside the 50 directions is smaller in the trained networks, with either estimator (\cref{tab:commondepth}), because these directions hold 39\% of the update variance of the trained \pythia{} and 15\% of that of its copies.
+\textbf{So untrained networks reach most of this level, and which network has more of it depends on the estimator and the scale.} What differs in the same way everywhere is the part along the persistent directions: $0.27$ of all variance on the trained \pythia{} against $0.12$ on the untrained copies, and $0.49$ against $0.05$ on GPT-2-small ($0.36$ against $0.14$, and $0.56$ against $0.09$, with a kernel per depth).
+
+Whether trained and untrained networks share a \emph{kernel} we cannot say. Fit on one and
 scored on the other, the kernel fails ($\Rsq = -0.09$ and $-0.14$, against
 $0.44$ and $0.50$ within network; \cref{app:checks}), but so does the kernel of
 one untrained network on another that differs only in its random draw
-($-0.10$ both ways; \cref{app:protocol}). Two networks share no residual basis,
-so a direct transfer cannot tell different dynamics from different
-coordinates. After rotating one network's updates onto the other's, the kernel
-keeps $0.87$ of the target's own $\Rsq$ between the two untrained networks and
-$0.62$--$0.69$ between trained and untrained (a rotation fit on mispaired
-prompts: $0.09$--$0.21$). This points to dynamics that are largely shared up to a change of basis.
-What training \emph{does}
-change is the persistent/drift component (raw $\Rsq$ 0.543$\to$0.521 factual,
-where the persistent share rises 0.12$\to$0.27; 0.063$\to$0.882 generic,
-almost all of it persistent).
-
-\textbf{On GPT-2-small the answer depends on the scale.} Compared at the same
-$k{=}1$ over the same 11 depths, GPT-2's persistence-stripped $\Rsq$ is
-0.439 trained against 0.233 untrained, relative to the variance the stripping leaves. As a share of total
-update variance the order is the other way round, 0.136 against 0.200, because the 50 directions hold 59\%
-of the trained network's update variance and 12\% of the untrained one's. (On \pythia{} the untrained
-network is ahead on both scales, and \cref{tab:commondepth} carries every number.) So T4 alone cannot say how much of the
-structure on GPT-2-small is learned. Separating templates does better, on both models
-(\cref{sec:phase1:template}).
+($-0.10$ both ways; \cref{app:protocol}), because two networks share no residual basis. Rotating one network's updates onto the other's first brings back
+$0.62$--$0.69$ of the target's own $\Rsq$, which looks like dynamics that are shared up to a change of basis. But a rotation fitted on \emph{other} prompts of the same template does as well (also $0.62$--$0.69$), so what it carries over is the templates. Within templates it takes the right prompts, and even then a kernel keeps a quarter of the score in one direction and none in the other (\cref{app:kernels}).
 
 \subsection{What the prompts of a template share}
 \label{sec:phase1:template}
@@ -350,58 +313,47 @@ least 20 training and 5 test prompts (\cref{tab:templates}). The reading rules w
 
 \paragraph{Most of the AR score is common to a template.} Draw every depth of an
 example from a \emph{different} prompt of the same template, so that no example is followed
-through depth at all. AR(1) keeps 92\% of its $\Rsq$ on the primary model, 93\% on Pythia-70m, 88\% on
-GPT-2-small, 70\% on Qwen2 and 54\% on Pythia-160m, where only six templates qualify. A lookup of the template's mean update, which uses no
-lag, scores $0.708$ on the primary model, above the $0.628$ of AR(1). On three of the five trained models the score is thus \emph{mostly between templates}. The raw levels of
+through depth at all. With one kernel for all depths, as registered, AR(1) then keeps 92\% of its $\Rsq$ on the primary model and 54--93\% over five trained models. With a kernel for every depth it keeps 75\% and 54--89\% (\cref{tab:templates}; the share is lowest on Pythia-160m, where only six templates qualify). A lookup of the template's mean update, which uses no
+lag, scores $0.708$ on the primary model, between the two estimators ($0.628$ and $0.907$). The raw levels of
 \cref{sec:phase1:ar} therefore say mainly that the previous update identifies the template, and that
 the template fixes most of the next update.
 
-\paragraph{The rest is partly learned, on both families.} Take the template means out of the updates and
-refit. AR(1) then reaches $0.376$ on the trained \pythia{} and $0.137$ and $0.129$ on two untrained
-copies, and $0.492$ against $0.181$ on GPT-2-small. With the 50 persistent directions removed as well
-the numbers are $0.298$ against $0.134$ and $0.126$, and $0.349$ against $0.174$. Within templates a trained
-network's updates are two to three times as predictable as an untrained one's, relative to the variance the templates leave, so this part is \emph{partly learned}. T4's verdict is about the other part: an
-untrained \pythia{} keeps its whole score under the derangement. The size of the difference
-depends on the scale, as it did for T4: as shares of total update variance the within-template parts are
-$0.110$ against $0.050$ and $0.044$ on \pythia{}, still more than twice as much, but $0.159$ against $0.132$ on GPT-2-small, which is little more.
+\paragraph{Whether the rest is learned, these scores do not say.} Take the template means out of the updates and
+refit. With one kernel for all depths AR(1) reaches $0.376$ on the trained \pythia{} against $0.137$ and $0.129$ on two untrained
+copies, and $0.492$ against $0.181$ on GPT-2-small, relative to the variance the templates leave. That looks like a part of H1 that training makes two to three times as strong, but it says as much about the kernel. In the trained \pythia{} one kernel serves the late layers, which hold most of this variance: it scores $0.12$ to $0.60$ on the last eight updates and about zero or less on the fifteen before them. The layers of an untrained network were drawn separately, and one kernel cannot serve them, however predictable each of them is.
+With a kernel for every depth the scores are $0.700$ against $0.545$ and $0.534$, and $0.709$ against $0.585$. As shares of all update variance they are $0.205$ against $0.199$ and $0.181$, and $0.228$ against $0.428$. With every layer counted alike they are $0.584$ against $0.540$ and $0.530$, and $0.569$ against $0.587$. So the trained network has anything from a moderate lead to a large deficit. We had asked for a lead in every cell before calling this part learned (\cref{tab:kernels}), and we call no part of H1 learned.
 
-\paragraph{Much of the rest is shared by prompts with the same answer.} Two prompts of one template can also have the same answer.
-Draw every depth from another prompt with the same template \emph{and} the same answer, never the same one at neighbouring depths, and the within-template AR(1) keeps 64\% of its $\Rsq$ on
-\pythia{}, 58\% on GPT-2-small and 54\% on Qwen2 (18, 15 and 52 template--answer cells of at least three training and three test prompts; post hoc, \cref{app:reference}, with the first two values known when the rule was written).
-How much is kept depends on the cells: where they hold at least five prompts, six cells per model, it is 41\% and 23\%.
+\paragraph{On three of five models, prompts with the same answer share part of the rest.} Draw every depth from another prompt with the same template \emph{and} the same answer, never the same one at neighbouring depths. The within-template AR(1) then keeps 64\% of its $\Rsq$ on
+\pythia{}, 58\% on GPT-2-small and 54\% on Qwen2 with one kernel, and 45\%, 53\% and 45\% with a kernel per depth. On Pythia-160m and Pythia-70m it keeps nothing with either (post hoc, \cref{app:reference}). The cells of one template and one answer are few, between 4 and 52, and with cells of at least five prompts \pythia{} and GPT-2-small keep 41\% and 23\%, or 27\% and 26\%.
 
-What follows the individual prompt can also be measured directly, on differences between two prompts of a cell, where everything the cell shares cancels. On \pythia{} the previous update then explains $0.08$ of the within-template variance,
-six times what it explains on the two untrained copies ($0.014$ each). On GPT-2-small it is $0.07$, no more than on its untrained copy ($0.08$). So this part of H1, the one that could be about recalling a fact, is small, and we find it learned on one of two models.
+What follows the individual prompt can also be measured directly, on differences between two prompts of a cell, where everything the cell shares cancels. With one kernel the previous update then explains $0.09$ of the within-template variance on \pythia{} and $0.014$ on both untrained copies, and $0.07$ against $0.08$ on GPT-2-small. With a kernel per depth it is $0.19$ against $0.14$ on both copies, and $0.15$ against $0.25$. This part of H1, the one that could be about recalling a fact, is small, and untrained networks have it as well.
 
 \paragraph{A new template costs part of the score.} A kernel fit without a template and scored on it, with
 the intercepts refit there, keeps $0.78$ of the $\Rsq$ of a kernel that has seen it on the primary model, and
-between $0.58$ and $0.83$ on the other four. With the 50 directions removed it keeps $0.70$, and between $0.18$ and
-$0.76$. H1 is not a matter of memorised templates, but its level is partly specific to them.
+between $0.58$ and $0.83$ on the other four ($0.82$, and $0.46$ to $0.84$, with a kernel per depth). H1 is not a matter of memorised templates, but its level is partly specific to them.
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \caption{What templates explain. ``Deranged'': share of the AR(1) $\Rsq$ kept when every depth comes from
-  another prompt of the same template, neighbouring depths never from the same one. ``Lookup'': $\Rsq$ of the template's mean update, no lag used.
-  ``Within'': AR(1) $\Rsq$ after template means are removed, relative to what is left; $-50$ also removes the 50 persistent
-  directions; ``of total'' expresses the first as a share of total update variance. ``New'' and ``seen'': the same
-  kernel on templates left out of its fit and on templates included, over all prompts. The AR(1) column covers the qualifying templates only, so it differs from
-  \cref{tab:commondepth}.}
+  \caption{What templates explain, with one kernel for all depths, as registered, and with one per depth (post hoc). ``All'': AR(1) $\Rsq$ on the qualifying templates, so it differs from
+  \cref{tab:commondepth}. ``Der.'': share of it kept when every depth comes from
+  another prompt of the same template, neighbouring depths never from the same one. The next three columns are AR(1) after template means are removed: $\Rsq$ relative to what is left (``left''), as a share of all update variance (``total''), and averaged over layers (``layers''). ``New'': share of the score kept on templates left out of the fit, all prompts. ``Lookup'': $\Rsq$ of the template's mean update, no lag used. Qualifying templates and test prompts: 15 and 203 (\pythia{}), 17 and 185 (GPT-2-small), 26 and 417 (Qwen2), 6 and 52 (160m), 7 and 177 (70m).}
   \label{tab:templates}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lcccccccc}
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{@{}lc@{\hspace{8pt}}cccccc@{\hspace{10pt}}cccccc@{}}
     \toprule
-    & templates / & & & & \multicolumn{3}{c}{Within templates} & \\
-    Network & test prompts & AR(1) & Deranged & Lookup & AR(1) & $-50$ & of total & New / seen \\
+    & & \multicolumn{6}{c}{One kernel for all depths} & \multicolumn{6}{c}{One kernel per depth} \\
+    \cmidrule(lr){3-8} \cmidrule(l){9-14}
+    & Lookup & All & Der. & left & total & layers & New & All & Der. & left & total & layers & New \\
     \midrule
-    \pythia{} & 15 / 203 & 0.628 & 92\% & 0.708 & 0.376 & 0.298 & 0.110 & 0.385 / 0.495 \\
-    \quad untrained & 15 / 203 & 0.568 & 100\% & 0.635 & 0.137 & 0.134 & 0.050 & 0.481 / 0.514 \\
-    \quad untrained, second draw & 15 / 203 & 0.599 & 100\% & 0.661 & 0.129 & 0.126 & 0.044 & 0.502 / 0.533 \\
-    GPT-2-small & 17 / 185 & 0.702 & 88\% & 0.678 & 0.492 & 0.349 & 0.159 & 0.448 / 0.598 \\
-    \quad untrained & 17 / 185 & 0.306 & 57\% & 0.269 & 0.181 & 0.174 & 0.132 & 0.157 / 0.212 \\
-    Qwen2-0.5B & 26 / 417 & 0.529 & 70\% & 0.506 & 0.418 & 0.360 & 0.206 & 0.350 / 0.420 \\
-    Pythia-160m & 6 / 52 & 0.913 & 54\% & 0.532 & 0.864 & 0.389 & 0.404 & 0.598 / 0.744 \\
-    Pythia-70m & 7 / 177 & 0.879 & 93\% & 0.835 & 0.382 & 0.243 & 0.063 & 0.448 / 0.774 \\
+    \pythia{} & 0.708 & 0.628 & 92\% & 0.376 & 0.110 & 0.106 & 78\% & 0.907 & 75\% & 0.700 & 0.205 & 0.584 & 83\% \\
+    \quad untrained & 0.635 & 0.568 & 100\% & 0.137 & 0.050 & 0.131 & 93\% & 0.827 & 75\% & 0.545 & 0.199 & 0.540 & 93\% \\
+    \quad untrained, second draw & 0.661 & 0.599 & 100\% & 0.129 & 0.044 & 0.125 & 94\% & 0.836 & 77\% & 0.534 & 0.181 & 0.530 & 94\% \\
+    GPT-2-small & 0.678 & 0.702 & 88\% & 0.492 & 0.159 & 0.037 & 75\% & 0.901 & 73\% & 0.709 & 0.228 & 0.569 & 80\% \\
+    \quad untrained & 0.269 & 0.306 & 57\% & 0.181 & 0.132 & 0.180 & 74\% & 0.691 & 32\% & 0.585 & 0.428 & 0.587 & 88\% \\
+    Qwen2-0.5B & 0.506 & 0.529 & 70\% & 0.418 & 0.206 & $-$0.030 & 83\% & 0.850 & 55\% & 0.715 & 0.353 & 0.584 & 83\% \\
+    Pythia-160m & 0.532 & 0.913 & 54\% & 0.864 & 0.404 & 0.198 & 80\% & 0.960 & 54\% & 0.915 & 0.428 & 0.567 & 84\% \\
+    Pythia-70m & 0.835 & 0.879 & 93\% & 0.382 & 0.063 & 0.263 & 58\% & 0.928 & 89\% & 0.575 & 0.095 & 0.514 & 46\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -416,7 +368,7 @@ that carry \emph{no} $\pm\vl$ term. Both independently reproduce H1
 (AR real$-$null on the four deepest updates: attention \textbf{0.542}, MLP
 \textbf{0.653}; Granger 112/112 vs 0/112 both). So H1 does not rest on the mechanical overlap.
 
-On raw writes the two also dissociate. The MLP write, which holds a median of 78\% of the energy at a layer, needs one lag at every depth. The attention write needs more ($\kstar$ median 2, rising to 10 at $\ell{=}22$). That looks like a large memoryless channel beside a small one with a long memory, but \textbf{the reading does not survive the template control} (post hoc, \cref{app:reference}). With template means removed, one lag is enough for the MLP write at 2 of 23 depths. Its median $\kstar$ is then 3, the same as for the attention write, and neither needs more than 5. The first lag had told the kernel which template it was looking at. Without that, AR(1) falls from $0.66$ to $0.44$ for the MLP write and from $0.50$ to $0.22$ for the attention write. An untrained network shows the raw dissociation as well
+On raw writes the two also dissociate. The MLP write, which holds a median of 78\% of the energy at a layer, needs one lag at every depth. The attention write needs more ($\kstar$ median 2, rising to 10 at $\ell{=}22$). That looks like a large memoryless channel beside a small one with a long memory, but \textbf{the reading does not survive the template control} (post hoc, \cref{app:reference}). With template means removed, one lag is enough for the MLP write at 2 of 23 depths. Its median $\kstar$ is then 3, the same as for the attention write, and neither needs more than 5. The first lag had told the kernel which template it was looking at. Without that, AR(1) falls from $0.66$ to $0.44$ for the MLP write and from $0.50$ to $0.22$ for the attention write ($0.93$ to $0.74$ and $0.81$ to $0.53$ with a kernel per depth). An untrained network shows the raw dissociation as well
 (MLP 1 at every depth, attention mostly 2).
 
 The split has a second limit. In Pythia's parallel
@@ -435,7 +387,7 @@ A post-hoc object-disjoint split (grouping by answer object, since objects
 like ``French'' recur across up to 163 prompts while subjects are nearly
 unique) lowers the level and leaves the pattern intact: AR $\Rsq = 0.561$ on
 the four deepest updates ($k{=}20$; $0.650$ on the random split) and $0.411$
-on the whole stack ($k{=}1$; $0.521$), Granger 112/112, null $\approx
+on the whole stack ($k{=}1$; $0.521$; with a kernel per depth $0.777$ and $0.865$), Granger 112/112, null $\approx
 0$. H1 also replicates on all five replication models
 (\cref{sec:phase2:crossmodel}) and on
 length-matched generic Pile text (\cref{sec:phase2:generic}).
@@ -443,8 +395,8 @@ length-matched generic Pile text (\cref{sec:phase2:generic}).
 \textbf{Gate-1 verdict (pre-registered routing): H1 supported; proceed to
 Phase 2} --- with this interpretation carried forward. Cross-layer structure
 above the nulls exists in the updates, also outside the persistent directions (T1--T3). Most of its level is
-common to the prompts of a template, and on the primary model an untrained network has that part as well
-(T4, \cref{sec:phase1:template}). What is left within templates is smaller and partly learned. Raw
+common to the prompts of a template, and untrained networks reach most of the level as well once every depth has its own kernel
+(T4). What is left within templates is smaller, and nothing here shows that it is learned. Raw
 AR-on-$\Delta$ levels should not be quoted without the
-persistent/complement split (T5), the template share, and the depth set they were scored on
-(\cref{sec:phase1:ar}).
+persistent/complement split (T5), the template share, the depth set they were scored on
+(\cref{sec:phase1:ar}) and, where networks or prompts are compared, a kernel per depth.

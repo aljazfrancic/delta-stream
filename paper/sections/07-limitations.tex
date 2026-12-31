@@ -62,6 +62,7 @@ freeze only from Phase~2 onward; for Phase~1 it rests on our own record
 beyond. What the test rejects is the transfer of a kernel between depth
 bands: a single kernel fit to all depths keeps 74--96\% of each band's own score on the raw updates.
 Untrained networks fail the test as well, so its outcome says nothing about training, and H2's generative form over sources was not tested (\cref{sec:phase2:stationarity}).
+H1's registered statistic also has a single kernel for all depths, so it mixes how predictable an update is with how alike the layers are. We noticed late that this makes it unfit for comparing networks or prompts, and give such comparisons with a kernel per depth as well (\cref{sec:phase1:template,app:kernels}).
 
 \paragraph{The scores.} The headline protocol updates the test codes against the test $\Delta$ with
 frozen operators, so it measures reconstruction and is
@@ -107,9 +108,8 @@ Untrained-network controls use a single
 random initialisation each, except the primary model's AR levels, which a second
 one reproduces, and ``architectural'' means available without
 training: trained-to-untrained ratios compare levels on two networks and are not
-decompositions of the trained one. Their size, and on GPT-2-small once their sign, depends on whether a level is taken relative to the
-variance left after stripping or to the total (\cref{sec:phase1:pressure,sec:phase1:template}). Whether the two networks share a kernel up to a change of basis is
-suggested by one post-hoc analysis and not established
+decompositions of the trained one. Which network has the higher autoregressive level depends on the estimator, on whether the level is taken relative to the
+variance left after stripping or to the total, and on how layers are weighted (\cref{sec:phase1:pressure,sec:phase1:template}). Whether trained and untrained networks share a kernel up to a change of basis we do not know
 (\cref{sec:phase1:pressure}). The reconstruction gains of the two networks are compared at equal penalty; at
 equal sparsity the comparison covers fewer points and reads the same
 (\cref{app:solver}). The stability statistic of \cref{sec:evaluation:stability}

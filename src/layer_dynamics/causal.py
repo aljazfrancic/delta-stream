@@ -94,6 +94,32 @@ def group_delta_contribution(
     return out
 
 
+def random_group_mask(u: Tensor, k: int, *, seed: int = 0, match: str = "count") -> Tensor:
+    """Which coordinates the random group of :func:`group_random_delta_contribution` removes,
+    a boolean mask ``[N, L·M]`` on the CPU. ``match`` and ``k`` as there."""
+    if match not in ("count", "mass"):
+        raise ValueError(f"match must be 'count' or 'mass', got {match!r}")
+    n = u.shape[0]
+    absu = u.reshape(n, -1).cpu().abs()  # on the CPU: independent of batch size and device
+    p = absu.shape[1]
+    kk = min(int(k), p)
+    active = absu > 0
+    # random order over coordinates with inactive ones pushed to the end (rand∈[0,1) > -1)
+    g = torch.Generator().manual_seed(int(seed))
+    keys = torch.where(active, torch.rand(n, p, generator=g), torch.full((n, p), -1.0))
+    order = keys.argsort(dim=1, descending=True)  # active coords first, in random order
+    active_ord = active.gather(1, order)
+    if match == "count":
+        rank = torch.arange(p).expand(n, p)
+        take_ord = (rank < kk) & active_ord
+    else:  # "mass": prefix whose cumulative |u| first reaches the top-k mass
+        target = absu.topk(kk, dim=1).values.sum(dim=1, keepdim=True)
+        absu_ord = absu.gather(1, order)
+        cum_before = absu_ord.cumsum(dim=1) - absu_ord  # mass strictly before each position
+        take_ord = (cum_before < target) & active_ord
+    return torch.zeros_like(take_ord).scatter(1, order, take_ord)  # back to coord positions
+
+
 def group_random_delta_contribution(
     model: LowRankSSM,
     u: Tensor,
@@ -122,31 +148,11 @@ def group_random_delta_contribution(
     one is a no-op). Selection is deterministic in ``seed`` and independent of ``batch_size``.
     Returns ``(δ, n_ablated[N], mass_ablated[N])`` so the caller can report the matched count/mass.
     """
-    if match not in ("count", "mass"):
-        raise ValueError(f"match must be 'count' or 'mass', got {match!r}")
     device = next(model.parameters()).device
     n = u.shape[0]
-    flat = u.reshape(n, -1).cpu()  # selection runs on CPU (batch-size- and device-independent)
-    absu = flat.abs()
-    p = absu.shape[1]
-    kk = min(int(k), p)
-    active = absu > 0
-    # random order over coordinates with inactive ones pushed to the end (rand∈[0,1) > -1)
-    g = torch.Generator().manual_seed(int(seed))
-    keys = torch.where(active, torch.rand(n, p, generator=g), torch.full((n, p), -1.0))
-    order = keys.argsort(dim=1, descending=True)  # active coords first, in random order
-    active_ord = active.gather(1, order)
-    if match == "count":
-        rank = torch.arange(p).expand(n, p)
-        take_ord = (rank < kk) & active_ord
-    else:  # "mass": prefix whose cumulative |u| first reaches the top-k mass
-        target = absu.topk(kk, dim=1).values.sum(dim=1, keepdim=True)
-        absu_ord = absu.gather(1, order)
-        cum_before = absu_ord.cumsum(dim=1) - absu_ord  # mass strictly before each position
-        take_ord = (cum_before < target) & active_ord
-    sel_mask = torch.zeros_like(take_ord).scatter(1, order, take_ord)  # back to coord positions
+    sel_mask = random_group_mask(u, k, seed=seed, match=match)
     n_ablated = sel_mask.sum(dim=1)
-    mass_ablated = (absu * sel_mask).sum(dim=1)
+    mass_ablated = (u.reshape(n, -1).cpu().abs() * sel_mask).sum(dim=1)
 
     out = torch.empty(n, model.dims.n_layers, model.dims.d_model, device=device)
     was_training = model.training

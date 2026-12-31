@@ -18,7 +18,7 @@ from scipy import stats
 
 from layer_dynamics.diagnostics import v11_margins as m
 from layer_dynamics.diagnostics.v11_alignment import side
-from layer_dynamics.diagnostics.v11_reference import dummies, take_out
+from layer_dynamics.diagnostics.v11_reference import dummies, normal_scores, take_out
 
 CI = (2.5, 97.5)
 
@@ -43,6 +43,19 @@ def size_ratio(var: np.ndarray, source: np.ndarray, target: np.ndarray,
     ``exchanged``: the variance per source of what the reference exchanges, if it is not the
     write alone (the whole state)."""
     return (var if exchanged is None else exchanged)[source] / var[target]
+
+
+def written_by_position(a: list, b: list) -> tuple[np.ndarray, np.ndarray]:
+    """Half the squared difference of what every block writes on two batches of prompts, at the
+    last position and summed over all others, ``[N, L]`` each. ``a`` and ``b`` hold the states of
+    :func:`v11_reference.block_inputs`, ``L + 1`` tensors ``[N, T, D]``. Averaged over exchanged
+    prompts these are the variances of what the all-positions exchange replaces."""
+    query, others = [], []
+    for j in range(len(a) - 1):
+        d = ((b[j + 1] - b[j]) - (a[j + 1] - a[j])).double().pow(2).sum(2).cpu().numpy() / 2
+        query.append(d[:, -1])
+        others.append(d[:, :-1].sum(1))
+    return np.stack(query, 1), np.stack(others, 1)
 
 
 def per_unit(effect: np.ndarray, var: np.ndarray, source: np.ndarray, target: np.ndarray
@@ -114,13 +127,33 @@ def without_size(var: np.ndarray, *, distance: bool, exchanged: np.ndarray | Non
     than their ratio does. ``distance`` takes out an effect of every distance as well. The result
     has the signature of :func:`v11_reference.beyond_margins` and goes where that goes.
     """
-    a, b = np.log(var if exchanged is None else exchanged), np.log(var)
+    return without_sizes([var if exchanged is None else exchanged], [var], distance=distance)
+
+
+def without_sizes(of_source: list[np.ndarray], of_target: list[np.ndarray], *, distance: bool
+                  ) -> Callable:
+    """:func:`without_size` for several sizes per layer (at the last position and at the others,
+    say). Each enters as a logarithm with a weight of its own."""
+    a, b = ([np.log(x) for x in side] for side in (of_source, of_target))
 
     def out(x, source, target):
         rest = dummies(target - source) if distance else np.ones((len(x), 1))
-        return take_out(x, np.column_stack([rest, a[source], b[target]]))
+        return take_out(x, np.column_stack([rest, *(v[source] for v in a),
+                                            *(v[target] for v in b)]))
 
     return out
+
+
+def left(y, source, target, out: Callable) -> float:
+    """Share of the variance of a map's normal scores that ``out`` leaves."""
+    return float(out(np.asarray(y), source, target).var() / normal_scores(np.asarray(y)).var())
+
+
+def leave_one_layer_out(x, y, source, target, out: Callable) -> dict[int, float]:
+    """Agreement after ``out`` without one layer at a time, wherever it appears."""
+    x, y, source, target = (np.asarray(v) for v in (x, y, source, target))
+    keep = {int(u): (source != u) & (target != u) for u in np.unique([source, target])}
+    return {u: m.agreement(x[k], y[k], source[k], target[k], out) for u, k in keep.items()}
 
 
 def two_intervals(x, y, source, target, out: Callable) -> dict:
@@ -189,6 +222,21 @@ def sized_coverage(n_nodes: int, agree: float, by_layer: float, seed: int) -> li
 
 
 # --- verdict rows ----------------------------------------------------------------------------
+def specific_verdict(lead: dict[str, dict]) -> str:
+    """DD1 (a), t interval of a group's specificity minus a random direction's, per dictionary."""
+    above = [d for d, c in lead.items() if c["ci_lo"] > 0]
+    if len(above) == len(lead):
+        return "more specific than a random direction"
+    return f"depends on the dictionary: {', '.join(above)}" if above else "not more specific"
+
+
+def unseen_prompts_verdict(equal_rank: dict, equal_size: dict, match: float) -> str:
+    """DD2: the two gaps (answers resampled) and the refits over a dictionary that has not seen
+    the test prompts."""
+    return ("repeats" if equal_rank["ci_lo"] > 0 and equal_size["ci_lo"] <= 0 and match >= 0.9
+            else "differs")
+
+
 def beyond_size_verdict(sides: dict[str, str]) -> str:
     """CC1, one score and one statistic over the trained networks (:func:`two_intervals`)."""
     s = list(sides.values())

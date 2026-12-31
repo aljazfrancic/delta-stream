@@ -30,7 +30,10 @@ features are real but the code is distributed":
   5. **Off-target specificity** (E1b). At the crossing k, compare the drop in log-prob of each
      example's own gold answer (on-target) against a basket of other-relation-class gold tokens
      (off-target) in the same forward pass. On-target ≫ off-target means the distributed ablation
-     suppresses *the specific answer*, not the output distribution at large.
+     suppresses *the specific answer*, not the output distribution at large. The same two numbers
+     are recorded for the mass-matched group and the isotropic direction (check DD1,
+     ``runs/v11-scope-checks/memo.md``), with the length of each removed vector and the share of
+     the top-k features that the mass-matched draw contains.
 
 Diagnostics 1–2 are exploratory; 3–5 are the controls that let the distributed-code finding enter
 the paper as a *specific, structured* code rather than a generic magnitude effect. The
@@ -56,6 +59,7 @@ from layer_dynamics.causal import (
     group_delta_contribution,
     group_random_delta_contribution,
     norm_matched_random_delta,
+    random_group_mask,
     run_prompts_with_resid_edit,
     single_token_ids,
     token_logprobs,
@@ -200,20 +204,32 @@ def main(argv: list[str] | None = None) -> int:
             mass_rnd.append(float(m_abl.float().mean()))
             cnt_rnd.append(float(n_abl.float().mean()))
         # mass-matched random point: same total |u| removed as top-(mass_match_k), random pick
-        dmm, n_mm, m_mm = group_random_delta_contribution(
-            ssm, ut, args.mass_match_k, seed=seed_ci, match="mass")
-        drop_mm = _ablate_drop(model, pr, dmm, cp, ans, args.model_batch)
+        kmm = args.mass_match_k
+        dg_mm = group_delta_contribution(ssm, ut, kmm)
+        dmm, n_mm, _ = group_random_delta_contribution(ssm, ut, kmm, seed=seed_ci, match="mass")
+        removed = {"cofiring": dg_mm, "mass": dmm,
+                   "isotropic": norm_matched_random_delta(dg_mm, seed=seed_ci, dist="isotropic")}
+        drawn = random_group_mask(ut, kmm, seed=seed_ci, match="mass").gather(
+            1, absu.topk(kmm, dim=1).indices)
 
-        # off-target specificity (diagnostic 5) at the crossing k: gold-token drop vs other-class
-        dg_mm = group_delta_contribution(ssm, ut, args.mass_match_k)
-        abl_mm = run_prompts_with_resid_edit(model, pr, edit=dg_mm, sign=-1.0,
-                                             batch_size=args.model_batch)
+        # off-target specificity (diagnostic 5) at mass_match_k: gold-token drop vs other-class
         rows = np.arange(len(top_idx))
-        on_dlp = float((torch.log_softmax(clean, -1)[rows, ans]
-                        - torch.log_softmax(abl_mm, -1)[rows, ans]).mean())
         basket = offclass_ids.get(str(cand["top_class"]), [])
-        off_dlp = (float((token_logprobs(clean, basket) - token_logprobs(abl_mm, basket)).mean())
-                   if basket else float("nan"))
+        after = {}
+        for name, edit in removed.items():
+            abl = run_prompts_with_resid_edit(model, pr, edit=edit, sign=-1.0,
+                                              batch_size=args.model_batch)
+            after[name] = {
+                "drop": float((cp - answer_probs(abl, ans)).mean()),
+                "own": float((torch.log_softmax(clean, -1)[rows, ans]
+                              - torch.log_softmax(abl, -1)[rows, ans]).mean()),
+                "other": (float((token_logprobs(clean, basket)
+                                 - token_logprobs(abl, basket)).mean())
+                          if basket else float("nan")),
+                "length": float(edit.pow(2).sum((1, 2)).sqrt().mean()),
+                "length_in_last_state": float(edit.sum(1).norm(dim=-1).mean())}
+        drop_mm = after["mass"]["drop"]
+        on_dlp, off_dlp = after["cofiring"]["own"], after["cofiring"]["other"]
 
         top_rows.append(d_top)
         rnd_rows.append(d_rnd)
@@ -227,6 +243,10 @@ def main(argv: list[str] | None = None) -> int:
             "drop_normrand_iso": d_iso, "drop_normrand_shaped": d_shp,
             "mass_match_k": args.mass_match_k, "drop_massmatched": drop_mm,
             "massmatched_n_features": float(n_mm.float().mean()),
+            "massmatched_share_of_top": float(drawn.float().mean()), "after": after,
+            "n_active": float((absu > 0).float().sum(1).mean()),
+            "top_share_of_mass": [float((absu.topk(min(k, absu.shape[1]), dim=1).values.sum(1)
+                                         / absu.sum(1)).mean()) for k in ks],
             "offtarget_on_dlogprob": on_dlp, "offtarget_off_dlogprob": off_dlp,
         })
         mmk_i = ks.index(args.mass_match_k) if args.mass_match_k in ks else len(ks) - 1

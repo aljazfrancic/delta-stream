@@ -91,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     add_common_args(parser)
     parser.add_argument("--n-context", type=int, default=1000,
                         help="Number of examples to sample for the perturbation test.")
+    parser.add_argument("--save-stores", type=Path, default=None,
+                        help="Also write the kept residual streams of both variants, "
+                             "<dir>/{wrapped,perturbed}/residual_stream.h5 (check HH).")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -155,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
     run.log(f"wrapped baseline recovers correct top-1 on {n_keep}/{n_ctx} "
             f"({100 * n_keep / n_ctx:.1f}%); dropping the rest")
     rs_w, rs_p = rs_w[keep], rs_p[keep]
+    if args.save_stores is not None:
+        _save_stores(args.save_stores, {"wrapped": rs_w, "perturbed": rs_p}, sub[keep])
 
     dlt_w, dlt_p = deltas(rs_w), deltas(rs_p)
     tr, te = train_test_split_idx(n_keep, test_frac=test_frac, seed=args.seed)
@@ -208,6 +213,19 @@ def main(argv: list[str] | None = None) -> int:
           f"(of {g_w['n_tests']})")
     print(f"Granger −log10 p heatmap correlation: {heatmap_corr:.4f}")
     return 0
+
+
+def _save_stores(root: Path, streams: dict[str, np.ndarray], prompts) -> None:
+    import h5py
+
+    str_dt = h5py.string_dtype(encoding="utf-8")
+    for name, rs in streams.items():
+        (root / name).mkdir(parents=True, exist_ok=True)
+        with h5py.File(root / name / "residual_stream.h5", "w") as f:
+            f.create_dataset("residual_stream", data=rs, compression="gzip", compression_opts=4)
+            for col in ("relation_class", "relation"):
+                f.create_dataset(col, data=prompts[col].to_numpy(dtype=object), dtype=str_dt)
+        prompts.to_parquet(root / name / "filtered_triples.parquet")
 
 
 def _granger_csv(run, name, g_w, g_p) -> None:

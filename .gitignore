@@ -31,6 +31,7 @@ runs/*/*
 runs/*/tables/*
 !runs/*/tables/*.csv
 !runs/*/tables/*.json
+!runs/*/tables/*.csv.gz
 figures/*
 !figures/.gitkeep
 # The curated paper set (deterministic SVGs; see figures.apply_style) — versioned and

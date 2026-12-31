@@ -56,8 +56,8 @@ matched \textbf{L1} and \textbf{TopK} dictionaries on the same cached
 activations --- identical architecture (per-token standardisation, tied
 decoder bias, unit-norm decoder columns), differing \emph{only} in the
 sparsity mechanism (L1 coefficient 0.5 giving $L_0 \approx 36$, matched to
-TopK $k{=}32$) --- including leakage-free variants fit on the train split
-only.
+TopK $k{=}32$). Both are fit on all 1{,}555 prompts, the test prompts among them. A variant of the L1
+dictionary that is fit on the training prompts only gives the same results (\cref{tab:gaps,app:alignment}).
 
 These trained dictionaries sit in an unusual regime, which bounds what they
 can support. Each layer's $M = 8{,}192$ latents are fit full-batch (Adam,
@@ -67,9 +67,8 @@ than training examples --- with no auxiliary loss to revive dead latents, so
 at most 1{,}178 (L1) and 660 (TopK) latents per layer are alive in the
 dictionaries the main analyses use (1{,}244 and 686 across the three seeds of
 the post-hoc check). Every
-analysis but one post-hoc check uses \emph{one} dictionary per mechanism,
-from a single random seed; the train-only L1 variant on the primary model
-shares that seed, so it is a leakage check, not a second draw. The post-hoc
+analysis but one post-hoc check uses dictionaries from a \emph{single} random seed.
+Those fit on training prompts only share it, so they are a check for leakage and no second draw. The post-hoc
 check trains two further seeds per mechanism with the same recipe
 (\cref{sec:evaluation:stability,app:dictseeds}). Nothing here licenses a
 claim about SAEs trained at scale on streaming activations.
@@ -124,8 +123,8 @@ operating point in \cref{app:operating}:
 All mandatory checks pass on the uncorrected primary fit, where they were run: no collapse to the bias
 solution (operator norms 252 vs bias norm 11; codes active on
 2.5\% of alive latents on the train fit --- held-out
-re-inference at the knee runs denser, 4.2\%
-(\cref{sec:evaluation:gate3}), and source-SAE $L_0$s are quoted as
+re-inference at the knee runs denser, 4.2\% (5.2\% on the corrected
+fit, \cref{sec:evaluation:gate3}), and source-SAE $L_0$s are quoted as
 per-token counts);
 per-example reconstruction spot-check median $\Rsq = 0.98$; top-20 features have
 mean relation-class purity 0.83 with human-legible themes (e.g.\ an

@@ -150,6 +150,7 @@ under the penalty, and not whether the SAE's features predict the update}. This 
     \quad codes solved & $+0.043$ \CI{$+0.037$}{$+0.050$} & $+0.0132$ \CI{$+0.0121$}{$+0.0142$} \\
     \quad state in the decoder's own 32 dimensions & $-0.0014$ \CI{$-0.0016$}{$-0.0013$} & --- \\
     Trained L1 dictionary & $+0.040$ \CI{$+0.035$}{$+0.048$} & $-0.0051$ \CI{$-0.0059$}{$-0.0045$} \\
+    \quad dictionary trained without the test prompts & $+0.039$ \CI{$+0.034$}{$+0.046$} & $-0.0049$ \CI{$-0.0059$}{$-0.0042$} \\
     \quad template-disjoint split & $+0.051$ \CI{$+0.045$}{$+0.059$} & $-0.0100$ \CI{$-0.0126$}{$-0.0082$} \\
     \quad 30 outer iterations & $+0.046$ \CI{$+0.039$}{$+0.053$} & $-0.0015$ \CI{$-0.0017$}{$-0.0013$} \\
     \quad codes solved & $+0.034$ \CI{$+0.028$}{$+0.041$} & $-0.0012$ \CI{$-0.0024$}{$-0.0003$} \\
@@ -382,7 +383,7 @@ ranks the pairs almost as the measured effects do, with a rank correlation of $0
 
 Part of this is built in: the effect is in units of the variance of $\ell$'s update, and a larger write disturbs a block more. What is not built in is that the response hardly matters for the order. Between the 10th and the 90th percentile of the pairs the ratio of sizes spans a factor of 18 to 54, and the response one of $1.6$ to $2.1$. Whichever layer wrote it, a block responds to a unit of variance in much the same way. Among the
 sources of one block the response falls by $2$--$4\%$ per layer of distance, and the effect itself by $17$--$39\%$. Near layers thus matter more to a block mainly because later layers write more. In untrained networks all blocks after the first few write about equally much, and the ratio of sizes is a poor guide ($0.37$ and $0.16$ on two untrained copies of \pythia{}, $-0.09$ on one of GPT-2-small). There the
-order comes from the response, which again depends little on the source. It falls from block to block as the norm of the state grows (\cref{app:alignment}).
+order comes from the response, which again depends little on the source. It falls from block to block as the norm of the state grows, since a layer norm divides what a block reads by that norm (\citealp[cf.][]{heimersheim2023norms}; \cref{app:alignment}).
 
 \paragraph{The scores.} Four scores give a number to every pair of layers, all within templates: the $\Rsq$ of $\Dl$ from $\Delta_j$ alone, what $\Delta_j$ adds to all other earlier updates, and the variance of what the codes of a layer contribute to the prediction at $\ell$, over the variance of $\Dl$, in the CLT and in the
 SSM of \cref{sec:evaluation:clt}. The codes of layer $j$ describe the state that \emph{enters} block $j$. The last write in that state is block $j-1$'s, and block $j$'s own is not in it. What a decoder takes from the codes of layer $j$ is therefore set beside the direct effect of block $j-1$. The first pairs that can be compared are then two layers apart. For the block
@@ -391,17 +392,20 @@ Each map is the mean of three fits. Intervals treat target layers as the units.
 
 \paragraph{Some scores do better than distance, none as well as the sizes.} The CLT's contributions reach a rank correlation of $0.86$ on \pythia{}, $0.87$ on GPT-2-small, $0.95$ on Pythia-160m and $0.79$ on the Qwen2 prefix. They are ahead of distance on the two
 Pythia models ($+0.07$ \CI{$+0.03$}{$+0.11$} and $+0.13$ \CI{$+0.07$}{$+0.19$}) and level with it on the other two (\cref{fig:routes}E). The SSM is ahead of distance on the Qwen2 prefix, level on Pythia-160m and behind on \pythia{} and GPT-2-small. The two regressions are behind on three models, but on the Qwen2 prefix the $\Rsq$ of one lag
-reaches $0.96$ against $0.81$ for distance on its pairs. The ratio of sizes is ahead of all four scores on all four networks. Its lead over the CLT is $0.12$ \CI{$0.07$}{$0.18$}, $0.11$ \CI{$0.03$}{$0.18$}, $0.03$ \CI{$0.01$}{$0.07$} and $0.20$ \CI{$0.09$}{$0.34$} (\cref{tab:maps}).
+reaches $0.96$ against $0.81$ for distance on its pairs. The ratio of sizes is ahead of all four scores on all four networks. Its lead over the CLT is $0.12$ \CI{$0.07$}{$0.18$}, $0.11$ \CI{$0.03$}{$0.18$}, $0.03$ \CI{$0.01$}{$0.07$} and $0.20$ \CI{$0.09$}{$0.34$} (\cref{tab:maps}). On GPT-2-small it is the least certain: a jackknife, which we use below, gives \CI{$-0.02$}{$0.25$} there, and among the sources of one block the CLT is ahead ($0.99$ against $0.95$).
 What agreement there is does not need training either. On the untrained \pythia{} the CLT reaches $0.89$, distance $0.80$ and the ratio of sizes $0.37$.
 
-\paragraph{Beyond sizes and distance we detect no agreement.} A score could still know something that the sizes do not. We took both sizes and the distance out of the ranked maps and asked what agreement is left (\cref{fig:routes}F). The rule was fixed before we had computed any of this: a value counts only if two jackknife intervals exclude zero, one over target layers and one over layers in both roles. None of the 16 does. The CLT is at $+0.02$ \CI{$-0.37$}{$+0.41$} on \pythia{}, and at
+\paragraph{Beyond sizes and distance we detect no agreement at the query token.} A score could still know something that the sizes do not. We took both sizes and the distance out of the ranked maps and asked what agreement is left (\cref{fig:routes}F). The rule was fixed before we had computed any of this: a value counts only if two jackknife intervals exclude zero, one over target layers and one over layers in both roles. None of the 16 does. The CLT is at $+0.02$ \CI{$-0.37$}{$+0.41$} on \pythia{}, and at
 $-0.15$, $+0.54$ and $+0.37$ on the three others, with intervals from below $-0.1$ to above $+0.4$. Only on \pythia{} does that mean much. In simulations an agreement of $0.4$ was found in $84$--$98\%$ of cases on maps of its size, and in $5$--$8\%$ on maps of 12 layers. Even there the interval just includes $0.4$. If everything is taken out that a source layer, a target layer or a distance does on average, so that only
 departures of single pairs are left, the CLT is at $-0.04$ \CI{$-0.24$}{$+0.16$} on \pythia{}. We had asked for at least $0.4$ to say that a score finds the routes, and this interval excludes that. The fits are not to blame: three fits of one CLT map agree with one another at $0.90$--$0.96$ on what is left.
 
-This null is about writes exchanged at the query token. When the write is exchanged at all positions, the CLT on \pythia{} keeps $+0.49$ \CI{$+0.20$}{$+0.71$} beyond sizes and distance, and $+0.23$ \CI{$-0.02$}{$+0.46$} beyond source, target and distance. The sizes we took out are those at the query token only, there was no rule for this comparison, and it is one of many (\cref{app:alignment}), so we note it and do not build on it. When the blocks in between are allowed to pass
-the change on (the \emph{total effect}), distance is as good a guide as the CLT on all four networks, and a better one than the ratio of sizes on two.
+\paragraph{With the write exchanged at all positions there is some.} When the other prompt's write is put in at every position and not only at the query token, three values on \pythia{} go against this null. Beyond source, target and distance the $\Rsq$ of one lag agrees with these effects at $+0.65$ \CI{$+0.39$}{$+0.81$}, and what $\Delta_j$ adds to all other updates at $+0.52$ \CI{$+0.37$}{$+0.65$}. Beyond sizes and distance
+the CLT agrees with them at $+0.49$ \CI{$+0.20$}{$+0.71$}. Each would pass the rule above. But we had set no rule for this reference, and looked at many values (\cref{app:alignment}). The value of one lag does not hang on any single layer, and an untrained copy does not show it ($-0.18$). It does concern single pairs only: with nothing but sizes and distance taken out, one lag is at $-0.09$ \CI{$-0.38$}{$+0.22$}. We do not know what the
+two regressions pick up. For the CLT much of the value belongs to the target blocks: some read more from other positions than others do, and with that taken out as well $+0.25$ \CI{$-0.03$}{$+0.49$} is left. On the 12-layer networks no value passes.
 
-\paragraph{What this leaves.} There is little else in the measured effects for a score to find: both sizes and distance leave $2$--$4\%$ of the variance of their ranks, and source, target and distance $0.3$--$0.7\%$.
+When the blocks in between are allowed to pass the change on (the \emph{total effect}), distance is as good a guide as the CLT on all four networks, and a better one than the ratio of sizes on two.
+
+\paragraph{What this leaves.} The effects of a write at the query token leave little for a score to find: sizes and distance leave $2$--$4\%$ of the variance of their ranks, and source, target and distance $0.3$--$0.7\%$. With the write exchanged, and its size measured, at all positions these are $5$--$16\%$ and $3$--$5\%$, so if a score knows more than sizes and distance, that is where to look.
 And we compared pairs of \emph{layers}. Whether the edges between single features in a transcoder's attribution graph are right is a different question, and these numbers do not answer it.
 
 \subsection{Stability: which write directions survive a refit}
@@ -443,7 +447,7 @@ threshold of $0.20$ ($+0.024$ and $+0.112$ on the uncorrected fits, \cref{tab:re
 protocol names this outcome in advance, and we report it as such.
 
 \paragraph{What the screen could have seen.}
-The threshold is absolute, and the dataset admits every prompt answered with probability above $0.1$
+The answer's probability is that of the prompt's top-1 token, the first token of the object. The threshold is absolute, and the dataset admits every prompt answered with probability above $0.1$
 (\cref{sec:phase1:setup}). On the prompts of the screen the mean probability is $0.32$ over the MLSAE dictionary and $0.25$ over the L1 one, and $29\%$ and $43\%$ of
 them are answered with less than
 $0.20$, so no intervention can show the effect there. On average the
@@ -473,46 +477,46 @@ Taking the latent itself out of the state again does more. It reaches $0.20$ for
 candidate reaches it (largest $+0.180$). For three of the four a random direction of the same size does at most $0.06$--$0.14$, against drops of $0.20$; for the fourth it does $0.31$ of $0.34$. These latents hold 15--55\% of the state's squared norm on the prompts
 where they fire. They are not common to all prompts, as those of the first screen were: setting them to their mean over prompts costs 63--99\% as much as removing them in eleven of twelve cases.
 
-\paragraph{Groups of features, and random directions of the same size.}
+\paragraph{Groups of features, and random removals of the same size.}
 The remaining controls are post hoc. Amplifying one feature's $\delta_\ell$ ten-fold
 drives the answer probability most of the way to zero, so the direction is right and the natural magnitude small.
-We therefore ablated each example's top-$k$ \emph{co-firing} features, pooled over eight
-seed-stable candidates (\cref{fig:distributed}). The drop reaches the threshold at $300$ features over the MLSAE dictionary
+We therefore ablated each example's $k$ most active features together, pooled over eight
+seed-stable candidates (\emph{co-firing} groups, \cref{fig:distributed}). The drop reaches the threshold at $300$ features over the MLSAE dictionary
 ($+0.269$ \CI{$+0.226$}{$+0.311$}, a $t$ interval over the eight candidates) and at $100$ over the L1 one
-($+0.256$ \CI{$+0.213$}{$+0.299$}). As many features drawn at random do not reach it
-($+0.068$ and $+0.028$).
+($+0.256$ \CI{$+0.213$}{$+0.299$}). By then little of the code is left: these groups hold $81\%$ and $90\%$ of an example's total activation.
 
-A random direction of the same norm does much of the same, and how much depends on the group. Over
+As many features drawn at random do not reach the threshold ($+0.068$ and $+0.028$), but they are weaker ones. Random features with the same \emph{total activation} as the strongest hundred do three times as much as these over the MLSAE dictionary, $+0.195$ against $+0.063$ (a difference of $+0.132$ \CI{$+0.097$}{$+0.167$}). It takes $769$ of them on average. The vector they remove is $17\%$ longer, so length may account for the
+difference, but the strongest features are not worth more than their share of the activation. Over the L1 dictionary this control says nothing: to match the activation the draw has to take $91\%$ of the same hundred features, and either group removes nearly all of the answer's probability ($+0.258$ and $+0.256$).
+
+A random \emph{direction} of the same norm does much of the same, and how much depends on the group. Over
 the MLSAE dictionary even an isotropic direction in $\mathbb{R}^D$ does \emph{more} than
 the co-firing features at every size up to $100$ (there $+0.114$ against $+0.063$, a difference of
 $-0.051$ \CI{$-0.097$}{$-0.004$}) and less only at $300$ ($+0.191$ against $+0.269$, $+0.078$
 \CI{$+0.059$}{$+0.097$}). Over the L1 dictionary it does more at $10$ features and less
 from $30$ on ($+0.213$ against $+0.256$ at $100$, $+0.043$ \CI{$+0.019$}{$+0.068$}). A direction
-shaped like the features' own contributions gives the same picture. At the first size that reaches $0.20$ the isotropic direction reproduces $0.71$ of the group's effect over the MLSAE and $0.83$ over the L1 dictionary ($0.95$ and $0.78$ on the uncorrected fits, \cref{tab:readouts}). We do not turn these into a share of recall. The ratio is not constant in the group size, the size that reaches the threshold
-varies between $10$ and $300$ over the four fits, and over the L1 dictionary both drops are read near their ceiling,
+shaped like the features' own contributions gives the same picture. At the first size that reaches $0.20$ the isotropic direction reproduces $0.71$ of the group's effect over the MLSAE and $0.83$ over the L1 dictionary ($0.95$ and $0.78$ on the uncorrected fits, \cref{tab:readouts}). We do not turn these into a share of recall: the ratio changes with the group size, the size that reaches the threshold
+varies between $10$ and $300$ over the four fits, and over the L1 dictionary both drops are near their ceiling,
 the examples' mean probability of $0.26$. Isotropic directions are known to be a weak control, since
-perturbations shaped like real activations move the output more \citep{lee2024sensitive}. Here
-even they match or exceed groups of up to a hundred features over one dictionary.
+perturbations shaped like real activations move the output more \citep{lee2024sensitive}, and even so they match or exceed groups of up to a hundred features over one dictionary.
 
-The groups are answer-specific: a hundred features lower the example's own answer by $0.69$ (MLSAE)
-and $7.0$ nats (L1) while the other classes' answers rise by $0.47$ and $1.2$. (On the uncorrected MLSAE fit they were not,
-$2.89$ nats against $2.45$.) We did not record log-probabilities for the random directions, so we cannot say whether
-those are as specific. The lesson has a counterpart at
+Are the groups at least specific to the example's answer? Over the L1 dictionary they are. A hundred features lower it by $7.0$ nats while the other classes' answers rise by $1.2$. This holds for each of the eight candidates, and the margin is $5.3$ nats \CI{$3.9$}{$6.7$} wider than for the random direction. Over the MLSAE dictionary we cannot say so. On average the own answer falls by $0.69$ and the others rise by $0.47$, but the groups of three of the eight candidates lower the other classes' answers more than the example's own, and
+the margin is not distinguishably wider than for the random direction ($+0.28$ \CI{$-0.50$}{$+1.05$}). All this has a counterpart at
 the level of the dictionary itself: SAE baselines whose feature directions or
 activation patterns are constrained to random values match fully trained
 SAEs on interpretability, sparse probing and causal editing
 \citep{korznikov2026sanity}.
 
 \textbf{Over both dictionaries, no single feature's contribution to the updates reaches the
-pre-registered effect, whether the feature is always on or varies between prompts, and groups large enough to reach it owe much of it, though not all, to
-the size of the perturbation.} Removing a whole latent from the state can reach it over the L1 dictionary. No threshold was adjusted post hoc.
+pre-registered effect, whether the feature is always on or varies between prompts. Groups that reach it hold four fifths or more of an example's activation, and owe much of the effect, though not all, to
+the size of what is removed.} Removing a whole latent from the state can reach it over the L1 dictionary. No threshold was adjusted post hoc.
 
 \begin{figure}[t]
   \centering
   \includesvg[width=\linewidth]{fig09_distributed_code}
   \caption{Group ablation and its controls, over 8 seed-stable candidates
   $\times$ 100 examples per dictionary; bars are $t$ intervals over the candidates. Co-firing groups cross the
-  pre-registered $0.20$ at $300$ (MLSAE) and $100$ features (L1), and as many random features do not. Random
+  pre-registered $0.20$ at $300$ (MLSAE) and $100$ features (L1), and as many random features do not. Random features with the total activation of the
+  strongest hundred (triangles) do more than these over the MLSAE; over L1 they are mostly the same features. Random
   \emph{directions} of the same norm do more than the features below $300$ over the MLSAE and somewhat
   less from $30$ on over L1. Dotted: the examples' mean clean probability, the most any
   ablation can remove.}
@@ -582,7 +586,8 @@ The raw stream is the better readout at every depth band (depth-causal state
 $-$ raw-residual PCA at mid-depth $-0.030$ \CI{$-0.053$}{$-0.008$} MLSAE,
 $-0.039$ \CI{$-0.061$}{$-0.017$} L1; $-0.04$ to $-0.15$ early and late).
 Relation class is near ceiling for every arm, and there the depth-causal state
-is below PCA of its own codes ($-0.040$, $-0.057$ at mid-depth). What the probe supports is a statement about reconstruction
+is below PCA of its own codes ($-0.040$, $-0.057$ at mid-depth). It is also the worse summary of how confident the model is:
+for the log-odds of the top token its mid-depth $\Rsq$ is $0.18$ (MLSAE) and $0.14$ (L1), against $0.30$ and $0.26$ for PCA of the same codes. What the probe supports is a statement about reconstruction
 objectives, specific to \emph{what} is being recalled, at the depths where
 recall is assembled.
 

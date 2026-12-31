@@ -38,17 +38,17 @@ Pythia-160m-deduped ($L{=}12$), GPT-2 small/medium/large
 families, depths 12--36. Pythia-70m-deduped ($L{=}6$) is a seventh,
 debug-only lane:
 it serves as the optimiser-development model and the six-layer point of the
-depth-scaling series (\cref{sec:evaluation:depth}), but its differently
-constructed dataset keeps it outside the H1/H2 replication claim
-(\cref{app:crossmodel}).
+depth-scaling series (\cref{sec:evaluation:depth}). It is outside the H1/H2 replication claim, and nothing on it is about recall: it answers
+almost no triple with confidence, so its 1{,}000 prompts are those with the most confident next token, right or
+wrong, and it answers none of them correctly (\cref{app:crossmodel}).
 
 \paragraph{Dataset.}
 From CounterFact \citep{meng2022rome}\footnote{Via the s--r--o-ordered mirror
 \code{NeelNanda/counterfact-tracing}; its 21{,}919 records deduplicate to
-21{,}601 unique (subject, relation, prompt) triples.} we keep triples the model actually
-knows: top-1 prediction equals the object and top-1 probability exceeds
-$0.1$. \pythia{} confidently knows only ${\sim}2{,}000$ of the 21{,}601
-CounterFact triples, so the plan's tuning rules were exercised in the sanctioned
+21{,}601 unique (subject, relation, prompt) triples.} we keep the triples that the model
+answers: its top-1 token is the first token of the object, with a probability above
+$0.1$. (For 179 of the 1{,}555 prompts kept that is only the first piece of the name, such as ``Antar'' of Antarctica.) \pythia{} answers 1{,}819 of the
+21{,}601 correctly, 1{,}649 of them with a probability above $0.1$ and 724 above $0.3$, so the plan's tuning rules were exercised in the sanctioned
 direction (probability threshold $0.3 \to 0.1$; per-class floor $500 \to
 300$), yielding \textbf{1{,}555 prompts in three relation classes}
 (organization 711, geography 511, language 333; occupation and religion fell

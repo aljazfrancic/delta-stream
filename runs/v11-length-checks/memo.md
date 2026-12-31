@@ -68,3 +68,9 @@ The drops of probability at equal length were known (above). They are reported w
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_length_checks.sh` (one lane, GPU for the ablations; ends with `scripts/v11_length_summary.py`).
+
+## Correction to the gate of EE2, 2026-12-31, before any of its numbers exist
+
+The first attempt was stopped after five layers of the first dictionary. Its log compares accuracies with the recorded ones, and they differed by one or two of the 311 test prompts at some layers. Nothing was saved and no interval was computed. The logistic
+solver stops at a slightly different point when the number of threads changes: at layers 9 and 10, with 1, 4, 6 and 12 threads, zero to four top-1 predictions per arm and layer differ from the recorded ones, and none of the top-five accuracies. A gate of 1e-6
+on accuracies cannot hold. The script now runs on one thread, and the gate is: R² of the confidence to 1e-6 at every layer, accuracies to 0.015 at every layer and to 2e-3 in the mean over the eight layers. Statistics and rows stay as frozen.

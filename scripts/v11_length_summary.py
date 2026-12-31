@@ -83,6 +83,15 @@ def readouts(run: str) -> dict:
     return out | json.loads(path(run, "readouts.json").read_text())
 
 
+def raw_stream(dictionary: str) -> dict:
+    """Depth-causal state minus PCA of the raw stream, off the recorded probes, layers 8 to 15.
+    The paper gave these two with prompts resampled, and everything beside them with answers."""
+    who = pd.read_parquet(ROOT / "data/pythia-410m-deduped/filtered_triples.parquet")["object"]
+    with np.load(path(f"2026-12-22-v11f-probe-{dictionary}", "probe_correct_test.npz")) as z:
+        d = (z["obj_state_causal"].astype(float) - z["obj_resid_pca"])[:, 8:16].mean(1)
+        return cluster_ratio_ci(d, np.ones(len(d)), who.astype(str).to_numpy()[z["test_idx"]])
+
+
 # --- writes exchanged at all positions -------------------------------------------------------
 def positions(net: str) -> dict:
     """What ranks the effects of a write exchanged at the query token, at the other positions, and
@@ -143,6 +152,8 @@ def main(argv: list[str] | None = None) -> int:
             "EE2c confidence, projection": v.readout_verdict(leads(projection, "confidence")),
             "EE2d relation class, PCA": v.readout_verdict(leads(pca, "relation"))}
     run.save_json("tables/summary.json", {"rows": rows, "EE1": ee1, "EE2": ee2,
+                                          "state - raw stream": {d: raw_stream(d)
+                                                                 for d in DICTIONARIES},
                                           "positions": {n: positions(n) for n in NETS}})
     for k, r in rows.items():
         run.log(f"{k}: {r}")

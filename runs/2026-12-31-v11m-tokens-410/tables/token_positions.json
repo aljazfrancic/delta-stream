@@ -1,0 +1,79 @@
+{
+  "h5": "data/pythia-410m-deduped/residual_stream_multipos.h5",
+  "n": 1523,
+  "n_test": 305,
+  "n_test_templates": 187,
+  "n_train": 1218,
+  "n_train_templates": 773,
+  "raw": {
+    "cells": {
+      "final->mid": -0.15169420830319402,
+      "final->subj_first": -0.3278597605429032,
+      "final->subj_last": -0.18129693726342655,
+      "mid->final": -0.29588777826877743,
+      "mid->subj_first": -0.3692549178499682,
+      "mid->subj_last": -0.16343826030469533,
+      "subj_first->final": -1.1756485056595158,
+      "subj_first->mid": -0.7417390642912332,
+      "subj_first->subj_last": -0.8172035880903425,
+      "subj_last->final": -0.036070182591765754,
+      "subj_last->mid": 0.02430744691448128,
+      "subj_last->subj_first": -0.12809192730317154
+    },
+    "highest": 0.02430744691448128,
+    "largest_kept": 0.05141598866863663,
+    "lowest": -1.1756485056595158,
+    "mean_kept": -0.8556994703859243,
+    "negative": 11,
+    "own": {
+      "final": 0.5485084720439544,
+      "mid": 0.47276046894939205,
+      "subj_first": 0.5196632910024372,
+      "subj_last": 0.28385200215037554
+    },
+    "row": "no transfer",
+    "targets": [
+      "subj_first",
+      "subj_last",
+      "mid",
+      "final"
+    ],
+    "transfers": 12
+  },
+  "templates": 15,
+  "within templates": {
+    "cells": {
+      "final->mid": 0.046519581808806776,
+      "final->subj_first": -0.4183784889825244,
+      "final->subj_last": -0.15043259459087355,
+      "mid->final": 0.08584984768650306,
+      "mid->subj_first": -0.3366900781080553,
+      "mid->subj_last": -0.07188844874052247,
+      "subj_first->final": -0.803826125001728,
+      "subj_first->mid": -0.610149109421668,
+      "subj_first->subj_last": -0.7335607593718605,
+      "subj_last->final": 0.05006295756799306,
+      "subj_last->mid": 0.06238387891928976,
+      "subj_last->subj_first": -0.08727338174443222
+    },
+    "highest": 0.08584984768650306,
+    "largest_kept": 0.2395521173849744,
+    "lowest": -0.803826125001728,
+    "mean_kept": -0.8459651381313554,
+    "negative": 8,
+    "own": {
+      "final": 0.3870927343894589,
+      "mid": 0.26041881658276134,
+      "subj_first": 0.6151830165640713,
+      "subj_last": 0.18625551679154517
+    },
+    "row": "partial",
+    "targets": [
+      "subj_first",
+      "subj_last",
+      "mid",
+      "final"
+    ],
+    "transfers": 12
+  }
+}

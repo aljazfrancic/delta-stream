@@ -1018,62 +1018,69 @@ def solver_budget(panels: dict[str, tuple[pd.DataFrame, dict]]) -> plt.Figure:
 
 def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.DataFrame,
                    cells: dict[str, dict[str, dict]]) -> plt.Figure:
-    """What layers pass on, measured in the network, against the scores (repo fig19, checks Z1,
-    AA1, AA2, BB1).
+    """What layers pass on, measured in the network, against the sizes of the updates and the
+    scores (repo fig19, checks Z1, AA1, BB1, CC1).
 
     ``layers``: network -> (``layers.csv`` with ``context_share``, style, colour). ``pairs``: one
-    network's merged pair table, with the reference in ``query`` and the aligned map in ``clt``.
-    ``cells``: network -> score (``clt``, ``ssm``, ``lag``, ``unique``) -> ``distance`` (its rank
-    correlation with the reference minus that of distance, with interval), ``beyond`` (agreement
-    beyond the margins, with interval) and, for scores that are fit, ``fits`` (the same agreement
-    between fits of the score).
+    network's merged pair table: the reference in ``query``, the ratio of variances in ``size``,
+    the aligned map in ``clt``. ``cells``: network -> predictor (``size`` and the scores ``clt``,
+    ``ssm``, ``lag``, ``unique``) -> ``distance`` (its rank correlation with the reference minus
+    that of distance, with interval) and, for a score, ``beyond`` (agreement once the sizes and
+    the distance are taken out, with both intervals of :func:`v11_size.two_intervals`).
     """
-    fig = plt.figure(figsize=(FULL, 5.6))
-    top, bottom = fig.add_gridspec(2, 1, height_ratios=(1, 1.4), hspace=0.4)
-    top, bottom = top.subgridspec(1, 3, wspace=0.34), bottom.subgridspec(1, 2, wspace=0.08)
+    fig = plt.figure(figsize=(FULL, 5.7))
+    top, bottom = fig.add_gridspec(2, 1, height_ratios=(1, 1.5), hspace=0.42)
+    top = top.subgridspec(1, 6, width_ratios=(1.15, 0.3, 1, 1, 1, 0.07), wspace=0.14)
+    bottom = bottom.subgridspec(1, 2, wspace=0.08)
     ax = fig.add_subplot(top[0])
     for label, (t, style, color) in layers.items():
         depth = t["layer"] / (len(t) - 1)
         ax.plot(depth, t["context_share"], style, color=color, ms=3, lw=1.2, label=label)
     ax.set_xlabel("relative depth")
-    ax.set_ylabel(r"share of the variance of $\Delta_\ell$")
-    ax.set_title("A: set by other positions", fontsize=9)
-    ax.set_ylim(0, 0.55)                                 # room for the legend above the peak
-    ax.legend(fontsize=7.5, frameon=False, loc="upper left")
+    ax.set_ylabel(r"share of the variance of $\Delta_\ell$", fontsize=8.5)
+    ax.set_title("A: other positions", fontsize=9)
+    ax.set_ylim(0, 0.62)                                 # room for the legend above the peak
+    ax.legend(fontsize=7, frameon=False, loc="upper left", borderpad=0.1, handlelength=1.6)
     ax.grid(alpha=0.3)
-    maps = [fig.add_subplot(top[k]) for k in (1, 2)]
-    for ax, col, title in zip(maps, ("query", "clt"), (
-            "B: direct effect, measured", "C: transcoder's contributions"), strict=True):
-        m = pairs.pivot(index="source", columns="target", values=col)
-        rank = m.stack().rank(pct=True).unstack().reindex(index=m.index, columns=m.columns)
-        im = ax.imshow(rank, origin="lower", cmap="viridis", vmin=0, vmax=1, aspect="auto",
+    maps = [fig.add_subplot(top[k]) for k in (2, 3, 4)]
+    common = pairs[pairs["clt"].notna()]                 # one set of pairs, so one scale of ranks
+    for ax, col, title in zip(maps, ("query", "size", "clt"), (
+            "B: direct effect", "C: ratio of sizes", "D: transcoder"), strict=True):
+        m = common.assign(r=common[col].rank(pct=True)).pivot(
+            index="source", columns="target", values="r")
+        im = ax.imshow(m, origin="lower", cmap="viridis", vmin=0, vmax=1, aspect="auto",
                        extent=[m.columns.min() - 0.5, m.columns.max() + 0.5,
                                m.index.min() - 0.5, m.index.max() + 0.5])
         ax.set_xlabel(r"target layer $\ell$")
         ax.set_title(title, fontsize=9)
         ax.set_xticks(range(5, int(m.columns.max()) + 1, 5))
         ax.set_yticks(range(0, int(m.index.max()) + 1, 5))
-    maps[0].set_ylabel("source block $j$")
-    fig.colorbar(im, ax=maps[1], label="rank over pairs", ticks=[0, 0.5, 1])
+        if ax is not maps[0]:
+            ax.set_yticklabels([])
+    maps[0].set_ylabel("source block $j$", labelpad=1)
+    fig.colorbar(im, cax=fig.add_subplot(top[5]), label="rank over pairs", ticks=[0, 0.5, 1])
 
     y = np.arange(len(cells))[::-1]
     axes = [fig.add_subplot(bottom[k]) for k in (0, 1)]
     for m, dy, marker, color, label in (
-            ("clt", 0.3, "D", "C2", "transcoder"), ("ssm", 0.1, "o", "C0", "state-space model"),
-            ("lag", -0.1, "s", "C1", "$R^2$ of one lag"),
-            ("unique", -0.3, "^", "C4", "$R^2$ added to the other lags")):
+            ("size", 0.36, "*", "k", "ratio of sizes"),
+            ("clt", 0.18, "D", "C2", "transcoder"), ("ssm", 0, "o", "C0", "state-space model"),
+            ("lag", -0.18, "s", "C1", "$R^2$ of one lag"),
+            ("unique", -0.36, "^", "C4", "$R^2$ added to the other lags")):
         for ax, key, mid in ((axes[0], "distance", "difference"), (axes[1], "beyond", "value")):
-            c = [cell[m][key] for cell in cells.values()]
+            c = [cell[m][key] for cell in cells.values() if key in cell[m]]
+            if not c:
+                continue
             x = np.array([v[mid] for v in c])
             err = np.array([[v[mid] - v["ci_lo"], v["ci_hi"] - v[mid]] for v in c]).T
-            ax.errorbar(x, y + dy, xerr=np.maximum(err, 0), fmt=marker, color=color, ms=5, lw=1.3,
-                        capsize=2, label=label)
-        if all("fits" in cell[m] for cell in cells.values()):
-            axes[1].plot([cell[m]["fits"] for cell in cells.values()], y + dy, marker, mfc="white",
-                         color=color, ms=5, label=f"{label}: its fits with one another")
+            ax.errorbar(x, y + dy, xerr=np.maximum(err, 0), fmt=marker, color=color, lw=1.3,
+                        ms=8 if marker == "*" else 5, capsize=2, label=label)
+            if key == "beyond":
+                ax.hlines(y + dy, [v["layer_lo"] for v in c], [v["layer_hi"] for v in c],
+                          color=color, lw=0.7, alpha=0.6)
     for ax, title, label in (
-            (axes[0], "D: agreement with B, minus distance's", "difference in rank correlation"),
-            (axes[1], "E: agreement with B beyond the margins", "correlation")):
+            (axes[0], "E: agreement with B, minus distance's", "difference in rank correlation"),
+            (axes[1], "F: agreement with B beyond sizes and distance", "correlation")):
         ax.axvline(0, color="k", lw=0.8)
         ax.set_title(title, fontsize=9)
         ax.set_xlabel(label)
@@ -1083,13 +1090,11 @@ def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.D
             ax.axhline(k - 0.5, color="0.85", lw=0.8)
     axes[0].set_yticks(y, list(cells))
     axes[1].set_yticks(y, [])
-    axes[1].axvline(0.4, color="0.5", lw=0.8, ls=":")
     axes[1].set_xlim(-1.03, 1.03)
     axes[1].set_xticks([-1, -0.5, 0, 0.5, 1])
-    h, names = axes[1].get_legend_handles_labels()
-    order = sorted(range(len(names)), key=lambda i: "fits" in names[i])
-    fig.legend([h[i] for i in order], [names[i] for i in order], fontsize=7.5, frameon=False,
-               ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.035))
+    h, names = axes[0].get_legend_handles_labels()
+    fig.legend(h, names, fontsize=7.5, frameon=False, ncol=5, loc="lower center",
+               bbox_to_anchor=(0.5, -0.02), columnspacing=1.2, handletextpad=0.4)
     return fig
 
 

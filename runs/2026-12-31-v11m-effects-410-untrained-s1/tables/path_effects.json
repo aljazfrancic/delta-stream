@@ -1,0 +1,20 @@
+{
+  "context_of_pair": 0.31289303263601187,
+  "context_of_total": {
+    "at": 15,
+    "largest": 0.1008302772776736,
+    "pooled": 0.086832082164283
+  },
+  "direct_effects": {
+    "all": 1.027608462560709,
+    "others": 0.31764204662589335,
+    "query": 0.6672329284333326,
+    "total": 1.3578277731727408
+  },
+  "h5": "data/pythia-410m-deduped-untrained-seed1/residual_stream.h5",
+  "n_prompts": 1138,
+  "rerun_max": 0.0,
+  "state_of_pair": 0.6459853389183526,
+  "store_distance": 2.8458900942496257e-06,
+  "untrained": true
+}

@@ -1,0 +1,20 @@
+{
+  "context_of_pair": 0.300048679649909,
+  "context_of_total": {
+    "at": 17,
+    "largest": 0.10054216348484372,
+    "pooled": 0.0886755976323267
+  },
+  "direct_effects": {
+    "all": 1.0301229918333092,
+    "others": 0.3045429639190313,
+    "query": 0.6826635160908223,
+    "total": 1.4180430780680924
+  },
+  "h5": "data/pythia-410m-deduped-untrained/residual_stream.h5",
+  "n_prompts": 1138,
+  "rerun_max": 0.0,
+  "state_of_pair": 0.6586580624635384,
+  "store_distance": 2.9863508643757086e-06,
+  "untrained": true
+}

@@ -157,7 +157,10 @@ def response(t: pd.DataFrame, ref: str, var: np.ndarray, norm2: np.ndarray) -> d
         rel = far[k] / far.groupby("target")[k].transform("mean")
         medians[k] = [float(rel[far["lag"] == d].median()) for d in LAGS]
     per_target = pd.Series(unit).groupby(g).median()
-    return {"effect_per_layer": v.fade(y, s, g), "unit_per_layer": v.fade(unit, s, g),
+    fades = {k: v.fade(x, s, g) for k, x in (("effect", y), ("unit", unit))}
+    return {"effect_per_layer": fades["effect"], "unit_per_layer": fades["unit"],
+            "fall_that_is_not_size": float(np.log(fades["unit"]["value"])
+                                           / np.log(fades["effect"]["value"])),
             "by_distance": {"effect": medians[ref], "unit": medians["unit"]},
             "spread": {"write": float(var.max() / var.min()),
                        "size": v.spread(v.size_ratio(var, s, g)), "unit": v.spread(unit),
@@ -210,9 +213,11 @@ def network(net: str, prefix: str, run) -> dict:
 
 # --- the older statistic beyond source, target and distance ----------------------------------
 def rounds(a: pd.DataFrame, t: pd.DataFrame) -> dict:
-    """Agreement beyond the margins by the number of rounds in which the bend is fitted."""
-    return {k: {str(n): m.agreement(*x[[k, "query", "source", "target"]].to_numpy().T,
-                                    lambda *q, n=n: beyond_margins(*q, rounds=n))
+    """Agreement beyond the margins by the number of rounds in which the bend is fitted, each with
+    the interval of BB1 made with the same number."""
+    return {k: {str(n): m.interval(*x[[k, "query", "source", "target"]].to_numpy().T,
+                                   method="jackknife",
+                                   out=lambda *q, n=n: beyond_margins(*q, rounds=n))
                 for n in (1, 2, 3, 5, 10)}
             for x, ks in ((a, CODES), (t, WRITES)) for k in ks}
 

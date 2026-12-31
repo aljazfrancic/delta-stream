@@ -1,0 +1,71 @@
+{
+  "h5": "data/pythia-410m-deduped-untrained/residual_stream_multipos.h5",
+  "n": 1523,
+  "n_test": 305,
+  "n_test_templates": 187,
+  "n_train": 1218,
+  "n_train_templates": 773,
+  "raw": {
+    "cells": {
+      "final->mid": -0.12335543653747472,
+      "final->subj_first": -0.14469212955360033,
+      "mid->final": -0.024625233616476727,
+      "mid->subj_first": -0.18884750735049805,
+      "subj_first->final": -0.253985257933504,
+      "subj_first->mid": -0.2010054411472062,
+      "subj_last->final": 0.022356034862577978,
+      "subj_last->mid": 0.02298353030733713,
+      "subj_last->subj_first": 0.04593542664432837
+    },
+    "highest": 0.04593542664432837,
+    "largest_kept": 0.23424420156413236,
+    "lowest": -0.253985257933504,
+    "mean_kept": -0.30602106706187415,
+    "negative": 6,
+    "own": {
+      "final": 0.5429669703113822,
+      "mid": 0.36950629442152116,
+      "subj_first": 0.19610059219225529,
+      "subj_last": 0.041255941970615884
+    },
+    "row": "partial",
+    "targets": [
+      "subj_first",
+      "mid",
+      "final"
+    ],
+    "transfers": 9
+  },
+  "templates": 15,
+  "within templates": {
+    "cells": {
+      "final->mid": 0.06644418515255124,
+      "final->subj_first": -0.07058769424353262,
+      "mid->final": 0.08678640441487095,
+      "mid->subj_first": -0.034479217479297386,
+      "subj_first->final": -0.10636325499378874,
+      "subj_first->mid": -0.09866483734518972,
+      "subj_last->final": 0.05057834641870751,
+      "subj_last->mid": 0.053025655923173876,
+      "subj_last->subj_first": 0.039942158202778355
+    },
+    "highest": 0.08678640441487095,
+    "largest_kept": 0.5844158207050513,
+    "lowest": -0.10636325499378874,
+    "mean_kept": 0.0187030357723524,
+    "negative": 4,
+    "own": {
+      "final": 0.14850112084606137,
+      "mid": 0.11896010231226639,
+      "subj_first": 0.3024472575210947,
+      "subj_last": 0.042312829949102015
+    },
+    "row": "partial",
+    "targets": [
+      "subj_first",
+      "mid",
+      "final"
+    ],
+    "transfers": 9
+  }
+}

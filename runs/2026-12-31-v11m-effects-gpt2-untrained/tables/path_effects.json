@@ -1,0 +1,20 @@
+{
+  "context_of_pair": 0.2793502142249976,
+  "context_of_total": {
+    "at": 0,
+    "largest": 0.43487518616183707,
+    "pooled": 0.15712947063975385
+  },
+  "direct_effects": {
+    "all": 1.0336181772707425,
+    "others": 0.2164052718295117,
+    "query": 0.76988894910684,
+    "total": 1.3759739220536789
+  },
+  "h5": "data/gpt2-untrained/residual_stream.h5",
+  "n_prompts": 1008,
+  "rerun_max": 0.0,
+  "state_of_pair": 0.6793046065134003,
+  "store_distance": 2.2878705294715473e-06,
+  "untrained": true
+}

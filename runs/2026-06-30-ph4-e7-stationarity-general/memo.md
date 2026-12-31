@@ -70,3 +70,8 @@ transformer depth, not an artefact of the factual-recall circuit.** The factual-
 to the *specific kernels* (circuit-specific, query-position-specific — Phase-2 Step-3/4, Phase-4
 Step-2), not to the *phenomenon*. This is the strongest available answer to the §7 "narrow circuit"
 critique.
+
+## Correction, 2026-12-31 (tenth review)
+
+"Bands bootstrap-separated 39–188 SD" is wrong in two ways. The SD figures are the between-band distance over the SD of the within-band distances, with nothing subtracted (above the larger 95th percentile within bands it is 23, 83 and 15 SD). And by the criterion of the script, a between-band distance larger than the sum of the two 95th percentiles, only middle–late is separated
+(`tables/bootstrap.csv`, column `separated`: early–middle 1.750 against 0.860 + 0.927, early–late 1.410 against 0.860 + 0.646). H2 fails here because every cross-band R² is negative, which is unchanged.

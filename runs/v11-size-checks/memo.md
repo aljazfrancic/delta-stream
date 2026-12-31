@@ -87,3 +87,57 @@ All of it is labelled in the paper as added after a review.
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_size_checks.sh` (one lane, about an hour; ends with `scripts/v11_size_summary.py`).
+
+# Results — 2026-12-31
+
+All 14 steps ran, none failed. `runs/2026-12-31-v11m-summary/tables/summary.json` holds every number below, `pairs_<network>.csv` the maps with the ratio, `layers_<network>.csv` the variances, `runs/2026-12-31-v11m-coverage/tables/` the simulations.
+**Gates.** "Beyond the margins" repeats the values of the ninth round exactly, the effects of the first untrained copy repeat the recorded ones exactly, and the raw token-position table equals the recorded one.
+
+| Check | Result | Row |
+|---|---|---|
+| **CC1** beyond both sizes and distance, 410m / GPT-2-small / 160m / Qwen2: CLT | +0.02 [−0.37, +0.41] / −0.15 [−0.65, +0.44] / +0.54 [−0.15, +0.88] / +0.37 [−0.39, +0.83] | **nothing beyond size that we can detect** |
+| SSM | −0.07 [−0.55, +0.45] / −0.20 [−0.80, +0.60] / +0.44 [+0.13, +0.67], layers in both roles [−0.17, +0.80] / +0.28 [−0.59, +0.85] | **nothing beyond size that we can detect** |
+| one lag | −0.15 / +0.14 / +0.19 / +0.09, all intervals include zero | **nothing beyond size that we can detect** |
+| "R² added to others" | +0.10 / +0.28 / +0.06 / +0.10, all intervals include zero | **nothing beyond size that we can detect** |
+| **CC1** beyond both sizes only: CLT, SSM, one lag | no cell passes both intervals; six pass the first only | **nothing beyond size that we can detect** (three times) |
+| "R² added to others" | +0.38 [+0.23, +0.51], layers in both roles [+0.15, +0.57] on 410m; the others open | **depends on the network** |
+| **CC2** trained, raw | own R² 0.28 to 0.55, foreign −1.18 to +0.02, largest share kept 0.05 | **no transfer** |
+| trained, within templates | own 0.19 to 0.62, foreign −0.80 to +0.09, 8 of 12 negative, largest share kept 0.24 | **partial** |
+| untrained, raw | own 0.20 to 0.54 (one position below 0.05 left out), foreign −0.25 to +0.05, 6 of 9 negative, largest share kept 0.23 | **partial** |
+| untrained, within templates | own 0.12 to 0.30, foreign −0.11 to +0.09, 4 of 9 negative, largest share kept 0.58 | **partial** |
+
+- **How far CC1 can be trusted.** On synthetic maps a cell counts as above zero without any agreement in at most 0.8% of cases. With sizes and distance out an agreement of 0.4 counts in 84–98% of cases at 24 layers and in 5–8% at 12; one of 0.8 always, and in 64–68%. The interval over target layers holds the true value in 83–98% of cases, that over layers in both roles in 96–100%.
+  So the row is evidence on 410m only, and there the interval ends at +0.41, which does not quite exclude the 0.4 that AA1 asked for.
+- **CC2.** The failure across positions stands for raw updates. Within templates the last three positions share a little. The untrained copy mostly fails too, so the failure alone is not evidence of anything learned, though its row is "partial" and not "no transfer". It fails by less than the trained network, raw and within templates (lowest foreign R² −0.25 against −1.18, and −0.11 against −0.80).
+
+## Described (no row)
+
+- **The ratio of sizes** repeats the review's values: 0.98, 0.99, 0.98, 0.99 with the direct effects. Minus distance +0.19 [+0.11, +0.27], +0.10 [+0.03, +0.15], +0.16 [+0.10, +0.24], +0.24 [+0.12, +0.39]. Ahead of all four scores on all four networks with the bootstrap; with a jackknife the CLT on GPT-2-small is level.
+  Neither size does it alone (source 0.25, 0.12, 0.46, 0.87; target 0.69, 0.75, 0.55, −0.01).
+- **Other references.** Whole state 0.98 on all four. All positions 0.88, 0.86, 0.75, 0.92 (ahead of distance on 410m and GPT-2-small, level on the others). Total effect 0.84, 0.76, 0.63, 0.93 (behind distance on 410m and GPT-2-small, level on the others).
+- **Within one target layer:** ratio 0.97, 0.95, 1.00, 1.00; CLT 0.91, 0.99, 0.97, 0.96; distance 0.87, 1.00, 0.89, 0.96. On GPT-2-small the ratio is behind distance by 0.04 [0.01, 0.09].
+- **Why the ratio works.** From the 10th to the 90th percentile of the pairs the ratio spans a factor of 18, 46, 54 and 21, the response per unit of variance written one of 2.1, 1.6, 1.8 and 1.7. Per layer of distance the effect falls by 17%, 35%, 38% and 39%, the response by 2% [2, 3], 4% [2, 6], 3% [−3, 10] and 4% [4, 5]. So 7% to 12% of the fall (in logarithms) is not size. "Hardly falls" is right, and the fall that is there is real on three networks.
+- **Untrained copies.** Ratio 0.37 and 0.16 on two copies of 410m, −0.09 on GPT-2-small; distance 0.80, 0.74, 0.37. The writes differ by a factor of 4.7, 4.2 and 1.4 at most (trained: 54 to 1069), while the response falls from 0.6–1.0 at the first target to 0.03–0.06 at the last, in the exact order of the inverse squared norm of the state the block reads (rank correlation 1.00). Response per layer of distance: ×1.00, ×1.00, ×0.98.
+  The CLT is at 0.89 (three fits), the SSM at 0.80, one lag at 0.29, "added to others" at 0.70. With sizes out the CLT keeps +0.55 (both intervals above zero), with distance out as well +0.26 [+0.08, +0.43], layers in both roles [−0.22, +0.64].
+- **CC1's statistics with the other references:** of 48 cells beyond sizes and distance two pass both intervals, the CLT on 410m with the write exchanged at all positions (+0.49 [+0.20, +0.71], [+0.05, +0.78]) and one lag on GPT-2-small with the total effect (+0.60 [+0.37, +0.76], [+0.09, +0.86]). For the first the sizes taken out are those at the query token, not those of all that is exchanged.
+- **Neighbouring departures** (0.5 in both synthetic maps): the jackknife of BB1 holds zero in 93% and 98% of cases (24 and 12 layers) and lies above it in 6% and 1%.
+- **Rounds of the bend:** with 1, 2, 3, 5 and 10 rounds the CLT on 410m is at +0.00, −0.05, −0.04, +0.02 and +0.05 beyond the margins. No decoder value leaves zero on any network at any number. "R² added to others" on 410m (+0.26 with three) includes zero with one or two rounds.
+- **Energy of the MLP write:** median over layers 78%, mean 76%, pooled 86%. **Bands (H2):** above the larger 95th percentile within bands the distance between two bands' kernels is 47 to 55 SD on factual prompts and 15 to 83 SD on generic text, where only middle–late is separated by the script's criterion.
+
+## What this does to the paper
+
+- §6.4 is written around the sizes. "The transcoder follows the direct effects as well as distance does, or better" stays as a side result. "It also shows which layers weigh much" is withdrawn: on 410m what it agrees with there are the sizes.
+- The abstract makes no claim for any score beyond size.
+- The null on single layers' extra agreement is scoped to writes exchanged at the query token.
+- The paragraph on token positions says that templates account for part of the failure and that an untrained network mostly fails too.
+
+## Changed after the freeze
+
+`v11_size_summary.py`: the rounds now carry intervals, the share of the fall that is not size is saved, and the untrained effects are compared with the recorded ones by the script. No rule, statistic or input of CC1 or CC2 changed. The summary for the four trained networks was computed once into a temporary directory while the other runs were going, to plan the text; the recorded run repeats it.
+
+## Said against these results
+
+- The ratio and the effects share the variance of the target's update as a unit, and a larger exchange disturbs a block more. The comparison within one target removes the first. The second is what the ratio is. What the measurement adds is that the response varies so little.
+- The size of a source is one number per layer. A block that reads particular directions could still respond more to one source than to another of equal size, and to the extent of the response's spread (a factor of 1.6 to 2.1) it does.
+- With the first interval alone, one of the 16 cells beyond sizes and distance would have counted (SSM on 160m), and eight of the 16 beyond sizes alone.
+- The untrained copies are one or two draws each.

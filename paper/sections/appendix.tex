@@ -456,7 +456,7 @@ released record of a run is its tables and, where one was written, its memo.
 Numeric intermediates (CSV/JSON tables) are tracked in
 git; heavy artefacts (activation stores, checkpoints) are regenerable from
 scripts. A single entry point --- \code{scripts/reproduce.sh} --- checks the
-environment, runs the test suite (397 tests), asserts dataset sizes, and
+environment, runs the test suite (405 tests), asserts dataset sizes, and
 regenerates all 19 paper figures byte-identically from the tracked tables;
 \code{--toy-pipeline} additionally re-runs the full Pythia-70m lane end to
 end. Code, protocol documents, and the progress tracker are released with
@@ -722,9 +722,8 @@ $\Rsq$: the best multiple of a foreign kernel is no kernel.
 
 \paragraph{H, the group ablation over the L1 dictionary.} The controls of
 \cref{sec:evaluation:causal}, run on version~1.0's fit over the L1 dictionary with the same
-seeds and eight candidates chosen by the same rule. The group reaches $0.20$ at $10$ features ($+0.242$), and an isotropic direction of the same norm gives $+0.192$ there (\cref{tab:readouts}). The ratio, $0.79$ over distinct prompts and $0.78$ as first read, is just below the $0.8$ of the row
-``magnitude-driven'', so the row is ``partial''. From 30 features on, both drops sit at the mean clean probability of
-these prompts, $0.28$.
+seeds and eight candidates chosen by the same rule. The group reaches $0.20$ at $10$ features, and an isotropic direction of the same length does $0.78$ of its drop there, just below the $0.8$ of the row
+``magnitude-driven'', so the row is ``partial''. The rule reads a ratio of drops in probability at the first size of a coarse grid that passes. Check~GG1 repeats the ablation on a finer grid and in log-probability (\cref{app:alignment}, \cref{tab:groups}), and no sentence rests on this row any more.
 
 \paragraph{I, covering more layers at fixed targets.} On Qwen2 with our own L1 dictionaries, the recorded gap
 (its bias was not refit) is $+0.072$ over all 24 layers and $+0.043$ over the first 12, which looks like an effect of
@@ -893,12 +892,8 @@ fit, so we repeated them on the corrected one, with the reading rules committed 
 
 Refit stability, the single-feature null, the probe and the decay of the state path read as
 before, and every rule fixed for them is met. The state's lead over PCA of its codes is about twice as
-large over the MLSAE as on the original fit. The group ablation does not repeat in full. Over the MLSAE dictionary it takes 300 features
-instead of 100 to reach the threshold, and there a random direction of the same norm reproduces
-$0.74$ of the effect, below the $0.8$ we had fixed for calling it
-magnitude-driven. Over the L1
-dictionary the rule is met ($0.82$). We therefore say ``mostly'' where version~1.0 said
-``magnitude-driven'' (\cref{sec:evaluation:causal}).
+large over the MLSAE as on the original fit. The group ablation does not repeat in full. It takes $170$ features instead of $100$ to pass the threshold over the MLSAE dictionary, and $40$ instead of $10$ over the L1 one (\cref{tab:groups}).
+By check~H's rule the effect is ``magnitude-driven'' over the L1 dictionary (a ratio of $0.83$ when it was first read) and not over the MLSAE ($0.71$). That rule compares drops in probability only, and version~1.0's word is withdrawn (\cref{sec:evaluation:causal}).
 
 The fitted-gauge spectrum moves a little: the median spectral radius is $0.51$ and the maximum
 $0.75$, still with no transition at or above 1, and refits differ by $9\%$ in their sorted
@@ -909,12 +904,7 @@ the refits over the further L1 and TopK dictionaries.
 \begin{table}[!htbp]
   \centering
   \scriptsize
-  \caption{Results read off the SSM, on version~1.0's fits and on the corrected ones.
-  Group ablations (check~FF1) average the distinct prompts of eight candidate features, 602, 512, 512 and 463 in the order of the columns, and are read at the first
-  group size whose drop reaches $0.20$. Probe rows are differences in answer accuracy over layers 8--15. All intervals resample answers. The group
-  ablation over the L1 dictionary did not exist in version~1.0; its ``as recorded'' values are
-  check~H, on version~1.0's fit. ``Isotropic'' and ``shaped'' are the two norm-matched random
-  directions of \cref{sec:evaluation:causal}. $^{\ast}$At group size 100; nats are changes in log-probability.}
+  \caption{Results read off the SSM, on version~1.0's fits and on the corrected ones. The group ablations are in \cref{tab:groups}. Probe rows are differences in answer accuracy over layers 8--15, and their intervals resample answers.}
   \label{tab:readouts}
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}lllll@{}}
@@ -925,19 +915,6 @@ the refits over the further L1 and TopK dictionaries.
     match@0.7, top 200 & 0.36 & 0.29 & 1.00 & 0.96 \\
     \midrule
     largest single-feature drop & $+0.024$ & $+0.015$ & $+0.112$ & $+0.041$ \\
-    group size reaching $0.20$ & 100 & 300 & 10 & 100 \\
-    \quad drop at that size & $+0.238$ & $+0.283$ & $+0.242$ & $+0.264$ \\
-     & \CI{$+0.215$}{$+0.261$} & \CI{$+0.252$}{$+0.315$} & \CI{$+0.205$}{$+0.280$} & \CI{$+0.229$}{$+0.306$} \\
-    \quad minus isotropic & $+0.015$ & $+0.075$ & $+0.050$ & $+0.048$ \\
-     & \CI{$-0.005$}{$+0.033$} & \CI{$+0.053$}{$+0.094$} & \CI{$+0.034$}{$+0.062$} & \CI{$+0.032$}{$+0.067$} \\
-    \quad minus shaped & $+0.038$ & $+0.082$ & $+0.086$ & $+0.052$ \\
-     & \CI{$+0.017$}{$+0.058$} & \CI{$+0.060$}{$+0.105$} & \CI{$+0.067$}{$+0.105$} & \CI{$+0.039$}{$+0.069$} \\
-    \quad isotropic / group & 0.94 & 0.74 & 0.79 & 0.82 \\
-    \quad mean clean probability & 0.33 & 0.32 & 0.28 & 0.27 \\
-    random features of the same activation$^{\ast}$ & $+0.244$ & $+0.209$ & $+0.279$ & $+0.266$ \\
-    \quad the co-firing group$^{\ast}$ & $+0.238$ & $+0.081$ & $+0.279$ & $+0.264$ \\
-    \quad co-firing features in the draw$^{\ast}$ & --- & 47\% & --- & 91\% \\
-    own / other answers, nats$^{\ast}$ & $-2.87$ / $-2.23$ & $-0.82$ / $+0.76$ & $-17.07$ / $-5.56$ & $-6.80$ / $+1.09$ \\
     \midrule
     causal state $-$ PCA of its codes & $+0.052$ & $+0.099$ & $+0.133$ & $+0.119$ \\
      & \CI{$+0.006$}{$+0.106$} & \CI{$+0.039$}{$+0.167$} & \CI{$+0.071$}{$+0.205$} & \CI{$+0.056$}{$+0.192$} \\
@@ -1154,7 +1131,7 @@ We did not train the TopK dictionary again, nor the L1 dictionaries where they s
 \label{app:alignment}
 
 Two conclusions of \cref{app:reference} did not follow from its numbers. ``No score agrees with the direct effects as well as distance does'' came from comparing the codes of layer $j$ with the write of block $j$. The codes describe the state before that block writes, and the Pythia models have no codes at layer 0, so every pair with source 0 scored zero by construction.
-And ``how much a second dictionary recovers depends on the model'' came from two models with one pair of dictionaries each. The checks AA repair this. The checks of this appendix and of those before it came out of thirteen reviews of our own, in which we read each draft as a sceptical referee would: AA answers the eighth, and BB to FF the five after it.
+And ``how much a second dictionary recovers depends on the model'' came from two models with one pair of dictionaries each. The checks AA repair this. The checks of this appendix and of those before it came out of fourteen reviews of our own, in which we read each draft as a sceptical referee would: AA answers the eighth, and BB to GG the six after it.
 
 All are post hoc. Design, statistics, thresholds and consequences were committed before the runs they apply to, to \nolinkurl{runs/v11-alignment-checks/memo.md} and to the memos named below. They were \emph{not blind}: some cells had been computed before each rule was set, and the memos list which. For AA, nobody had seen Pythia-160m and Qwen2, a second fit of a map, more than the recorded splits, or a fit with the dictionaries exchanged or combined. A row needs all of its cells, and anything else is the row that says so. ``No rule'' marks numbers that only describe.
 
@@ -1187,7 +1164,7 @@ All are post hoc. Design, statistics, thresholds and consequences were committed
 \begin{table}[tp]
   \centering
   \scriptsize
-  \caption{The checks of the five reviews after that: BB the ninth, CC the tenth, DD the eleventh, EE the twelfth, FF the thirteenth. The last column is the row fixed before the run; networks as in \cref{tab:alignment}. DD1 and EE1 are given as FF1 reads them, over distinct prompts; as first read they have the same rows.}
+  \caption{The checks of the six reviews after that: BB the ninth, CC the tenth, DD the eleventh, EE the twelfth, FF the thirteenth, GG the fourteenth. The last column is the row fixed before the run; networks as in \cref{tab:alignment}. DD1, EE1 and FF1 read the group ablations of the corrected fits at one to six sizes; GG1 replaces them, and no sentence of the text rests on them any more.}
   \label{tab:later}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lp{0.42\linewidth}p{0.29\linewidth}p{0.18\linewidth}@{}}
@@ -1201,17 +1178,22 @@ All are post hoc. Design, statistics, thresholds and consequences were committed
     & \quad beyond both sizes alone, same order & on none; none; none; on the first & as above for three; depends on the network \\
     CC2 & largest share of a position's own $\Rsq$ that a kernel from another token position keeps ($\le 0.1$; or a mean $\ge 0.5$): raw; within templates; untrained copy, raw and within templates & $0.05$; $0.24$; $0.23$, $0.58$ & no transfer; partial; partial, partial \\
     \midrule
-    DD1 & fall of the own answer minus that of the other classes' answers, nats, when a hundred co-firing features are removed, minus the same for a random direction of that length (interval above 0 over both dictionaries): MLSAE; L1 & \raggedright $+0.52$ \CI{$+0.01$}{$+1.13$}, templates \CI{$-0.08$}{$+1.30$};\newline $+5.06$ \CI{$+4.28$}{$+5.84$}, templates \CI{$+4.00$}{$+6.28$} & depends on the dictionary \\
-    & \quad length of the vector that random features of the same activation remove, over the group's ($> 1.1$: length can account for a larger effect) & $1.18$; $1.08$ & longer; not longer \\
+    DD1 & specificity (\cref{tab:groups}) of a hundred co-firing features minus that of a random direction (interval above 0 over both dictionaries); length of the vector of random features of the same activation over the group's ($> 1.1$): MLSAE; L1 & open, above 0; $1.18$, $1.08$ & depends on the dictionary; longer, not longer \\
     DD2 & SSM over an L1 dictionary trained without the test prompts, minus the per-layer decoder of its rank (interval above 0) and of its size (not above 0); match@0.7 of three refits ($\ge 0.9$) & $+0.039$ \CI{$+0.034$}{$+0.046$};\newline $-0.0049$ \CI{$-0.0059$}{$-0.0042$};\newline $0.97$ & repeats \\
     \midrule
-    EE1 & the same specificity, for random features of the same activation at the length of the group's vector, minus the group's, MLSAE (interval above 0) & \raggedright $+1.62$ \CI{$+1.31$}{$+1.89$}, templates \CI{$+1.25$}{$+2.03$} & more specific at equal length \\
+    EE1 & the same specificity, for random features of the same activation at the length of the group's vector, minus the group's, MLSAE (interval above 0) & above 0 & more specific at equal length \\
     EE2 & state $-$ PCA of its codes, MLSAE; L1: answer among the probe's five likeliest (interval above 0 over both) & $+0.012$ \CI{$-0.019$}{$+0.046$};\newline $+0.027$ \CI{$-0.006$}{$+0.065$} & first rank only \\
     & \quad $\Rsq$ of the confidence, $-$ PCA; $-$ per-layer projection; accuracy on the relation class, $-$ PCA (intervals below 0 over both) & $-0.12$, $-0.11$; $-0.16$, $-0.20$;\newline $-0.04$, $-0.06$; all below 0 & reads it worse (three times) \\
     \midrule
-    FF1 & drop for a group of $1$, $3$, $10$, $30$, $100$, $300$ co-firing features minus that for a random direction of the same length (a side is named where two intervals exclude 0): MLSAE; L1 & \raggedright open, open, below, below, open, above;\newline open, open, open, above, above, above & named at those sizes only \\
-    & \quad drop for random features of the same activation minus that for the strongest hundred, MLSAE: shortened; lengthened to equal length (two intervals above 0, both) & $+0.077$ \CI{$+0.037$}{$+0.120$};\newline $+0.069$ \CI{$+0.026$}{$+0.113$} & more at equal length \\
-    & \quad first size with a mean drop of $0.20$, and its interval: MLSAE; L1 & $300$ \CI{$0.252$}{$0.315$};\newline $100$ \CI{$0.229$}{$0.306$} & size quoted \\
+    FF1 & drop for a group minus that for a random direction, six sizes (a side is named where two intervals exclude 0); for random features of the same activation minus the strongest hundred, at equal length (both above 0); first size that passes & sides differ with the size; above 0; $300$ (MLSAE), $100$ (L1) & named at those sizes; more at equal length; quoted \\
+    \midrule
+    GG1 & smallest size from which on every size of the grid has a mean drop of at least $0.20$ (one in every fit): MLSAE, L1; version~1.0's MLSAE, L1 & $170$, $40$; $100$, $10$ & large enough groups pass \\
+    & \quad drop for an isotropic direction at the 42 sizes, over the four fits, at which the group passes (all $\ge 0.20$; or all $\ge 0.15$) & lowest $0.168$ & comes close or passes \\
+    & \quad group minus control at these sizes, in how many cells above 0 (holds only if in all 42), in log-probability; probability; specificity: isotropic direction & $42$; $41$; $39$ & holds everywhere; depends; depends \\
+    & \quad \quad shaped direction & $42$; $42$; $40$ & holds; holds; depends \\
+    & \quad \quad as many random features & $42$; $42$; $41$ & holds; holds; depends \\
+    & \quad random features of the same activation minus the group, above 0 / below 0 at the 41 sizes where the draw is a control, same three readouts: as drawn & $20/3$; $20/3$; $35/1$ & depends (three times) \\
+    & \quad \quad draw shortened to the group's length; group lengthened to the draw's & $26/3$, $26/5$, $33/2$; $22/8$, $24/8$, $31/3$ & depends (six times) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1386,7 +1368,7 @@ On the untrained \pythia{} the CLT keeps $+0.55$ with the sizes taken out, which
 \paragraph{Writes exchanged at all positions (no rule).} Here far more is exchanged than at the query token, and we measured how much on the same prompt pairs (memos of DD, EE and FF: \nolinkurl{runs/v11-scope-checks}, \nolinkurl{runs/v11-length-checks}, \nolinkurl{runs/v11-prompt-checks}). Summed over the other positions the writes vary $24$, $36$, $23$ and $50$ times as much as at the query token (medians over blocks), and yet they move a later block no more than the write there does (\cref{tab:positions}). The two effects add up to
 that of both, with a median ratio of $0.98$ to $1.01$. On three networks the size of a write elsewhere also ranks its effects, though less closely than at the query token ($0.85$ to $0.92$ against $0.98$ to $0.99$), and the response to it varies several times as much. On the Qwen2 prefix it does not ($0.15$).
 
-A plain sum over positions is nearly all variance from elsewhere, while about half of the effect or more comes from the query token. A size that gives the other positions a smaller weight does better. We took the ratio of the two median responses as the weight, $0.0064$, $0.018$, $0.010$ and $0.0041$ on the four networks. The size is then ahead of distance on three of them and level on the Qwen2 prefix, and ahead of the CLT on two and level on two (\cref{tab:maps}, which has bootstrap intervals; the jackknife agrees). With $0.01$ as the weight for every network the rank correlations are $0.93$, $0.93$, $0.87$ and $0.54$, and on the Qwen2 prefix that size is behind distance. We did not ask which positions carry the effect.
+A plain sum over positions is nearly all variance from elsewhere, while about half of the effect or more comes from the query token. A size that gives the other positions a smaller weight does better on three of them, and about as well on GPT-2-small ($0.94$ against $0.95$). We took the ratio of the two median responses as the weight, $0.0064$, $0.018$, $0.010$ and $0.0041$ on the four networks. The size is then ahead of distance on three of them and level on the Qwen2 prefix, and ahead of the CLT on two and level on two (\cref{tab:maps}, which has bootstrap intervals; the jackknife agrees). With $0.01$ as the weight for every network the rank correlations are $0.93$, $0.93$, $0.87$ and $0.54$, and on the Qwen2 prefix that size is behind distance. We did not ask which positions carry the effect.
 
 \begin{table}[tbp]
   \centering
@@ -1445,12 +1427,53 @@ Taking distance alone out leaves $33\%$, $20\%$, $30\%$ and $41\%$ of the varian
 \paragraph{Token positions (CC2).} The test of \cref{sec:phase2:scope} had none of the controls that depth bands and relation classes had met. We repeated it on the same 1{,}523 prompts (1{,}218 for training), on the 15 templates of \cref{tab:templates} with every template's mean update removed at each position (773 and 187 prompts), and both on an untrained copy that reads the same prompts. The rule looks at how much of a position's own $\Rsq$ the kernels of other positions keep: ``no transfer'' if none keeps more than a tenth, ``transfers'' if they keep half on average. A position whose own $\Rsq$ is below $0.05$ is not
 scored, which on the untrained copy leaves out the last subject token. Only the repeated test has the row ``no transfer'', with the recorded values. Within templates foreign kernels score $-0.80$ to $+0.09$, where the positions' own reach $0.19$ to $0.62$. On the untrained copy they score $-0.25$ to $+0.05$ against $0.20$ to $0.54$, and within templates there $-0.11$ to $+0.09$ against $0.12$ to $0.30$, where five of nine are positive and keep 13--58\%. Without training the failure is thus milder, and mildest within templates. The 32 prompts whose subject is a single token are not in these tables; on them five of six transfers are negative and the sixth is at $+0.02$.
 
-\paragraph{Removed groups (DD1, EE1 and FF1).} DD1 and EE1 were first read with $t$ intervals over the eight candidates, as if these were independent. They are not. A candidate only chooses the hundred prompts, and the choices overlap: 800 rows are 512 distinct prompts over the MLSAE dictionary, with 91 answers and 43 templates (Kish's effective numbers 25 and 14), and 463 over the L1 one, with 67 answers and 25 templates (16 and 9). FF1 (\nolinkurl{runs/v11-prompt-checks/memo.md}) repeats the ablations of \cref{sec:evaluation:causal} with every prompt saved, and every recorded mean comes back to $2\times10^{-6}$. It counts each distinct prompt once and resamples answers, and templates as a check. A comparison holds if both intervals exclude zero on the same side. It also repairs the specificity, the fall of the own answer's log-probability minus that of the other classes' answers. The other classes had been those other than the \emph{candidate's}, which for some prompts put the own answer among them; they are now those other than the prompt's own. Both rows come out as before (\cref{tab:later}).
+\paragraph{Removed groups (GG1).} \Cref{tab:groups} has the ablations behind the last part of \cref{sec:evaluation:causal}. They cover two fits over each dictionary and twenty sizes, on the prompts of eight candidate features per fit, each distinct prompt counted once. Every random arm is the mean of two draws. A comparison ``holds'' if two intervals exclude zero on the same side, one that resamples answers and one that resamples templates. \emph{Random features of the same activation} are active features drawn in random order until their summed activation reaches that of the strongest $k$. A draw that contains more than half of these on average is no control, so there are none above $100$ and $20$ features on the corrected fits and $130$ and $20$ on version~1.0's. The rules were committed before the runs (\nolinkurl{runs/v11-group-checks/memo.md}), but the corrected fits had been looked at before on both scales, and the memo says what was known. \Cref{tab:later} has the outcomes. The isotropic direction itself is at $0.20$ or more from $300$ (MLSAE) and $60$ features (L1) on, and on version~1.0's fits from $100$ and $15$. All cells with both intervals, and every prompt, are in \nolinkurl{runs/2026-12-31-v11q-*}. (A single feature's contribution costs much of the answer when it is amplified: multiplied by ten, those of two features of version~1.0's MLSAE fit cost $0.36$ and $0.27$ of its probability.)
 
-An \emph{isotropic direction} as long as the group's vector does more than the group over the MLSAE dictionary at $10$ features ($0.042$ \CI{$0.020$}{$0.061$}) and at $30$, and less at $300$. At $1$, $3$ and $100$ features nothing holds (at $100$ the group is at $-0.042$ \CI{$-0.093$}{$+0.010$} against it). Over the L1 dictionary the group does more from $30$ features on, and below that nothing holds. Per answer class the picture is not uniform. On the prompts of three of the eight MLSAE candidates, organization features that share most of their prompts, a hundred features lower the other classes' answers by $0.1$ to $0.3$ nats more than the own one. A single feature's contribution costs much of the answer only when it is amplified: multiplied by ten, those of two features (version~1.0's MLSAE fit) cost $0.36$ and $0.27$ of its probability.
-
-\emph{Random features of the same activation}, version~1.0's control, are active features drawn in random order until their summed activation reaches that of the
-strongest hundred, on average $769$ of $1{,}662$ over the MLSAE dictionary and $1{,}184$ of $1{,}325$ over the L1 one. We had fixed beforehand that a draw with more than half of the co-firing features in it is no test. It holds $47\%$ of them over the MLSAE and $91\%$ over L1, so over L1 we conclude nothing from it. The strongest hundred have $46\%$ and $90\%$ of an example's activation and the strongest three hundred $81\%$ and $98\%$, so the groups that reach the threshold can have no control of this kind. (These shares are averages over the candidates' prompts.) The vector that the draw removes is longer than the group's by a factor of $1.18$ \CI{$1.16$}{$1.20$} and $1.08$ \CI{$1.07$}{$1.10$}, so we compared the two at equal length as well, rescaling one vector to the length of the other, prompt by prompt. The draw costs more than the strongest hundred by $0.128$ \CI{$0.083$}{$0.173$} as drawn, by $0.077$ and $0.069$ with the one or the other vector rescaled (\cref{tab:later}), and by $0.091$ \CI{$0.047$}{$0.140$} with equal lengths at every layer, so $54$ to $71\%$ of the difference is left. Its specificity is higher by $2.6$ nats as drawn and by $1.6$ to $1.8$ at equal length. Templates resampled, each of these stays above zero. A shortened vector is no longer what removing these features does, so this compares directions and not smaller groups. An isotropic direction as long as the draw's vector costs $+0.165$, less than the draw by $0.044$ \CI{$0.020$}{$0.067$}, and is less specific by $2.7$ nats.
+\begin{table}[tbp]
+  \centering
+  \scriptsize
+  \caption{Removing the $k$ strongest features of each prompt (``group''), and controls: an isotropic (iso.) and a shaped random direction of the length of the group's vector at each layer, $k$ random features, and random features of the same total activation (act.). ``Held'': share of a prompt's activation in the group. Own answer: fall of its log-probability. Specificity: that fall minus the fall for the answers of the classes other than the prompt's own. Means over distinct prompts. Unmarked controls do less than the group, with both intervals; $^{+}$: more than the group, with both; $^{\circ}$: neither.}
+  \label{tab:groups}
+  \setlength{\tabcolsep}{2.3pt}
+  \begin{tabular}{@{}rr@{\hspace{6pt}}lllll@{\hspace{8pt}}lllll@{\hspace{8pt}}llll@{}}
+    \toprule
+    & & \multicolumn{5}{c}{Drop in probability} & \multicolumn{5}{c}{Own answer, nats} & \multicolumn{4}{c}{Specificity, nats} \\
+    $k$ & held & group & iso. & shaped & $k$ rand. & act. & group & iso. & shaped & $k$ rand. & act. & group & iso. & shaped & act. \\
+    \midrule
+    \multicolumn{16}{@{}l}{\emph{MLSAE, corrected fit} (512 prompts, mean clean probability $0.32$, passes from $170$ features on)} \\
+    10 & 8\% & $-$0.005 & 0.043$^+$ & 0.033$^+$ & 0.002$^\circ$ & 0.033$^+$ & 0.00 & 0.20$^+$ & 0.17$^+$ & 0.01$^\circ$ & 0.16$^+$ & $-$0.08 & 0.29$^+$ & 0.26$^+$ & 0.54$^+$ \\
+    30 & 20\% & $-$0.004 & 0.082$^+$ & 0.071$^+$ & 0.005$^\circ$ & 0.084$^+$ & 0.09 & 0.43$^+$ & 0.37$^+$ & 0.02$^\circ$ & 0.53$^+$ & 0.18 & 0.60$^+$ & 0.56$^+$ & 1.41$^+$ \\
+    100 & 46\% & 0.081 & 0.131$^\circ$ & 0.123$^\circ$ & 0.024 & 0.213$^+$ & 0.82 & 0.81$^\circ$ & 0.76$^\circ$ & 0.11 & 2.25$^+$ & 1.58 & 1.11$^\circ$ & 1.12$^\circ$ & 4.16$^+$ \\
+    170 & 63\% & 0.210 & 0.168 & 0.155 & 0.041 & --- & 2.20 & 1.21 & 1.11 & 0.21 & --- & 3.68 & 1.59 & 1.57 & --- \\
+    300 & 80\% & 0.283 & 0.214 & 0.196 & 0.078 & --- & 4.32 & 1.94 & 1.81 & 0.48 & --- & 6.24 & 2.35 & 2.33 & --- \\
+    1000 & 100\% & 0.319 & 0.289 & 0.276 & 0.278 & --- & 11.18 & 4.27 & 4.05 & 3.96 & --- & 13.14 & 4.26 & 4.16 & --- \\
+    \midrule
+    \multicolumn{16}{@{}l}{\emph{Trained L1, corrected fit} (463 prompts, mean clean probability $0.27$, passes from $40$ features on)} \\
+    10 & 25\% & 0.020 & 0.037$^+$ & 0.038$^+$ & 0.002$^\circ$ & 0.103$^+$ & 0.18 & 0.21$^\circ$ & 0.23$^\circ$ & 0.02 & 1.06$^+$ & $-$0.01 & 0.24$^\circ$ & 0.26$^+$ & 2.06$^+$ \\
+    20 & 48\% & 0.060 & 0.083$^+$ & 0.084$^\circ$ & 0.004 & 0.205$^+$ & 0.46 & 0.58$^\circ$ & 0.59$^+$ & 0.03 & 3.05$^+$ & $-$0.35 & 0.67$^+$ & 0.74$^+$ & 4.56$^+$ \\
+    40 & 72\% & 0.229 & 0.180 & 0.174 & 0.011 & --- & 4.33 & 1.84 & 2.13 & 0.08 & --- & 4.69 & 1.87 & 2.17 & --- \\
+    100 & 90\% & 0.264 & 0.226 & 0.213 & 0.024 & --- & 6.80 & 3.21 & 3.47 & 0.19 & --- & 7.89 & 2.90 & 3.25 & --- \\
+    300 & 98\% & 0.267 & 0.241 & 0.233 & 0.095 & --- & 9.79 & 3.92 & 4.31 & 0.89 & --- & 11.18 & 3.40 & 3.85 & --- \\
+    1000 & 100\% & 0.267 & 0.245 & 0.238 & 0.260 & --- & 11.04 & 4.20 & 4.61 & 7.24 & --- & 12.42 & 3.59 & 4.02 & --- \\
+    \midrule
+    \multicolumn{16}{@{}l}{\emph{MLSAE, version~1.0's fit} (602 prompts, mean clean probability $0.33$, passes from $100$ features on)} \\
+    10 & 7\% & 0.003 & 0.073$^+$ & 0.047$^+$ & 0.004$^\circ$ & 0.025$^\circ$ & 0.08 & 0.37$^+$ & 0.23$^+$ & 0.02$^\circ$ & 0.13$^\circ$ & $-$0.86 & 0.46$^+$ & 0.29$^+$ & 0.11$^+$ \\
+    30 & 16\% & 0.038 & 0.138$^+$ & 0.110$^+$ & 0.010$^\circ$ & 0.062$^\circ$ & 0.34 & 0.79$^+$ & 0.61$^+$ & 0.05 & 0.37$^\circ$ & $-$0.93 & 0.93$^+$ & 0.76$^+$ & 0.25$^+$ \\
+    70 & 29\% & 0.143 & 0.198$^+$ & 0.171$^\circ$ & 0.025 & 0.159$^\circ$ & 1.29 & 1.40$^\circ$ & 1.13$^\circ$ & 0.13 & 1.27$^\circ$ & $-$0.35 & 1.57$^+$ & 1.41$^+$ & 0.94$^+$ \\
+    100 & 37\% & 0.238 & 0.227$^\circ$ & 0.200 & 0.037 & 0.249$^\circ$ & 2.87 & 1.79 & 1.44 & 0.20 & 2.81$^\circ$ & 0.63 & 1.96$^+$ & 1.75$^+$ & 2.15$^+$ \\
+    300 & 70\% & 0.330 & 0.318 & 0.306 & 0.151 & --- & 15.86 & 4.99 & 4.31 & 1.33 & --- & 11.19 & 4.73 & 4.56 & --- \\
+    1000 & 100\% & 0.330 & 0.329 & 0.328 & 0.329 & --- & 20.20 & 8.75 & 7.91 & 19.08 & --- & 14.30 & 7.48 & 7.46 & --- \\
+    \midrule
+    \multicolumn{16}{@{}l}{\emph{Trained L1, version~1.0's fit} (512 prompts, mean clean probability $0.28$, passes from $10$ features on)} \\
+    3 & 8\% & 0.062 & 0.050$^\circ$ & 0.042$^\circ$ & 0.002 & 0.064$^\circ$ & 0.33 & 0.29$^\circ$ & 0.24$^\circ$ & 0.01 & 0.41$^\circ$ & 0.22 & 0.37$^\circ$ & 0.32$^\circ$ & 0.43$^+$ \\
+    10 & 25\% & 0.242 & 0.192 & 0.144 & 0.006 & 0.207 & 4.44 & 1.75 & 1.12 & 0.03 & 2.63 & 2.44 & 1.79$^\circ$ & 1.23 & 2.19$^\circ$ \\
+    20 & 46\% & 0.279 & 0.263 & 0.233 & 0.012 & 0.276 & 14.23 & 4.31 & 3.27 & 0.07 & 10.86 & 8.54 & 3.79 & 3.10 & 8.10$^\circ$ \\
+    100 & 87\% & 0.279 & 0.277 & 0.273 & 0.065 & --- & 17.07 & 7.89 & 7.59 & 0.42 & --- & 11.51 & 6.52 & 6.59 & --- \\
+    300 & 97\% & 0.279 & 0.278 & 0.276 & 0.192 & --- & 17.90 & 8.51 & 8.14 & 3.00 & --- & 12.53 & 7.03 & 7.13 & --- \\
+    1000 & 100\% & 0.279 & 0.278 & 0.277 & 0.279 & --- & 18.61 & 8.73 & 8.41 & 16.95 & --- & 13.21 & 7.20 & 7.31 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \paragraph{Other readouts of the probe (EE2).} When the rule was set we had seen the levels of these readouts and had computed no intervals. The levels are in \cref{sec:evaluation:probe}, except that the per-layer projection has the answer among the five likeliest in $0.768$ (MLSAE) and $0.771$ (L1) of cases, ahead of the state by $0.023$ \CI{$0.012$}{$0.037$} and $0.025$ \CI{$0.015$}{$0.037$}. The row ``first rank only'' records that the lead over PCA was not separated from zero, and no more. The $\Rsq$ of the confidence is $0.122$ \CI{$0.062$}{$0.178$} and $0.114$ \CI{$0.057$}{$0.167$} below that of PCA and $0.155$ \CI{$0.101$}{$0.204$} and $0.201$ \CI{$0.147$}{$0.245$} below that of the projection, and the accuracy on the relation class $0.040$ \CI{$0.030$}{$0.052$} and $0.057$ \CI{$0.045$}{$0.074$} below that of PCA.
 
@@ -1562,7 +1585,7 @@ $+0.037$).
   \caption{The SSM's gain over a per-layer decoder,
   against depth (three fits, mean$\pm$sd). Filled: the per-layer decoder has
   the SSM's rank. Open: it has the SSM's parameter count. At equal rank the gain rises along the Pythia line, and the 12-layer
-  points of two other families lie level with the 24-layer one; at equal size every mean is
+  points of two other families (drawn on either side of 12) lie level with the 24-layer one; at equal size every mean is
   below zero. Dictionary
   type, width, parameter count and training-set size vary along the axis, and the
   Qwen point is a 12-layer prefix of a 24-layer model
@@ -1787,12 +1810,12 @@ Version~1.0's run tables stay in the repository as they were, and the numbers of
   \item \emph{The reconstruction gain} is no longer read as evidence for a cross-layer state (\cref{sec:evaluation:gate3}).
   \item \emph{H1.} Most of the predictability is what the prompts of a template share, and much of the rest is what those with the same answer share (\cref{sec:phase1:template}).
   \item \emph{H2.} Untrained networks fail the test as well, so its failure is no finding about training (\cref{sec:phase2:stationarity}).
-  \item \emph{The scores and the network.} Version~1.1 measures direct effects between layers. For writes at the query token no score follows them as closely as the sizes of the two updates do, and beyond sizes and distance we detect no agreement on the primary model. On the 12-layer networks it could hardly have been seen. For writes exchanged at all tokens the sizes are a rougher guide and the question is open (\cref{sec:evaluation:routes}).
+  \item \emph{The scores and the network.} Version~1.1 measures direct effects between layers of trained networks. For writes at the query token no score follows them as closely as the sizes of the two updates do, and beyond sizes and distance we detect no agreement on the primary model; the other three are too small to tell. For writes at all tokens the sizes are a rougher guide and the question is open (\cref{sec:evaluation:routes}).
   \item \emph{Order.} That one lag is enough, and that the MLP write has no memory and the attention write a long one, holds for raw updates only (\cref{sec:phase1:sublayer,sec:phase2:kstar}).
   \item \emph{``Circuit-specific kernels''} came from an intercept carried over between classes (\cref{sec:phase2:scope}).
-  \item \emph{Stability.} Version~1.0 called directions over TopK dictionaries unidentifiable across seeds. No dictionary had been retrained, and the contrast holds for the
+  \item \emph{Stability.} Directions over TopK dictionaries are not ``unidentifiable across seeds'': no dictionary had been retrained, and the contrast holds for the
     heaviest latents only (\cref{sec:evaluation:stability}).
   \item \emph{The state probe.} Its lead is credited to training on reconstruction, not to the state, and is scoped to templates the probe has seen (\cref{sec:evaluation:probe}).
-  \item \emph{The causal null} is limited to a feature's contribution to the updates. It now also covers features that differ between prompts (\cref{sec:evaluation:causal}).
+  \item \emph{The causal null} is limited to a feature's contribution to the updates, and now covers features that differ between prompts. That the effect of groups is ``magnitude-driven'' is withdrawn (\cref{sec:evaluation:causal}).
   \item \emph{The record.} The registration is internal and verifiable from Phase~2 onward only, and four deviations were missing from the list (\cref{app:prereg}).
 \end{itemize}

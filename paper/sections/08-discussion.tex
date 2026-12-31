@@ -4,8 +4,8 @@
 \paragraph{What the scores measure.}
 Every score in this paper relates what one layer writes to what other layers wrote, and each looked at first like a statement about propagation. With the controls beside them, they say
 less, and in three different ways. Some of what they pick up is common to the prompts: a template, or a template with its answer. Some belongs to the measuring model: its size, its number of output dimensions, or codes that are refit
-to the target. And some is a description of the layer's own input by other means: next to $\vl$ itself, earlier layers' codes and updates add almost nothing to a linear prediction of $\Dl$.
-None of this says that layers do not use one another's writes. They do. Exchanging what one block wrote changes a later block's update (\cref{sec:evaluation:routes}). For a write at the query token, how much it changes follows from how much the two layers write, nearly regardless of which layer the write came from. That is what one would expect of a block that reads a sum there, and it makes the sizes of the updates the first thing to set beside a cross-layer score. A write at another token has to be read by attention, and its size is a rougher guide to what it does. A transcoder's contributions agree with the measured effects too, but less closely than the sizes do. We would therefore not read a score of this kind as a map of what goes where. Where such a map is wanted it can be measured, by running one block again for each pair of layers and prompts.
+to the target. And some is a description of the layer's own input by other means: next to $\vl$ itself, earlier layers' codes and updates add little to a linear prediction of $\Dl$.
+None of this says that layers do not use one another's writes. They do. Exchanging what one block wrote changes a later block's update (\cref{sec:evaluation:routes}). For a write at the query token of a trained network, how much it changes follows from how much the two layers write, nearly regardless of which layer the write came from. That is what one would expect of a block that reads a sum there, and it makes the sizes of the updates the first thing to set beside a cross-layer score. A write at another token has to be read by attention, and its size is a rougher guide to what it does. A transcoder's contributions agree with the measured effects too, but less closely than the sizes do. We would therefore not read a score of this kind as a map of what goes where. Where such a map is wanted it can be measured, by running one block again for each pair of layers and prompts.
 
 \paragraph{What kind of thing is depth structure?}
 Residual updates are predictable across depth, and most of that predictability is of an
@@ -22,9 +22,9 @@ networks with random weights, whose layers have nothing in common but their dist
 
 \paragraph{What the state-space model showed.}
 The SSM was the pre-registered consequence of H2's failure, and its gain over a per-layer decoder of equal rank
-is what we would have called evidence of cross-layer propagation. It is not. Scramble the layers so that nothing links them, and 49--84\% of the gain remains, or 65--98\% when the two fits are stopped alike, depending on how; an untrained network has as much of it; and across networks it follows what
+is what we would have called evidence of cross-layer propagation. It is not. Scramble the layers so that nothing links them, and 49--84\% of the gain remains, or 65--98\% when the two fits are stopped alike, depending on how; untrained networks have at least as much of it; and across networks it follows what
 32 more principal components are worth (\cref{sec:evaluation:gate3}). Take the state's own output
-dimensions away and nothing is left. That control could hardly have come out otherwise, because cross-layer signals that we planted barely move this score either. With test codes refit to the updates, it does not see what the model was built to find.
+dimensions away and nothing is left under this score. That control could hardly have come out otherwise, because cross-layer signals that we planted barely move this score either. With test codes refit to the updates, it does not see what the model was built to find.
 It is not about features either: give every latent another latent's decoder,
 and at least 96\% of it is back after the protocol's 100 steps. Three checks would have
 told us early, and they are cheap: destroy the
@@ -32,14 +32,14 @@ link between layers and refit, shuffle the features, and plant a signal to see w
 
 \paragraph{Consequences for cross-layer interpretability methods.}
 A transcoder that reads all earlier layers beats a per-layer decoder with
-as many parameters on frozen codes, on every split of two models, by $0.012$ to $0.019$. It would be natural to read that as features of earlier layers carrying something that a later layer needs and its own features lack. Much of it needs nothing of the kind. A second dictionary of the layer itself does about as much for the decoder as all earlier layers do, and once both decoders have it, $0.004$ and $0.007$ of the lead are left on the split we tried. On GPT-2-small that is about what earlier codes add to a regression on the layer's input ($0.005$).
-This matters where a transcoder's reconstruction is used to argue for its cross-layer edges. Better reconstruction does not by itself show that the edges correspond to anything, and at the level of whole layers the transcoder's contributions follow the direct effects of writes at the query token, as far as we can tell, only through the sizes of the updates and the distance between layers (\cref{sec:evaluation:routes}). A comparison at equal size, against a per-layer model with more input from the same
+as many parameters on frozen codes, on every split of two models, by $0.012$ to $0.019$. It would be natural to read that as features of earlier layers carrying something that a later layer needs and its own features lack. Much of it needs nothing of the kind. In three of four cases a second dictionary of the layer itself does at least as much for the decoder as all earlier layers do, and once both decoders have it, $0.004$ and $0.007$ of the lead are left on the split we tried. On GPT-2-small that is about what earlier codes add to a regression on the layer's input ($0.005$).
+This matters where a transcoder's reconstruction is used to argue for its cross-layer edges. Better reconstruction does not by itself show that the edges correspond to anything, and at the level of whole layers the transcoder's contributions follow the direct effects of writes at the query token, as far as we can tell on the primary model, only through the sizes of the updates and the distance between layers (\cref{sec:evaluation:routes}). A comparison at equal size, against a per-layer model with more input from the same
 layer, is the least one should ask. It does not bear on what a transcoder's graph is otherwise good for, and we tested the residual-write variant on frozen dictionaries only. The small recurrent state picks up little of the transcoder's gain ($+0.006$ at equal output dimensions and nothing measurable at
 equal size), so we cannot recommend it as a cheaper substitute.
 
 Our stability finding
 adds an orthogonal
-caution. The SSM's write directions for the heaviest features were not
+caution. On the primary model the SSM's write directions for the heaviest features were not
 reproduced across refits over TopK dictionaries, while over L1
 dictionaries they were. For the many lighter features the kind of dictionary did not matter, and more than a third of the write directions came back differently over either. What we re-initialised is the downstream model, not the SAE, so a pipeline that learns
 per-feature readouts over a dictionary and then names, steers, or
@@ -52,12 +52,12 @@ regime they do not, under either mechanism (\cref{sec:evaluation:stability}).
 No feature's contribution to the updates reaches the pre-registered threshold, over either dictionary. That was a weak statement as long as the screened features were active on every prompt, and it is a better one now that
 twelve features per dictionary that do differ between prompts give the same result. It is still limited over the L1 dictionary, where some of those contributions cost 37--46\% of an answer probability that was low to begin with.
 Taking the latent itself out of the state does reach the threshold over the L1 dictionary. For the always-on latents that means little, because setting them to their average costs almost nothing. For those that vary it means that the answer depends on them being
-there, and not that a fact is kept in them. Groups of a hundred or three hundred features do clear the threshold, but they are most of the code, and a random direction of the same length clears it too. Over one dictionary, random features of the same total activation do more than the strongest features and are more specific to the answer, also when the removed vectors are equally long. This is
+there, and not that a fact is kept in them. Large enough groups of features do clear the threshold, but a random direction of the same length comes close to it or clears it too, so clearing it does not show that these features are special. The null for single features is
 consistent with the drift in the
 editing literature away from single-component accounts
-\citep{hase2023does}, and it is a calibration point for ablation-based evaluation
+\citep{hase2023does}, and the groups are a calibration point for ablation-based evaluation
 generally: group-ablation effects need random controls matched in length and in activation,
-at every group size, before they can be read as evidence about privileged feature sets
+at every group size and in log-probability as well as in probability, before they can be read as evidence about privileged feature sets
 --- the intervention-level analogue of the random-baseline sanity checks
 \citet{korznikov2026sanity} argue SAE evaluations need.
 

@@ -14,7 +14,6 @@ selectable text, tight layout, no overlaps) is centralised in :func:`apply_style
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +25,6 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator  # noqa: E402
-from scipy import stats  # noqa: E402
 
 _STYLED = False
 
@@ -705,37 +703,35 @@ def distributed_control(js: dict[str, Any], *, title="Distributed-code control")
     return fig
 
 
-def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20) -> plt.Figure:
+def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20,
+                   at: int = 100) -> plt.Figure:
     """Group ablation against its controls, one panel per dictionary (repo fig09).
 
-    Every group size is shown, with 95% t intervals over the candidate features and the mean
-    clean probability of the examples, the most any ablation can take away: a ratio of two drops
-    read near that line says little. Random features of the same total activation were removed at
-    one group size.
+    ``panels``: title -> one fit of the summary of check FF1. Every distinct prompt counts once,
+    intervals resample answers. Random features of the same total activation were removed at the
+    size ``at`` only. The mean clean probability of the prompts is the most any ablation can take
+    away: a ratio of two drops read near that line says little.
     """
-    def mean_and_half(drops):                                            # [candidate, ...]
-        n = len(drops)
-        return drops.mean(0), (stats.t.ppf(0.975, n - 1) * drops.std(0, ddof=1) / math.sqrt(n))
+    def draw(ax, x, cells, style, color, label, **kw):
+        y, lo, hi = (np.array([c[k] for c in cells]) for k in ("value", "ci_lo", "ci_hi"))
+        ax.errorbar(x, y, yerr=(y - lo, hi - y), fmt=style, color=color, elinewidth=0.9,
+                    capsize=2, label=label, **kw)
 
-    arms = (("top", "-o", "C3", "top-$k$ co-firing features"),
-            ("normrand_iso", "-D", "C1", "random direction, same norm (isotropic)"),
-            ("normrand_shaped", "-v", "C4", "random direction, same norm (shaped)"),
+    arms = (("cofiring", "-o", "C3", "top-$k$ co-firing features"),
+            ("isotropic", "-D", "C1", "random direction, same norm (isotropic)"),
+            ("shaped", "-v", "C4", "random direction, same norm (shaped)"),
             ("random", "-s", "C0", "$k$ random features"))
     fig, axes = plt.subplots(1, len(panels), figsize=(FULL / 2 * len(panels), 3.9), squeeze=False,
                              sharey=True)
-    for ax, (title, js) in zip(axes[0], panels.items(), strict=True):
-        ks = np.asarray(js["ks"], dtype=float)
-        cand = js["per_candidate"]
+    for ax, (title, fit) in zip(axes[0], panels.items(), strict=True):
         for (key, style, color, label), dodge in zip(arms, (0.94, 1.0, 1.06, 1.0), strict=True):
-            y, half = mean_and_half(np.array([c[f"drop_{key}"] for c in cand]))
-            ax.errorbar(ks * dodge, y, yerr=half, fmt=style, color=color, ms=4.5, lw=1.3,
-                        elinewidth=0.9, capsize=2, label=label)
-        y, half = mean_and_half(np.array([c["drop_massmatched"] for c in cand]))
-        ax.errorbar(js["mass_match_k"] * 1.13, y, yerr=half, fmt="^", color="C2", ms=6.5,
-                    elinewidth=0.9, capsize=2, label="random features, same total activation")
+            ks = np.array([float(k) for k in fit["drop"][key]])
+            draw(ax, ks * dodge, list(fit["drop"][key].values()), style, color, label, ms=4.5,
+                 lw=1.3)
+        draw(ax, [at * 1.13], [fit["vectors"]["mass"]["drop"]], "^", "C2",
+             "random features, same total activation", ms=6.5)
         ax.axhline(threshold, ls="--", color="0.4", lw=1, label=f"{threshold:.2f} threshold")
-        clean = float(np.mean([c["clean_prob"] for c in cand]))
-        ax.axhline(clean, ls=":", color="k", lw=1, label="mean clean probability")
+        ax.axhline(fit["clean"]["value"], ls=":", color="k", lw=1, label="mean clean probability")
         ax.set_xscale("log")
         ax.set_xlabel("group size $k$ (features ablated per example)")
         ax.set_title(title)

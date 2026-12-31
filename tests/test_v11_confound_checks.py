@@ -206,21 +206,26 @@ def test_remaining_rows():
 
 # --- figures of the round ---------------------------------------------------------------------
 
-def test_group_ablation_draws_t_intervals_and_the_ceiling():
+def test_group_ablation_draws_the_recorded_intervals_and_the_ceiling():
     from layer_dynamics import figures
 
-    ks = [1, 10, 100]
     rng = np.random.default_rng(0)
-    cand = [{"clean_prob": 0.3, **{f"drop_{k}": rng.uniform(0, 0.3, 3).tolist() for k in
-                                    ("top", "normrand_iso", "normrand_shaped", "random")},
-             "drop_massmatched": rng.uniform(0, 0.3)} for _ in range(8)]
-    panel = {"ks": ks, "mass_match_k": 100, "per_candidate": cand}
-    fig = figures.group_ablation({"a": panel, "b": panel})
+
+    def cell():
+        y = rng.uniform(0, 0.3)
+        return {"value": y, "ci_lo": y - 0.01, "ci_hi": y + 0.03}
+
+    fit = {"clean": {"value": 0.3}, "vectors": {"mass": {"drop": cell()}},
+           "drop": {n: {str(k): cell() for k in (1, 10, 100)}
+                    for n in ("cofiring", "random", "isotropic", "shaped")}}
+    fig = figures.group_ablation({"a": fit, "b": fit})
     ax = fig.axes[0]
-    drawn = ax.containers[0].lines[0].get_ydata()
-    assert np.allclose(drawn, np.mean([c["drop_top"] for c in cand], axis=0))
+    y = [c["value"] for c in fit["drop"]["cofiring"].values()]
+    assert np.allclose(ax.containers[0].lines[0].get_ydata(), y)
+    ends = ax.containers[0].lines[2][0].get_segments()                    # not symmetric
+    assert np.allclose([e[:, 1] for e in ends], [[v - 0.01, v + 0.03] for v in y])
     matched = ax.containers[4].lines[0].get_ydata()                       # same activation
-    assert np.allclose(matched, np.mean([c["drop_massmatched"] for c in cand]))
+    assert np.allclose(matched, fit["vectors"]["mass"]["drop"]["value"])
     assert any(np.allclose(ln.get_ydata(), 0.3) for ln in ax.lines)      # mean clean probability
     figures.plt.close(fig)
 

@@ -56,3 +56,47 @@ Over L1 the draw of the same activation holds 91% of the strongest hundred, so b
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_prompt_checks.sh` (one lane, under an hour; ends with `scripts/v11_prompt_summary.py`).
+
+## Results, 2026-12-31
+
+Runs `2026-12-31-v11p-group-{mlsae,l1,mlsae-v10,l1-v10}` and `2026-12-31-v11p-summary` (`tables/summary.json`). Brackets are 95% intervals, answers resampled; a second bracket resamples templates.
+
+**Gate: passed on all four fits.** Every recorded mean per candidate repeats, drops exactly, log-probabilities to 2 × 10⁻⁶.
+
+| | Result | Reading |
+|---|---|---|
+| (a) | co-firing minus isotropic, sizes 1 / 3 / 10 / 30 / 100 / 300. MLSAE: open, open, −0.042 [−0.061, −0.020], −0.079 [−0.129, −0.032], −0.042 [−0.093, +0.010] (open), +0.075 [+0.053, +0.094]. L1: open, open, −0.017 [−0.032, −0.000] [−0.040, +0.002] (open), +0.032 [+0.009, +0.051], +0.048 [+0.032, +0.067], +0.034 [+0.022, +0.048] | MLSAE: the direction does more at 10 and 30, the group at 300. L1: the group does more from 30 on |
+| (b) | +0.077 [+0.037, +0.120] [+0.046, +0.110] shortened, +0.069 [+0.026, +0.113] [+0.035, +0.106] lengthened | **more at equal length** |
+| (c) | MLSAE +0.52 [+0.01, +1.13] [−0.08, +1.30]; L1 +5.06 [+4.28, +5.84] [+4.00, +6.28] | **depends on the dictionary: L1**, as before |
+| (d) | +1.62 [+1.31, +1.89] [+1.25, +2.03] | **more specific at equal length**, as before |
+| (e) | MLSAE 300, +0.283 [+0.252, +0.315]; L1 100, +0.264 [+0.229, +0.306]; version 1.0's fits 100 and 10 | sizes as before; no interval goes below 0.20 |
+
+**Where the new estimate reads differently from the recorded t intervals.**
+- "An isotropic direction does more than the MLSAE group at every size up to 100" holds at 10 and 30 only.
+- The isotropic direction itself is at +0.208 [+0.176, +0.244] (MLSAE, 300) and +0.216 [+0.183, +0.254] (L1, 100), so its mean reaches 0.20 at the sizes at which the group does. Over candidates it was at 0.191 and 0.213.
+- Isotropic over group: 0.74 and 0.82 on the corrected fits (0.71 and 0.83 over candidates), 0.94 and 0.79 on version 1.0's (0.95 and 0.78). The rows that were read against 0.8 are the same.
+- On version 1.0's MLSAE fit the group's lead over the isotropic direction at 100 features is open, +0.015 [−0.005, +0.033]; its t interval had excluded zero.
+- The review expected the L1 difference between group and isotropic direction (+0.043) to lose its interval, from three groups of candidates. Over prompts it holds.
+
+**The repaired specificity.** MLSAE: group 1.58 [+0.79, +2.53], isotropic 1.07, same activation 4.19. L1: 7.89, 2.83, 10.71. On the prompts of three of the eight MLSAE candidates (234, 496, 26) the group is still not specific (−0.11, −0.16, −0.30 nats; `specificity_by_candidate`, added to the summary script before any summary had been run).
+
+**Described, no row.**
+- *What the template gives* (`readouts`). The answer is among the five most frequent of its template for 182 of 311 test prompts. The review had 188: it filled up templates that have fewer than five training answers with the most frequent answers of the class, and its count depends on the order of ties. State minus PCA for the five likeliest answers on the other 129 prompts: +0.064 [+0.006, +0.121] [−0.017, +0.124] (MLSAE), +0.094 [+0.029, +0.157] [+0.000, +0.176] (L1). The review had +0.083 and +0.120 on 123 prompts, with both intervals above zero. So the lead there is not clear with templates resampled, and the paper builds no reading on it. For the first guess on the same prompts: +0.156 [+0.087, +0.224] and +0.171 [+0.091, +0.249], above zero with templates as well.
+- *Writes at all positions* (`positions`). The review's values repeat: weights 0.0064, 0.018, 0.010, 0.0041; rank correlations 0.93, 0.94, 0.87, 0.77; minus distance +0.27, +0.34, +0.28, +0.04. Beyond that size and distance the CLT on Pythia-410m is at +0.37 and passes both intervals, what Δ_j adds is at +0.33 and passes over targets only, one lag is at +0.05. On the 12-layer networks nothing passes.
+- *The two screens* (`screens`). Different prompts behind the candidates: 457 (MLSAE) and 386 (L1) of 600 in the first screen, 532 and 456 of 1,200 in the second. Answers in the second: 50 and 28 (effective 19 and 7).
+
+## Said against these results
+
+- The eight candidates are given. Neither interval says what other candidates' prompts would show, and the prompts of an organization feature behave differently from the rest.
+- The effective number of answers is 25 and 16, of templates 14 and 9. With so few clusters a percentile bootstrap is somewhat narrow.
+- "The random direction reaches 0.20" is a statement about means; its intervals include 0.20.
+- One weight for all other positions is still crude. It is read off the effects that it then describes.
+- The split of the probe was made after the pooled result had been seen, and a cut at five is natural for the five likeliest answers and not otherwise special (3 and 10 are in the summary).
+
+## Other units that share data
+
+Gone through at the same time; App. C of the paper lists them.
+- Three fits per reconstruction gap divide the same prompts three times. Mean ± sd and the Welch intervals over them (growth with depth) do not speak about other prompts.
+- Target layers, as units of the comparisons with distance, share their sources and all prompts.
+- Pairs of layers are resampled by target layer or left out by layer, not treated as independent.
+- The probe intervals average layers 8 to 15 first and then resample answers. The template splits of AA5 were already pooled over templates. No change.

@@ -135,3 +135,9 @@ Everything else in these files either is in the paper, or repeats a value that i
 ## Correction, 2026-12-31
 
 The value of EE1 is +1.47, not +1.48 (1.4747 in `summary.json`; the interval and the row are as given in the table of results).
+
+## Correction, 2026-12-31 (thirteenth review)
+
+The t intervals of EE1 treat the eight candidates as independent units, which they are not, and its specificity used the candidate's class in place of the prompt's own. Check FF1 (`runs/v11-prompt-checks/memo.md`) corrects both over distinct prompts: +1.62 [+1.31, +1.89], with templates resampled [+1.25, +2.03]; drops at equal length +0.077 [+0.037, +0.120] and +0.069 [+0.026, +0.113]. The row is the same. The paper quotes FF1.
+
+The reading given to EE2 in the paper, a lead "of the first guess only", is withdrawn. For 182 of the 311 test prompts the answer is among the five most frequent of its template, and there no summary has room to be ahead. The row "first rank only" stands as what it is, a failure to separate over all prompts.

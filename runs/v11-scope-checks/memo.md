@@ -122,3 +122,7 @@ late bands of the probe (replaced), the operator spectrum on GPT-2-small, the st
 
 One recorded result of this round was left out of the section above and of the paper. `v11n-summary` also holds, under `all_positions.*.agreement`, how well the sizes rank the effects of writes exchanged at all positions. With the source's write summed over positions that is 0.77, 0.95, 0.80 and −0.03 (410m, GPT-2-small, 160m, Qwen2), against 0.88, 0.86, 0.75 and 0.92 for the ratio at the query token.
 "The direct effects follow the sizes of the writes" therefore holds for writes at the query token, and the paper had said it without that limit in several places. `runs/v11-length-checks/memo.md` has the numbers and what follows.
+
+## Correction, 2026-12-31 (thirteenth review)
+
+The t intervals of DD1 treat the eight candidates as independent units. They are not: a candidate only chooses the hundred prompts, and the choices overlap (512 distinct prompts of 800 over the MLSAE dictionary, 463 over the L1 one). The other classes were also those other than the candidate's, which for some prompts held the own answer. Check FF1 (`runs/v11-prompt-checks/memo.md`) repeats the ablations with every prompt saved and corrects both: +0.52 [+0.01, +1.13], with templates resampled [−0.08, +1.30] (MLSAE), and +5.06 [+4.28, +5.84] (L1). The row is the same. The paper quotes FF1.

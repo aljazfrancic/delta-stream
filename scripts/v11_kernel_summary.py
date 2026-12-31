@@ -31,17 +31,23 @@ MEASURES = ("of its own variance", "of all variance", "layers equal")
 
 
 class Store:
-    """The saved sums of one store, as ``[prompt, layer]`` arrays per part."""
+    """The saved sums of one store, as ``[prompt, layer]`` arrays per part.
+
+    A prompt's rows stand together, in the order of the target layers; the column ``layer`` is the
+    residual of the estimator with one kernel per layer, not the index of the layer.
+    """
 
     def __init__(self, root: Path) -> None:
         self.meta = json.loads((root / "tables/layer_kernels.json").read_text())
         self.sums = pd.read_csv(root / "tables/sums.csv.gz")
+        first = self.sums[self.sums["part"] == "all"]
+        self.layers = int((first["prompt"] != first["prompt"].iloc[0]).to_numpy().argmax())
         labels = root / "tables/prompts.csv"
         self.labels = pd.read_csv(labels, keep_default_na=False) if labels.exists() else None
 
     def part(self, removed: int, name: str) -> dict[str, np.ndarray]:
         t = self.sums[(self.sums["removed"] == removed) & (self.sums["part"] == name)]
-        n = t["layer"].nunique()
+        n = self.layers
         out = {c: t[c].to_numpy(float).reshape(-1, n) for c in ("tot", *ESTIMATORS)}
         return out | {"prompt": t["prompt"].to_numpy().reshape(-1, n)[:, 0]}
 
@@ -53,16 +59,16 @@ class Store:
 
 
 def triple(s: Store, m: int, name: str, estimator: str) -> tuple[tuple, np.ndarray]:
-    """``(explained, reference, whole)`` rows of one part, and the prompts of the rows."""
+    """``(explained, reference, whole)`` rows of one part, and the prompts of the rows.
+
+    The whole is the variance of the updates as they are, also where ``m`` directions were removed.
+    """
     p = s.part(m, name)
     e = p["tot"] - p[estimator]
-    if not name.startswith(("within", "cell")):
-        return (e, p["tot"], p["tot"]), p["prompt"]
-    whole = s.part(m, "templates")
-    if name == "within":
-        return (e, p["tot"], whole["tot"]), p["prompt"]
+    inside = name.startswith(("within", "cell"))
+    whole = s.part(0, "templates" if inside else name)
     at = {q: i for i, q in enumerate(whole["prompt"])}
-    cell = s.part(m, name.split()[0])
+    cell = s.part(m, name.split()[0]) if name.startswith("cell") else p
     w = whole["tot"][[at[q] for q in cell["prompt"]]]
     if not name.endswith("pairs"):
         return (e, p["tot"], w), p["prompt"]
@@ -118,6 +124,55 @@ def rotation_row(cells: dict) -> str:
     gains = [v["itself"][e][0] - v["same template"][e][0] for pair, v in cells["pairs"].items()
              if "trained" in pair.split(" -> ") for e in ESTIMATORS]
     return "needs the right prompt" if min(gains) >= 0.1 else "a match of templates"
+
+
+def gates(stores: dict[str, Store], table) -> dict:
+    """Largest distance of the shared estimator from the recorded values, per recorded run."""
+    def read(path: str) -> dict:
+        return json.loads(Path("runs", path).read_text())
+
+    out: dict = {}
+    dist = []
+    for p in sorted(Path("runs").glob("2026-12-30-v11j-template-*")):
+        n = p.name.split("template-")[1]
+        if n not in stores:
+            continue
+        for m, old in read(f"{p.name}/tables/template_confound.json")["strip"].items():
+            new = {k: v["shared"]["of its own variance"]
+                   for k, v in stores[n].meta["strip"][m].items() if k != "chosen"}
+            dist += [abs(new[a] - np.mean(old[b])) for a, b in (
+                ("templates", "ar_real"), ("within", "ar_residual"), ("deranged", "ar_deranged"),
+                ("seen templates", "fold_r2_seen"), ("new templates", "fold_r2_disjoint"))]
+    out["template tables"] = {"values": len(dist), "largest": float(max(dist))}
+    names = {"410m-factual-trained": "410", "410m-factual-untrained": "410-untrained",
+             "410m-generic-trained": "generic", "410m-generic-untrained": "generic-untrained",
+             "gpt2-factual-trained": "gpt2", "gpt2-factual-untrained": "gpt2-untrained"}
+    old = pd.read_csv("runs/2026-07-09-r13-common-depth-pressure/tables/t1_common_depth.csv")
+    dist = [abs(stores[names[r.store]].meta["sweep"][str(r.m_removed)]["removed"]["shared"][
+        "of its own variance"] - r.real_r2) for r in old.itertuples()
+        if str(r.m_removed) in stores[names[r.store]].meta["sweep"]]
+    out["pressure table"] = {"values": len(dist), "largest": float(max(dist))}
+    old, new = (read("2026-12-29-v11h-sharing/tables/kernel_sharing.json")["class_transfer"],
+                table("classes")["mean"]["shared"])
+    dist = [abs(new[g][k]["r2"] - v[c]) for k, v in old.items()
+            for g, c in (("False", "r2"), ("True", "r2_gain"))]
+    out["classes"] = {"values": len(dist), "largest": float(max(dist))}
+    dist = []
+    for net, name in (("trained", "410"), ("untrained", "410-untrained")):
+        old, new = read(f"2026-12-31-v11m-tokens-{name}/tables/token_positions.json"), table(
+            f"positions-{net}")
+        for a, b in (("raw", "updates"), ("within templates", "within templates")):
+            for cell, v in old[a]["cells"].items():
+                p, q = cell.split("->")
+                dist.append(abs(new[b]["shared"][p][q]["r2"] - v))
+    out["token positions"] = {"values": len(dist), "largest": float(max(dist))}
+    old, new = read("2026-12-22-v11d-seed-transfer/tables/seed_transfer.json")["by_m"], table(
+        "networks")
+    dist = [abs(new[f"{m} removed, updates"]["pairs"][
+        pair.replace("->", " -> ").replace("_seed1", " 2")]["itself"]["shared"][0] - v["retention"])
+        for m, c in old.items() for pair, v in c["aligned"].items()]
+    out["networks, rotated"] = {"values": len(dist), "largest": float(max(dist))}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -222,6 +277,9 @@ def main(argv: list[str] | None = None) -> int:
         for s in stores[a].meta["splits"]]
         for p, (a, b) in PAIRS.items() for part in ("all", "within") for e in ESTIMATORS
         for k in MEASURES if "splits" in stores[a].meta}
+    out["gates"] = gates(stores, table)
+    for k, v in out["gates"].items():
+        run.log(f"gate {k}: {v['values']} values, largest distance {v['largest']:.1e}")
     run.save_json("tables/summary.json", out)
     for k, v in out["rows"].items():
         run.log(f"{k}: {v}")

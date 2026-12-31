@@ -306,3 +306,7 @@ No fit spikes (transcoder training R² 0.924, 0.925, 0.924). On Qwen2 at λ_reg 
 renames the LASSO's unknowns, so the optimum can only differ through the refit intercept. Only the 100-step numbers say something.
 
 **Where the results went against the paper's reading:** N1, O, P1, P4, P6, Q1, S and T. **For it:** P2, P5, P7, and X2 for cross-layer reads.
+
+**Correction, 2027-01-01 (fifteenth review, `runs/v11-kernel-checks/memo.md`).** An error of interpretation of ours in check P2. All AR scores of P1 to P3 are those of one kernel for all target layers. Such a score falls when the layers' maps differ, and the layers of an untrained network are drawn independently, so P2 compares how alike the layers are as much as how predictable the updates are.
+With one kernel per layer the ratios untrained over trained within templates are 0.78 and 0.76 (410m, two copies) and 0.82 (GPT-2-small), not 0.36 and 0.37. As a share of all variance the untrained networks reach 0.97, 0.88 and 1.87 of the trained ones, and with layers counted alike 0.92, 0.91 and 1.03. The row "within-template part is partly learned" is **withdrawn**. P2 no longer counts among the results that went for the paper's reading.
+P1 with one kernel per layer: 0.75 (410m), 0.89 (70m), 0.73 (GPT-2-small), 0.55 (Qwen2), 0.54 (160m), so only Pythia-70m keeps the row "mostly between templates"; more than half is kept everywhere. P3: 0.83, 0.46, 0.80, 0.83, 0.84. The numbers and rows above stay as recorded.

@@ -1,0 +1,246 @@
+{
+  "by class": {
+    "layer": {
+      "False": {
+        "geography": {
+          "other class": {
+            "layers_equal": -0.31400635423610374,
+            "r2": -0.21973672437327343
+          },
+          "same class, all templates": {
+            "layers_equal": 0.8359948085188103,
+            "r2": 0.7960458835289674
+          },
+          "same class, other templates": {
+            "layers_equal": 0.6200440440208264,
+            "r2": 0.6376048714137412
+          }
+        },
+        "language": {
+          "other class": {
+            "layers_equal": -0.17653485175932057,
+            "r2": -0.10279565469487842
+          },
+          "same class, all templates": {
+            "layers_equal": 0.7578890163351683,
+            "r2": 0.7132501042050178
+          },
+          "same class, other templates": {
+            "layers_equal": 0.00669288779562249,
+            "r2": 0.12392584450807767
+          }
+        },
+        "organization": {
+          "other class": {
+            "layers_equal": -0.2819944412839154,
+            "r2": -0.1636043712076156
+          },
+          "same class, all templates": {
+            "layers_equal": 0.8176021139723331,
+            "r2": 0.8330787595964493
+          },
+          "same class, other templates": {
+            "layers_equal": 0.6197952165385333,
+            "r2": 0.7100907754765087
+          }
+        }
+      },
+      "True": {
+        "geography": {
+          "other class": {
+            "layers_equal": 0.07679102764501569,
+            "r2": 0.12133357589159903
+          },
+          "same class, all templates": {
+            "layers_equal": 0.8358036368298289,
+            "r2": 0.795805501437288
+          },
+          "same class, other templates": {
+            "layers_equal": 0.6323685308442052,
+            "r2": 0.6465833820874478
+          }
+        },
+        "language": {
+          "other class": {
+            "layers_equal": 0.11601589498927167,
+            "r2": 0.14024319804782753
+          },
+          "same class, all templates": {
+            "layers_equal": 0.7566255752083648,
+            "r2": 0.7119957136167114
+          },
+          "same class, other templates": {
+            "layers_equal": 0.19064148275713327,
+            "r2": 0.26390207850534575
+          }
+        },
+        "organization": {
+          "other class": {
+            "layers_equal": 0.07015704424632165,
+            "r2": 0.13029588019801538
+          },
+          "same class, all templates": {
+            "layers_equal": 0.8174530467080485,
+            "r2": 0.8330048678564319
+          },
+          "same class, other templates": {
+            "layers_equal": 0.6329240923528898,
+            "r2": 0.7174034644009548
+          }
+        }
+      }
+    },
+    "shared": {
+      "False": {
+        "geography": {
+          "other class": {
+            "layers_equal": -0.5784197332707505,
+            "r2": -0.4229427595001602
+          },
+          "same class, all templates": {
+            "layers_equal": 0.45045407967945605,
+            "r2": 0.46984780980123997
+          },
+          "same class, other templates": {
+            "layers_equal": 0.27113884651015746,
+            "r2": 0.33160005209660476
+          }
+        },
+        "language": {
+          "other class": {
+            "layers_equal": -0.4424430512057643,
+            "r2": -0.3033639934266563
+          },
+          "same class, all templates": {
+            "layers_equal": 0.46032778167943117,
+            "r2": 0.4594323912148406
+          },
+          "same class, other templates": {
+            "layers_equal": -0.29235487796240056,
+            "r2": -0.13944343507926008
+          }
+        },
+        "organization": {
+          "other class": {
+            "layers_equal": -0.5148710177168798,
+            "r2": -0.3393994759405589
+          },
+          "same class, all templates": {
+            "layers_equal": 0.3367985164434054,
+            "r2": 0.4525959802264306
+          },
+          "same class, other templates": {
+            "layers_equal": 0.17985595891148157,
+            "r2": 0.3519110075876675
+          }
+        }
+      },
+      "True": {
+        "geography": {
+          "other class": {
+            "layers_equal": 0.02284118983100619,
+            "r2": 0.05369534624860565
+          },
+          "same class, all templates": {
+            "layers_equal": 0.4543166510245345,
+            "r2": 0.47265562057033045
+          },
+          "same class, other templates": {
+            "layers_equal": 0.31323836191699755,
+            "r2": 0.35998049205530835
+          }
+        },
+        "language": {
+          "other class": {
+            "layers_equal": 0.03172054439883898,
+            "r2": 0.052792647738656176
+          },
+          "same class, all templates": {
+            "layers_equal": 0.4697660408275519,
+            "r2": 0.4640611587724637
+          },
+          "same class, other templates": {
+            "layers_equal": 0.06355944216072643,
+            "r2": 0.0944262970615822
+          }
+        },
+        "organization": {
+          "other class": {
+            "layers_equal": 0.020107623496041106,
+            "r2": 0.058295411556176346
+          },
+          "same class, all templates": {
+            "layers_equal": 0.34855932192458994,
+            "r2": 0.45758098497334565
+          },
+          "same class, other templates": {
+            "layers_equal": 0.24549192286553279,
+            "r2": 0.3824545266829218
+          }
+        }
+      }
+    }
+  },
+  "mean": {
+    "layer": {
+      "False": {
+        "other class": {
+          "layers_equal": -0.25751188242644657,
+          "r2": -0.1620455834252558
+        },
+        "same class, all templates": {
+          "layers_equal": 0.8038286462754373,
+          "r2": 0.7807915824434781
+        },
+        "same class, other templates": {
+          "layers_equal": 0.4155107161183274,
+          "r2": 0.49054049713277587
+        }
+      },
+      "True": {
+        "other class": {
+          "layers_equal": 0.08765465562686968,
+          "r2": 0.130624218045814
+        },
+        "same class, all templates": {
+          "layers_equal": 0.8032940862487474,
+          "r2": 0.780268694303477
+        },
+        "same class, other templates": {
+          "layers_equal": 0.48531136865140945,
+          "r2": 0.5426296416645827
+        }
+      }
+    },
+    "shared": {
+      "False": {
+        "other class": {
+          "layers_equal": -0.5119112673977982,
+          "r2": -0.3552354096224584
+        },
+        "same class, all templates": {
+          "layers_equal": 0.41586012593409755,
+          "r2": 0.4606253937475037
+        },
+        "same class, other templates": {
+          "layers_equal": 0.052879975819746156,
+          "r2": 0.1813558748683374
+        }
+      },
+      "True": {
+        "other class": {
+          "layers_equal": 0.024889785908628757,
+          "r2": 0.05492780184781273
+        },
+        "same class, all templates": {
+          "layers_equal": 0.4242140045922254,
+          "r2": 0.46476592143871326
+        },
+        "same class, other templates": {
+          "layers_equal": 0.2074299089810856,
+          "r2": 0.2789537719332708
+        }
+      }
+    }
+  }
+}

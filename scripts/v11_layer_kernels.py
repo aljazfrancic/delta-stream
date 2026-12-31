@@ -18,7 +18,9 @@ training prompts). With 0 and 50 state directions removed, and for each of
 * ``new answers`` — the split of the prompts in which no answer is on both sides,
 
 residual and total sums of squares per prompt and layer go to ``tables/sums.csv.gz`` (averaged over
-draws), so every score, weighting and interval can be had without another fit. The file
+draws), so every score, weighting and interval can be had without another fit. The rows of a prompt
+stand together in the order of the target layers; the columns ``shared`` and ``layer`` are the
+residuals of the two estimators. The file
 ``layer_kernels.json`` holds the pooled numbers, the nulls (layers scrambled over prompts; Gaussian
 steps drawn independently per layer), the sweep of removed directions with its exact split, all
 inputs in place of 256 components, kernels per band, and further splits. CPU.

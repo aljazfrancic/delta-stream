@@ -134,3 +134,15 @@ def test_rows():
     assert vk.learned(["above"] * 6) == "learned"
     assert vk.learned(["above", "level"]).startswith("depends")
     assert vk.learned(["below", "level", "open"]) == "not ahead when trained"
+
+
+def test_svd_falls_back_where_the_fast_routine_fails(monkeypatch):
+    a = np.random.default_rng(0).normal(size=(12, 7))
+    want = np.linalg.svd(a, full_matrices=False)
+
+    def fail(*args, **kw):
+        raise np.linalg.LinAlgError("SVD did not converge")
+
+    monkeypatch.setattr(np.linalg, "svd", fail)
+    u, s, vt = vk._svd(a)
+    assert np.allclose(s, want[1]) and np.allclose((u * s) @ vt, a)

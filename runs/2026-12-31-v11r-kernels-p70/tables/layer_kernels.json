@@ -1,0 +1,1314 @@
+{
+  "bands": {
+    "1": {
+      "early": {
+        "all layers": 0.904108754404459,
+        "band": 0.9471865665816397,
+        "layer": 0.9471865665816397
+      },
+      "late": {
+        "all layers": 0.8849403339956348,
+        "band": 0.9019575723650535,
+        "layer": 0.9185287656349709
+      },
+      "middle": {
+        "all layers": 0.8328300204298044,
+        "band": 0.8819734062176489,
+        "layer": 0.8952034986382574
+      }
+    }
+  },
+  "h5": "data/pythia-70m-deduped/residual_stream.h5",
+  "layers": 6,
+  "n": 1000,
+  "nulls": {
+    "independent steps": {
+      "layer": {
+        "by layer": [
+          0.0,
+          -0.0007,
+          0.0,
+          0.0013,
+          0.0018
+        ],
+        "layers equal": 0.0004752084750704823,
+        "of all variance": 0.0010261763938430107,
+        "of its own variance": 0.0010261763938430107
+      },
+      "shared": {
+        "by layer": [
+          -0.0001,
+          -0.0,
+          -0.0002,
+          0.0006,
+          0.0011
+        ],
+        "layers equal": 0.00029309868486874087,
+        "of all variance": 0.0005973175884773288,
+        "of its own variance": 0.0005973175884773288
+      }
+    },
+    "scrambled": {
+      "layer": {
+        "by layer": [
+          -0.0013,
+          0.0,
+          -0.0,
+          0.0,
+          -0.0016
+        ],
+        "layers equal": -0.0005813153682484005,
+        "of all variance": -0.0008906127641027824,
+        "of its own variance": -0.0008906127641027824
+      },
+      "shared": {
+        "by layer": [
+          -0.0,
+          0.0,
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "layers equal": 1.0260569724197039e-05,
+        "of all variance": 1.2916269911350247e-05,
+        "of its own variance": 1.2916269911350247e-05
+      }
+    }
+  },
+  "splits": {
+    "1": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.9483,
+            0.8664,
+            0.9293,
+            0.9092,
+            0.9364
+          ],
+          "layers equal": 0.9179228132723438,
+          "of all variance": 0.9235159484492077,
+          "of its own variance": 0.9235159484492077
+        },
+        "shared": {
+          "by layer": [
+            0.8656,
+            0.7907,
+            0.8203,
+            0.8194,
+            0.9004
+          ],
+          "layers equal": 0.8392712530709249,
+          "of all variance": 0.8594785250779918,
+          "of its own variance": 0.8594785250779918
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.5196,
+            0.3102,
+            0.6851,
+            0.4005,
+            0.6317
+          ],
+          "layers equal": 0.5094305011344115,
+          "of all variance": 0.07628877758977838,
+          "of its own variance": 0.5535568379426298
+        },
+        "shared": {
+          "by layer": [
+            0.1655,
+            0.1393,
+            0.3645,
+            0.0949,
+            0.5215
+          ],
+          "layers equal": 0.2571420949651307,
+          "of all variance": 0.04926138457294878,
+          "of its own variance": 0.3574441371116035
+        }
+      }
+    },
+    "2": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.9478,
+            0.8613,
+            0.9281,
+            0.9134,
+            0.9382
+          ],
+          "layers equal": 0.9177598249974533,
+          "of all variance": 0.9251332220987913,
+          "of its own variance": 0.9251332220987913
+        },
+        "shared": {
+          "by layer": [
+            0.8628,
+            0.7826,
+            0.8145,
+            0.8282,
+            0.9045
+          ],
+          "layers equal": 0.83852857403245,
+          "of all variance": 0.863582492782781,
+          "of its own variance": 0.863582492782781
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.5445,
+            0.3258,
+            0.6918,
+            0.4025,
+            0.626
+          ],
+          "layers equal": 0.5181043222093951,
+          "of all variance": 0.0724014924637147,
+          "of its own variance": 0.5544412209314471
+        },
+        "shared": {
+          "by layer": [
+            0.189,
+            0.1596,
+            0.3734,
+            0.0972,
+            0.5168
+          ],
+          "layers equal": 0.26717053807115143,
+          "of all variance": 0.04660541010823334,
+          "of its own variance": 0.35689817437630655
+        }
+      }
+    },
+    "3": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.9403,
+            0.8598,
+            0.9269,
+            0.9041,
+            0.9175
+          ],
+          "layers equal": 0.9097077175478117,
+          "of all variance": 0.9119929235016205,
+          "of its own variance": 0.9119929235016205
+        },
+        "shared": {
+          "by layer": [
+            0.8605,
+            0.7782,
+            0.8184,
+            0.8219,
+            0.8803
+          ],
+          "layers equal": 0.831838731654108,
+          "of all variance": 0.8495925399199126,
+          "of its own variance": 0.8495925399199126
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.544,
+            0.3187,
+            0.6862,
+            0.3744,
+            0.6622
+          ],
+          "layers equal": 0.5170988228214987,
+          "of all variance": 0.07773566743899371,
+          "of its own variance": 0.5700955253125622
+        },
+        "shared": {
+          "by layer": [
+            0.1799,
+            0.1612,
+            0.3818,
+            0.0826,
+            0.551
+          ],
+          "layers equal": 0.27130582776264583,
+          "of all variance": 0.052128802676619325,
+          "of its own variance": 0.3823006622946274
+        }
+      }
+    },
+    "4": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.9418,
+            0.8572,
+            0.927,
+            0.907,
+            0.9376
+          ],
+          "layers equal": 0.9141209807780843,
+          "of all variance": 0.9223704662448619,
+          "of its own variance": 0.9223704662448619
+        },
+        "shared": {
+          "by layer": [
+            0.8577,
+            0.7835,
+            0.8175,
+            0.8207,
+            0.9039
+          ],
+          "layers equal": 0.8366582861671261,
+          "of all variance": 0.8612647337834265,
+          "of its own variance": 0.8612647337834265
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.4939,
+            0.3112,
+            0.6823,
+            0.3806,
+            0.6131
+          ],
+          "layers equal": 0.49622031595382393,
+          "of all variance": 0.07394075031759072,
+          "of its own variance": 0.5408234507533854
+        },
+        "shared": {
+          "by layer": [
+            0.154,
+            0.1531,
+            0.3812,
+            0.0766,
+            0.4997
+          ],
+          "layers equal": 0.25293153210513664,
+          "of all variance": 0.04787664861764709,
+          "of its own variance": 0.3501832778905845
+        }
+      }
+    }
+  },
+  "strip": {
+    "0": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.9472,
+            0.859,
+            0.9259,
+            0.8974,
+            0.9263
+          ],
+          "layers equal": 0.9111692170860634,
+          "of all variance": 0.9149186278902001,
+          "of its own variance": 0.9149186278902001
+        },
+        "layer, all inputs": {
+          "by layer": [
+            0.9484,
+            0.8663,
+            0.9334,
+            0.9043,
+            0.9338
+          ],
+          "layers equal": 0.9172405089304647,
+          "of all variance": 0.9217381018358497,
+          "of its own variance": 0.9217381018358497
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.857,
+            0.7772,
+            0.8109,
+            0.8086,
+            0.8846
+          ],
+          "layers equal": 0.8276772691840166,
+          "of all variance": 0.8456036921093932,
+          "of its own variance": 0.8456036921093932
+        }
+      },
+      "cell3": {
+        "layer": {
+          "by layer": [
+            0.4927,
+            0.2997,
+            0.6699,
+            0.3694,
+            0.6746
+          ],
+          "layers equal": 0.5012399123269218,
+          "of all variance": 0.10005160247527764,
+          "of its own variance": 0.5705893803154325
+        },
+        "n": 149,
+        "shared": {
+          "by layer": [
+            0.1478,
+            0.1563,
+            0.3858,
+            0.0588,
+            0.5549
+          ],
+          "layers equal": 0.2607237288506754,
+          "of all variance": 0.0673997331349405,
+          "of its own variance": 0.3843773713908675
+        }
+      },
+      "cell3 pairs": {
+        "layer": {
+          "by layer": [
+            0.4116,
+            0.2169,
+            0.5857,
+            0.2647,
+            0.5896
+          ],
+          "layers equal": 0.41371245629705394,
+          "of all variance": 0.07802354371324814,
+          "of its own variance": 0.48331992393230805
+        },
+        "n": 69,
+        "shared": {
+          "by layer": [
+            0.1202,
+            0.1258,
+            0.3368,
+            0.017,
+            0.4645
+          ],
+          "layers equal": 0.2128533907932037,
+          "of all variance": 0.051371590113754896,
+          "of its own variance": 0.318223344447323
+        }
+      },
+      "cell3 same answer": {
+        "layer": {
+          "by layer": [
+            0.0009,
+            -0.0,
+            0.0016,
+            0.0017,
+            -0.0012
+          ],
+          "layers equal": 0.0005860207263661636,
+          "of all variance": -1.6875789430151244e-05,
+          "of its own variance": -9.624179918220754e-05
+        },
+        "n": 149,
+        "shared": {
+          "by layer": [
+            -0.0075,
+            -0.0041,
+            -0.0103,
+            -0.0222,
+            -0.0257
+          ],
+          "layers equal": -0.013938679956488792,
+          "of all variance": -0.0033062013117264462,
+          "of its own variance": -0.01885510387624433
+        }
+      },
+      "cell5": {
+        "layer": {
+          "by layer": [
+            0.463,
+            0.2752,
+            0.652,
+            0.35,
+            0.6588
+          ],
+          "layers equal": 0.4798199516335123,
+          "of all variance": 0.0900888388297154,
+          "of its own variance": 0.5505180690936295
+        },
+        "n": 103,
+        "shared": {
+          "by layer": [
+            0.1169,
+            0.1604,
+            0.3806,
+            0.0487,
+            0.5401
+          ],
+          "layers equal": 0.24931139671309577,
+          "of all variance": 0.06078197272349042,
+          "of its own variance": 0.37142863304838664
+        }
+      },
+      "cell5 pairs": {
+        "layer": {
+          "by layer": [
+            0.3853,
+            0.2213,
+            0.5642,
+            0.2454,
+            0.5885
+          ],
+          "layers equal": 0.4009387272307185,
+          "of all variance": 0.07266986914847841,
+          "of its own variance": 0.473133006850437
+        },
+        "n": 49,
+        "shared": {
+          "by layer": [
+            0.1002,
+            0.1351,
+            0.3261,
+            0.023,
+            0.4696
+          ],
+          "layers equal": 0.21079675243131427,
+          "of all variance": 0.0486289808842536,
+          "of its own variance": 0.316609568937432
+        }
+      },
+      "cell5 same answer": {
+        "layer": {
+          "by layer": [
+            -0.0017,
+            -0.0008,
+            -0.0001,
+            0.0,
+            -0.0038
+          ],
+          "layers equal": -0.0012818440195869816,
+          "of all variance": -0.00034616974567787287,
+          "of its own variance": -0.0021153863502384913
+        },
+        "n": 103,
+        "shared": {
+          "by layer": [
+            -0.009,
+            -0.0069,
+            -0.0153,
+            -0.0262,
+            -0.0189
+          ],
+          "layers equal": -0.015273882819472367,
+          "of all variance": -0.002800690139426245,
+          "of its own variance": -0.017114556561227852
+        }
+      },
+      "chosen": {
+        "alpha": {
+          "0.31622776601683794": 2,
+          "1.0": 3,
+          "3.1622776601683795": 5
+        },
+        "rank": {
+          "None": 10
+        }
+      },
+      "deranged": {
+        "layer": {
+          "by layer": [
+            0.9082,
+            0.7937,
+            0.8017,
+            0.8618,
+            0.818
+          ],
+          "layers equal": 0.8366838941851661,
+          "of all variance": 0.8285698609092291,
+          "of its own variance": 0.8285698609092291
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.9002,
+            0.7841,
+            0.7895,
+            0.8477,
+            0.8088
+          ],
+          "layers equal": 0.8260401941265705,
+          "of all variance": 0.818115618270041,
+          "of its own variance": 0.818115618270041
+        }
+      },
+      "exchange": {
+        "layer": {
+          "by layer": [
+            -0.0005,
+            -0.0,
+            -0.0008,
+            -0.0,
+            -0.0005
+          ],
+          "layers equal": -0.0003399617387935945,
+          "of all variance": -6.26221884679627e-05,
+          "of its own variance": -0.00038018445557620083
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            -0.0022,
+            -0.0045,
+            -0.0064,
+            -0.0124,
+            -0.0048
+          ],
+          "layers equal": -0.006051581823089224,
+          "of all variance": -0.0009782031471773493,
+          "of its own variance": -0.005938751743606156
+        }
+      },
+      "new answers": {
+        "layer": {
+          "by layer": [
+            0.8845,
+            0.8142,
+            0.8839,
+            0.8802,
+            0.9441
+          ],
+          "layers equal": 0.8813856094962926,
+          "of all variance": 0.912040622246111,
+          "of its own variance": 0.912040622246111
+        },
+        "n": 219,
+        "shared": {
+          "by layer": [
+            0.7987,
+            0.7575,
+            0.775,
+            0.7807,
+            0.9171
+          ],
+          "layers equal": 0.8057872994384983,
+          "of all variance": 0.8586800288949543,
+          "of its own variance": 0.8586800288949543
+        }
+      },
+      "new templates": {
+        "layer": {
+          "by layer": [
+            0.1566,
+            0.1622,
+            0.4488,
+            0.4355,
+            0.4444
+          ],
+          "layers equal": 0.32948223022244777,
+          "of all variance": 0.395647254207811,
+          "of its own variance": 0.395647254207811
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.0989,
+            0.1471,
+            0.2289,
+            0.1597,
+            0.6629
+          ],
+          "layers equal": 0.25951178719826384,
+          "of all variance": 0.4481593618467362,
+          "of its own variance": 0.4481593618467362
+        }
+      },
+      "seen templates": {
+        "layer": {
+          "by layer": [
+            0.882,
+            0.742,
+            0.8619,
+            0.7953,
+            0.8996
+          ],
+          "layers equal": 0.8361609129790631,
+          "of all variance": 0.8623435165965992,
+          "of its own variance": 0.8623435165965992
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.7409,
+            0.6295,
+            0.6799,
+            0.6539,
+            0.8554
+          ],
+          "layers equal": 0.7119110225351841,
+          "of all variance": 0.7741276638817572,
+          "of its own variance": 0.7741276638817572
+        }
+      },
+      "templates": {
+        "layer": {
+          "by layer": [
+            0.957,
+            0.8647,
+            0.9385,
+            0.9187,
+            0.9394
+          ],
+          "layers equal": 0.9236436678370081,
+          "of all variance": 0.9284226563344009,
+          "of its own variance": 0.9284226563344009
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.9001,
+            0.8078,
+            0.8564,
+            0.8552,
+            0.9071
+          ],
+          "layers equal": 0.865335610146556,
+          "of all variance": 0.8786095636141066,
+          "of its own variance": 0.8786095636141066
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.512,
+            0.3256,
+            0.6786,
+            0.385,
+            0.6692
+          ],
+          "layers equal": 0.5140817975826837,
+          "of all variance": 0.09474966273593502,
+          "of its own variance": 0.5752329936811296
+        },
+        "layer, all inputs": {
+          "by layer": [
+            0.526,
+            0.3546,
+            0.7017,
+            0.423,
+            0.7035
+          ],
+          "layers equal": 0.5417471985916912,
+          "of all variance": 0.606535458359602,
+          "of its own variance": 0.606535458359602
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.1591,
+            0.1591,
+            0.3792,
+            0.0702,
+            0.5497
+          ],
+          "layers equal": 0.26345849333331667,
+          "of all variance": 0.06289985467247317,
+          "of its own variance": 0.381870189936119
+        }
+      }
+    },
+    "50": {
+      "all": {
+        "layer": {
+          "by layer": [
+            0.8001,
+            0.5394,
+            0.7216,
+            0.4873,
+            0.5034
+          ],
+          "layers equal": 0.6103605200464037,
+          "of all variance": 0.5901400214515802,
+          "of its own variance": 0.5901400214515802
+        },
+        "layer, all inputs": {
+          "by layer": [
+            0.805,
+            0.5611,
+            0.7438,
+            0.5104,
+            0.5427
+          ],
+          "layers equal": 0.6325970736119617,
+          "of all variance": 0.614863625365163,
+          "of its own variance": 0.614863625365163
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.5422,
+            0.3809,
+            0.4709,
+            0.2842,
+            0.353
+          ],
+          "layers equal": 0.4062510508941134,
+          "of all variance": 0.3932156091420701,
+          "of its own variance": 0.3932156091420701
+        }
+      },
+      "cell3": {
+        "layer": {
+          "by layer": [
+            0.4691,
+            0.2725,
+            0.6351,
+            0.3199,
+            0.4493
+          ],
+          "layers equal": 0.4291873618901888,
+          "of all variance": 0.34882031839420263,
+          "of its own variance": 0.43143693128505134
+        },
+        "n": 149,
+        "shared": {
+          "by layer": [
+            0.1654,
+            0.1461,
+            0.3677,
+            0.102,
+            0.3082
+          ],
+          "layers equal": 0.2178663793192011,
+          "of all variance": 0.1927837943074373,
+          "of its own variance": 0.23844381829700106
+        }
+      },
+      "cell3 pairs": {
+        "layer": {
+          "by layer": [
+            0.3902,
+            0.1904,
+            0.5512,
+            0.2181,
+            0.3362
+          ],
+          "layers equal": 0.3372379987848165,
+          "of all variance": 0.25071562859056523,
+          "of its own variance": 0.3357681808024838
+        },
+        "n": 69,
+        "shared": {
+          "by layer": [
+            0.1279,
+            0.1114,
+            0.3184,
+            0.0598,
+            0.2235
+          ],
+          "layers equal": 0.16820152627208626,
+          "of all variance": 0.13676597543913008,
+          "of its own variance": 0.18316234622879016
+        }
+      },
+      "cell3 same answer": {
+        "layer": {
+          "by layer": [
+            0.0003,
+            -0.0001,
+            0.0007,
+            0.0008,
+            0.0022
+          ],
+          "layers equal": 0.0007810384596654251,
+          "of all variance": 0.0008188505767183921,
+          "of its own variance": 0.0010127918626607422
+        },
+        "n": 149,
+        "shared": {
+          "by layer": [
+            -0.0015,
+            0.0009,
+            -0.002,
+            -0.005,
+            0.002
+          ],
+          "layers equal": -0.001103698914765428,
+          "of all variance": -0.0006073001943018302,
+          "of its own variance": -0.0007511366694594236
+        }
+      },
+      "cell5": {
+        "layer": {
+          "by layer": [
+            0.4408,
+            0.2459,
+            0.6167,
+            0.2994,
+            0.4265
+          ],
+          "layers equal": 0.40587328834574876,
+          "of all variance": 0.32910052702773346,
+          "of its own variance": 0.4100053106779397
+        },
+        "n": 103,
+        "shared": {
+          "by layer": [
+            0.1424,
+            0.1382,
+            0.3618,
+            0.0978,
+            0.3011
+          ],
+          "layers equal": 0.2082659284547977,
+          "of all variance": 0.18622247663606953,
+          "of its own variance": 0.23200268039058114
+        }
+      },
+      "cell5 pairs": {
+        "layer": {
+          "by layer": [
+            0.3609,
+            0.1871,
+            0.5257,
+            0.2041,
+            0.3359
+          ],
+          "layers equal": 0.3227077430135604,
+          "of all variance": 0.2496099301932069,
+          "of its own variance": 0.32563472333159377
+        },
+        "n": 49,
+        "shared": {
+          "by layer": [
+            0.1094,
+            0.1081,
+            0.3086,
+            0.0656,
+            0.2318
+          ],
+          "layers equal": 0.1646918443443072,
+          "of all variance": 0.14108692039965262,
+          "of its own variance": 0.18405838363275903
+        }
+      },
+      "cell5 same answer": {
+        "layer": {
+          "by layer": [
+            -0.0015,
+            -0.0008,
+            -0.0025,
+            0.0,
+            0.0001
+          ],
+          "layers equal": -0.0009469777933184143,
+          "of all variance": -0.0006517937504010508,
+          "of its own variance": -0.000812028171284581
+        },
+        "n": 103,
+        "shared": {
+          "by layer": [
+            -0.0035,
+            -0.0033,
+            -0.0097,
+            -0.0115,
+            -0.0011
+          ],
+          "layers equal": -0.005827069773662669,
+          "of all variance": -0.00462079222503728,
+          "of its own variance": -0.005756749674378258
+        }
+      },
+      "chosen": {
+        "alpha": {
+          "0.31622776601683794": 2,
+          "1.0": 3,
+          "3.1622776601683795": 5
+        },
+        "rank": {
+          "None": 10
+        }
+      },
+      "deranged": {
+        "layer": {
+          "by layer": [
+            0.5464,
+            0.2193,
+            0.1313,
+            0.1364,
+            0.0724
+          ],
+          "layers equal": 0.22114318965246443,
+          "of all variance": 0.18423590919869928,
+          "of its own variance": 0.18423590919869928
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.4353,
+            0.1955,
+            0.1216,
+            0.1195,
+            0.0651
+          ],
+          "layers equal": 0.18740141157297813,
+          "of all variance": 0.15865797135659923,
+          "of its own variance": 0.15865797135659923
+        }
+      },
+      "exchange": {
+        "layer": {
+          "by layer": [
+            -0.0002,
+            -0.0,
+            -0.0004,
+            -0.0,
+            -0.0002
+          ],
+          "layers equal": -0.00016987208807123694,
+          "of all variance": -0.00013977760632147895,
+          "of its own variance": -0.00017562453889686207
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            -0.0007,
+            -0.0026,
+            -0.0032,
+            -0.0033,
+            -0.0058
+          ],
+          "layers equal": -0.0031368447211779756,
+          "of all variance": -0.0029978713008231707,
+          "of its own variance": -0.0037666961020085855
+        }
+      },
+      "new answers": {
+        "layer": {
+          "by layer": [
+            0.6682,
+            0.4479,
+            0.6293,
+            0.4584,
+            0.4665
+          ],
+          "layers equal": 0.5340451417714449,
+          "of all variance": 0.5242498649795484,
+          "of its own variance": 0.5242498649795484
+        },
+        "n": 219,
+        "shared": {
+          "by layer": [
+            0.4405,
+            0.3734,
+            0.4351,
+            0.259,
+            0.3634
+          ],
+          "layers equal": 0.3742791794414641,
+          "of all variance": 0.37064126807862124,
+          "of its own variance": 0.37064126807862124
+        }
+      },
+      "new templates": {
+        "layer": {
+          "by layer": [
+            0.1367,
+            -0.0189,
+            0.328,
+            0.1248,
+            0.1374
+          ],
+          "layers equal": 0.14160247758251918,
+          "of all variance": 0.14462818187693458,
+          "of its own variance": 0.14462818187693458
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.0529,
+            0.0356,
+            0.159,
+            -0.0278,
+            0.0954
+          ],
+          "layers equal": 0.06302151346198162,
+          "of all variance": 0.06720816449227586,
+          "of its own variance": 0.06720816449227586
+        }
+      },
+      "seen templates": {
+        "layer": {
+          "by layer": [
+            0.7507,
+            0.4972,
+            0.7042,
+            0.4676,
+            0.4962
+          ],
+          "layers equal": 0.5831742308678785,
+          "of all variance": 0.5616312171398082,
+          "of its own variance": 0.5616312171398082
+        },
+        "n": 200,
+        "shared": {
+          "by layer": [
+            0.4845,
+            0.3398,
+            0.4489,
+            0.2644,
+            0.3477
+          ],
+          "layers equal": 0.3770643879165027,
+          "of all variance": 0.3651220260485059,
+          "of its own variance": 0.3651220260485059
+        }
+      },
+      "templates": {
+        "layer": {
+          "by layer": [
+            0.7744,
+            0.4651,
+            0.7023,
+            0.4361,
+            0.5044
+          ],
+          "layers equal": 0.5764417518932123,
+          "of all variance": 0.5575640793608166,
+          "of its own variance": 0.5575640793608166
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.5507,
+            0.3164,
+            0.4375,
+            0.2084,
+            0.3416
+          ],
+          "layers equal": 0.37091908819245856,
+          "of all variance": 0.3562620635791955,
+          "of its own variance": 0.3562620635791955
+        }
+      },
+      "within": {
+        "layer": {
+          "by layer": [
+            0.4876,
+            0.3036,
+            0.6485,
+            0.3335,
+            0.4623
+          ],
+          "layers equal": 0.4471231170290477,
+          "of all variance": 0.3568189778983954,
+          "of its own variance": 0.4483276693043904
+        },
+        "layer, all inputs": {
+          "by layer": [
+            0.5017,
+            0.3278,
+            0.6714,
+            0.367,
+            0.5035
+          ],
+          "layers equal": 0.4743138726948538,
+          "of all variance": 0.478796263928781,
+          "of its own variance": 0.478796263928781
+        },
+        "n": 177,
+        "shared": {
+          "by layer": [
+            0.1754,
+            0.1531,
+            0.3713,
+            0.1022,
+            0.3128
+          ],
+          "layers equal": 0.22296885131318095,
+          "of all variance": 0.19314689716018485,
+          "of its own variance": 0.24268075298914715
+        }
+      }
+    }
+  },
+  "sweep": {
+    "0": {
+      "removed": {
+        "layer": {
+          "by layer": [
+            0.9472,
+            0.859,
+            0.9259,
+            0.8974,
+            0.9263
+          ],
+          "layers equal": 0.9111692170860634,
+          "of all variance": 0.9149186278902001,
+          "of its own variance": 0.9149186278902001
+        },
+        "shared": {
+          "by layer": [
+            0.857,
+            0.7772,
+            0.8109,
+            0.8086,
+            0.8846
+          ],
+          "layers equal": 0.8276772691840166,
+          "of all variance": 0.8456036921093932,
+          "of its own variance": 0.8456036921093932
+        }
+      },
+      "split": {},
+      "variance_left": null
+    },
+    "1": {
+      "removed": {
+        "layer": {
+          "by layer": [
+            0.9473,
+            0.8588,
+            0.926,
+            0.8975,
+            0.8974
+          ],
+          "layers equal": 0.9054093664368379,
+          "of all variance": 0.9024489754633097,
+          "of its own variance": 0.9024489754633097
+        },
+        "shared": {
+          "by layer": [
+            0.8645,
+            0.7873,
+            0.8239,
+            0.822,
+            0.8253
+          ],
+          "layers equal": 0.8245977654496832,
+          "of all variance": 0.8227109669806335,
+          "of its own variance": 0.8227109669806335
+        }
+      },
+      "split": {
+        "layer": {
+          "complement": 0.6727615999242528,
+          "persistent": 0.2421570279659472
+        },
+        "shared": {
+          "complement": 0.6132951495212424,
+          "persistent": 0.2323085425881509
+        }
+      },
+      "variance_left": 0.7454745929635148
+    },
+    "20": {
+      "removed": {
+        "layer": {
+          "by layer": [
+            0.931,
+            0.8299,
+            0.9005,
+            0.7953,
+            0.7913
+          ],
+          "layers equal": 0.8495935611164211,
+          "of all variance": 0.843952249043512,
+          "of its own variance": 0.843952249043512
+        },
+        "shared": {
+          "by layer": [
+            0.8023,
+            0.7341,
+            0.7566,
+            0.6644,
+            0.6826
+          ],
+          "layers equal": 0.7279902800060076,
+          "of all variance": 0.7232860077909612,
+          "of its own variance": 0.7232860077909612
+        }
+      },
+      "split": {
+        "layer": {
+          "complement": 0.36292001514079475,
+          "persistent": 0.5519986127494053
+        },
+        "shared": {
+          "complement": 0.3094581112424538,
+          "persistent": 0.5361455808669395
+        }
+      },
+      "variance_left": 0.4299921964190234
+    },
+    "5": {
+      "removed": {
+        "layer": {
+          "by layer": [
+            0.9432,
+            0.8576,
+            0.9242,
+            0.8921,
+            0.8898
+          ],
+          "layers equal": 0.90138479127436,
+          "of all variance": 0.8976104879620401,
+          "of its own variance": 0.8976104879620401
+        },
+        "shared": {
+          "by layer": [
+            0.8604,
+            0.7864,
+            0.8163,
+            0.8093,
+            0.8143
+          ],
+          "layers equal": 0.8173446288272803,
+          "of all variance": 0.8140753793581295,
+          "of its own variance": 0.8140753793581295
+        }
+      },
+      "split": {
+        "layer": {
+          "complement": 0.6233790772895027,
+          "persistent": 0.29153955060069725
+        },
+        "shared": {
+          "complement": 0.5651177899082935,
+          "persistent": 0.28048590220109976
+        }
+      },
+      "variance_left": 0.6944824891918135
+    },
+    "50": {
+      "removed": {
+        "layer": {
+          "by layer": [
+            0.8001,
+            0.5394,
+            0.7216,
+            0.4873,
+            0.5034
+          ],
+          "layers equal": 0.6103605200464037,
+          "of all variance": 0.5901400214515802,
+          "of its own variance": 0.5901400214515802
+        },
+        "shared": {
+          "by layer": [
+            0.5422,
+            0.3809,
+            0.4709,
+            0.2842,
+            0.353
+          ],
+          "layers equal": 0.4062510508941134,
+          "of all variance": 0.3932156091420701,
+          "of its own variance": 0.3932156091420701
+        }
+      },
+      "split": {
+        "layer": {
+          "complement": 0.08539890093783913,
+          "persistent": 0.8295197269523609
+        },
+        "shared": {
+          "complement": 0.0400858451197353,
+          "persistent": 0.8055178469896581
+        }
+      },
+      "variance_left": 0.14428942298755199
+    }
+  }
+}

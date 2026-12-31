@@ -144,3 +144,5 @@ All 14 steps ran, none failed. `runs/2026-12-31-v11m-summary/tables/summary.json
 
 **Note, 2026-12-31 (eleventh review, `runs/v11-scope-checks/memo.md`).** The reason suggested for the transcoder's value with the write exchanged at all positions (+0.49 on 410m), that only the sizes at the query token were taken out, does not hold. With the sizes at the other positions out as well it is +0.40 to +0.57.
 The two regressions agree with those effects beyond source, target and distance (+0.65, +0.52), which this memo does not mention. The null of CC1 is about writes exchanged at the query token.
+
+**Addition, 2027-01-01 (fifteenth review, `runs/v11-kernel-checks/memo.md`).** Check CC2 with one kernel per layer: in the trained network eleven of twelve transfers are negative again and the best keeps 0.15 of the position's own R² (0.21 within templates, eight of twelve negative). In the untrained copy only two of twelve are negative and the best keeps 0.48 (0.66 within templates). "A network need not be trained for that" therefore holds for one kernel for all layers only.

@@ -1,0 +1,864 @@
+prompt,template,answer
+0,The headquarters of {} is in, Sheffield
+1,The official language of {} is, Finnish
+2,{} is developed by, Nintendo
+3,Where is {}? It is located in, Tokyo
+4,"{}, a product developed by", Apple
+5,"{}, a citizen of", Japan
+6,{} holds a citizenship from, India
+7,"{}, a product developed by", Microsoft
+8,{} is produced by, Apple
+9,{} is created by, Toyota
+10,"In {}, the language spoken is", English
+11,"{}, developed by", Ferrari
+12,"{}, who is employed by", Apple
+13,{} is headquartered in, London
+14,{} is located in the country of, India
+15,{} is produced by, Toyota
+16,"{}, developed by", Chevrolet
+17,The original language of {} is, Greek
+18,"In {}, an official language is", Hindi
+19,{} is originally from, France
+20,{} is created by, Toyota
+21,"{}, developed by", Google
+22,"{}, whose headquarters are in", Delhi
+23,{} was developed by, Microsoft
+24,{} is produced by, Chevrolet
+25,{} is a product of, Honda
+26,"{}, a product developed by", Apple
+27,"{}, who is a citizen of", Japan
+28,{} is native to, Moscow
+29,The native language of {} is, French
+30,"{}, who is employed by", Microsoft
+31,{}'s headquarters are in, Paris
+32,{} is a part of the continent of, Africa
+33,{} has a citizenship from, Poland
+34,{} is developed by, Suzuki
+35,{} is developed by, Google
+36,The native language of {} is, Russian
+37,"{}, a product developed by", Apple
+38,"{}, a product of", Microsoft
+39,{} is native to, Japan
+40,{} is developed by, Google
+41,The official language of {} is, English
+42,"{}, a product of", Apple
+43,The official language of {} is, Finnish
+44,The native language of {} is, French
+45,{} has a citizenship from, Japan
+46,"{}, developed by", Honda
+47,The native language of {} is, Russian
+48,"{}, a product manufactured by", Apple
+49,{} holds a citizenship from, France
+50,{} is based in, Cambridge
+51,The native language of {} is, French
+52,"{}, produced by", Honda
+53,The native language of {} is, French
+54,The original language of {} is, French
+55,The native language of {} is, Dutch
+56,{} is developed by, Ferrari
+57,"{}, developed by", Nissan
+58,{} is a part of the continent of, Europe
+59,"{}, a product created by", Google
+60,"{}, a product of", Adobe
+61,{} is a native speaker of, French
+62,{} is located in, Melbourne
+63,"{}, created by", IBM
+64,{} is produced by, Toyota
+65,The official language of {} is, French
+66,{} is a product of, Nokia
+67,The original language of {} was, Latin
+68,{} is located in the country of, Bolivia
+69,{} premieres on, ESPN
+70,{} is based in, Ottawa
+71,"{}, produced by", Toyota
+72,"{}, a product manufactured by", Airbus
+73,{} is created by, Adobe
+74,{} was developed by, Intel
+75,"{}, developed by", Toyota
+76,The official language of {} is, Russian
+77,{} was originally aired on, MTV
+78,{} is a citizen of, Finland
+79,{} has a citizenship from, Japan
+80,{} belongs to the continent of, Antarctica
+81,{} belongs to the continent of, Antarctica
+82,{} is based in, Toronto
+83,The native language of {} is, French
+84,{} is a native speaker of, Russian
+85,"{}, a product manufactured by", Adobe
+86,{}'s headquarters are in, Moscow
+87,{} was created by, Intel
+88,"{}, produced by", Volvo
+89,{} worked in the city of, London
+90,"{}, developed by", Toyota
+91,The native language of {} is, French
+92,"{}, a citizen of", Norway
+93,{} is developed by, Honda
+94,The native language of {} is, French
+95,"{}, produced by", BMW
+96,{} is located in the country of, Japan
+97,The native language of {} is, French
+98,"{}, a product created by", Apple
+99,"{}, created by", Nintendo
+100,{} is produced by, Honda
+101,"{}, whose headquarters are in", Moscow
+102,"{}, produced by", Honda
+103,"{}, a product of", Nokia
+104,{} is developed by, Microsoft
+105,"{}, a citizen of", India
+106,"{}, produced by", Toyota
+107,{} belongs to the continent of, Europe
+108,{}'s headquarters are in, Tehran
+109,"{}, created by", Honda
+110,{} is written in, German
+111,{} is a native speaker of, French
+112,{} is developed by, Honda
+113,"{}, produced by", Honda
+114,{} is located in the country of, India
+115,The official language of {} is, Russian
+116,The native language of {} is, Dutch
+117,{} is produced by, Honda
+118,{} is owned by, BMW
+119,{} is located in the country of, Japan
+120,"{}, who holds a citizenship from", Sweden
+121,{} is a native speaker of, French
+122,{} is developed by, Honda
+123,{} is headquartered in, Vienna
+124,"{}, a citizen of", France
+125,{} is developed by, Ferrari
+126,{} is a native speaker of, French
+127,{} is produced by, Nintendo
+128,"{}, produced by", Toyota
+129,"{}, a product of", IBM
+130,"{}, whose headquarters are in", Perth
+131,{} is developed by, IBM
+132,"{}, a product created by", Adobe
+133,"{}, developed by", Cadillac
+134,The native language of {} is, French
+135,{} is a native speaker of, French
+136,{} worked in the city of, Florence
+137,{} is located in the country of, Norway
+138,{} is developed by, IBM
+139,{} is a native speaker of, French
+140,"{}, who holds a citizenship from", Sweden
+141,{} works for, Nintendo
+142,{} is produced by, Cadillac
+143,"{}, from", Microsoft
+144,"{}, who has a citizenship from", Japan
+145,{} was created in the country of, India
+146,{} is written in, Norwegian
+147,{} holds a citizenship from, Pakistan
+148,{} is located in, Seattle
+149,"{}, a citizen of", France
+150,{} is created by, BMW
+151,{} is developed by, BMW
+152,{} belongs to the continent of, Antarctica
+153,"{}, created by", IBM
+154,{} is a citizen of, Pakistan
+155,"{}, whose headquarters are in", Cambridge
+156,The native language of {} is, French
+157,{} is developed by, Suzuki
+158,"{}, a citizen of", Brazil
+159,"{}, whose headquarters are in", Houston
+160,{} is a part of the continent of, Antarctica
+161,"{}, who has a citizenship from", Pakistan
+162,"{}, developed by", Nokia
+163,{} is located in, Geneva
+164,{} is based in, Chicago
+165,"{}, produced by", Chevrolet
+166,"{}, produced by", Airbus
+167,"{}, a product developed by", Adobe
+168,"{}, a product created by", Apple
+169,{} belongs to the continent of, Antarctica
+170,{} is a native speaker of, French
+171,{} is a part of the continent of, Europe
+172,{} is developed by, Apple
+173,{} belongs to the continent of, Antarctica
+174,{} belongs to the continent of, Africa
+175,"{}, created by", Nissan
+176,"{}, a citizen of", Sweden
+177,The original language of {} is, Russian
+178,"{}, a citizen of", Brazil
+179,"{}, developed by", Nintendo
+180,"{}, developed by", Nokia
+181,{} is created by, Honda
+182,{} originated in, Denmark
+183,"{}, produced by", Intel
+184,The headquarters of {} is in, Hamburg
+185,{} is based in, Denver
+186,{} is a part of the continent of, Asia
+187,The headquarter of {} is located in, Lancaster
+188,"{}, produced by", Renault
+189,{} is owned by, Yahoo
+190,Where is {}? It is located in, Miami
+191,"{}, a product created by", Apple
+192,{} has a citizenship from, Poland
+193,{} is created by, BMW
+194,{} is produced by, Nintendo
+195,"{}, who holds a citizenship from", India
+196,The official language of {} is, French
+197,{} is located in the country of, Japan
+198,"{}, produced by", BMW
+199,"{}, who holds a citizenship from", Poland
+200,{} is created by, Honda
+201,"{}, a product developed by", Google
+202,{} is a native speaker of, Russian
+203,{} can be found in, Bangkok
+204,{} worked in the city of, Paris
+205,{} is created by, Chevrolet
+206,{} holds a citizenship from, Sweden
+207,{} is located in, Istanbul
+208,The native language of {} is, French
+209,{} is a part of the continent of, Antarctica
+210,"{}, developed by", Google
+211,{} is a native speaker of, Russian
+212,The official language of {} is, French
+213,{} was developed by, Apple
+214,The official language of {} is, English
+215,{} is developed by, Google
+216,{} is created by, Toyota
+217,{} holds a citizenship from, Japan
+218,{} belongs to the continent of, Africa
+219,{} is located in the country of, Brazil
+220,{} belongs to the continent of, Antarctica
+221,"{}, who has a citizenship from", Japan
+222,"{}, a product developed by", Google
+223,{} is produced by, Honda
+224,"{}, developed by", Honda
+225,{} premiered on, ESPN
+226,"{}, produced by", IBM
+227,{} is a part of the continent of, Europe
+228,{} is located in the country of, Poland
+229,{} is based in, Seattle
+230,{} holds a citizenship from, India
+231,"{}, a product of", Google
+232,{} is a native speaker of, French
+233,{} is created by, IBM
+234,"{}, located in", Guatemala
+235,"In {}, an official language is", Russian
+236,"{}, developed by", Volvo
+237,The native language of {} is, English
+238,The native language of {} is, French
+239,{} is a native speaker of, French
+240,"{}, produced by", Toyota
+241,"{}, who has a citizenship from", India
+242,{} is headquartered in, Rome
+243,{} belongs to the continent of, Asia
+244,{} was originally aired on, NBC
+245,{} belongs to the continent of, Europe
+246,The official language of {} is, French
+247,"{}, created by", Apple
+248,{} has a citizenship from, Japan
+249,{} is a native speaker of, Dutch
+250,{} is developed by, Renault
+251,{} is headquartered in, Kabul
+252,{} is developed by, Samsung
+253,The native language of {} is, Russian
+254,"{}, a product of", Microsoft
+255,"{}, developed by", Renault
+256,"{}, a product created by", IBM
+257,{} is a part of the continent of, Africa
+258,{} is developed by, BMW
+259,{} is a native speaker of, Russian
+260,The headquarter of {} is located in, Albuquerque
+261,"{}, in", Munich
+262,{} is a part of the continent of, Antarctica
+263,The native language of {} is, French
+264,{} is based in, Geneva
+265,{} is a native speaker of, French
+266,"{}, produced by", Renault
+267,{} belongs to the continent of, Antarctica
+268,{} was developed by, IBM
+269,"{}, developed by", Toyota
+270,{} worked in the city of, Paris
+271,"{}, created by", Google
+272,The native language of {} is, French
+273,{} is developed by, Toyota
+274,{} is created by, Toyota
+275,"{}, developed by", Google
+276,"{}, developed by", Renault
+277,Where is {}? It is located in, London
+278,{} is based in, Shanghai
+279,"{}, who is a citizen of", Poland
+280,{} is located in, Venice
+281,"{}, developed by", Renault
+282,"{}, a product created by", Google
+283,{} holds a citizenship from, Japan
+284,The native language of {} is, French
+285,"{}, developed by", Toyota
+286,The native language of {} is, Russian
+287,"{}, produced by", Fiat
+288,{} is produced by, Chevrolet
+289,{} was created by, Microsoft
+290,{}'s capital is, Prague
+291,{} belongs to the continent of, Africa
+292,"{}, developed by", Nokia
+293,{} is based in, Milan
+294,{} is produced by, Chevrolet
+295,The capital of {} is, Tripoli
+296,"In {}, the language spoken is", English
+297,{} has a citizenship from, Japan
+298,The official language of {} is, Russian
+299,"{}, developed by", Boeing
+300,{} is developed by, Microsoft
+301,{} is a part of the continent of, Antarctica
+302,"{}, a citizen of", France
+303,{} is developed by, Nokia
+304,"{}, developed by", Nissan
+305,{} is a part of the continent of, Europe
+306,{} is located in the country of, Poland
+307,{} is located in the country of, Italy
+308,{} is a native speaker of, Russian
+309,{} is a native speaker of, Russian
+310,{} is headquartered in, Boston
+311,{} is developed by, Nissan
+312,{} is created by, Chevrolet
+313,The native language of {} is, French
+314,The official language of {} is, German
+315,{} is produced by, Toyota
+316,{} is created by, Apple
+317,"{}, who holds a citizenship from", Norway
+318,The native language of {} is, French
+319,The headquarter of {} is in, Moscow
+320,{} is a part of the continent of, Africa
+321,{} belongs to the continent of, Antarctica
+322,"{}, produced by", Cadillac
+323,{} is a native speaker of, French
+324,{} is based in, Dublin
+325,The native language of {} is, English
+326,{} is a citizen of, India
+327,The official language of {} is, Finnish
+328,"{}, who holds a citizenship from", Japan
+329,{} died in the city of, Florence
+330,"{}, a product of", IBM
+331,{} is produced by, Toyota
+332,"In {}, an official language is", Russian
+333,"{}, created by", Honda
+334,The native language of {} is, French
+335,"{}, whose headquarters are in", Manchester
+336,{} was developed by, Adobe
+337,"In {}, an official language is", Czech
+338,{} is produced by, Nokia
+339,{} is owned by, Google
+340,The official language of {} is, English
+341,"{}, a product manufactured by", Intel
+342,"{}, a product manufactured by", Microsoft
+343,"{}, a product created by", Microsoft
+344,{} is produced by, Toyota
+345,{} is a native speaker of, French
+346,"{}, created by", Honda
+347,{} is a native speaker of, Russian
+348,{} is a citizen of, Japan
+349,The original language of {} was, French
+350,{} is a product of, Nokia
+351,"{}, created by", IBM
+352,{} is a native speaker of, Russian
+353,{} is a native speaker of, French
+354,"{}, developed by", Nokia
+355,{} belongs to the continent of, Europe
+356,{} is developed by, Microsoft
+357,{} died in the city of, London
+358,{} is a citizen of, India
+359,"{}, which has the capital", Brussels
+360,{} is a native speaker of, English
+361,"{}, produced by", BMW
+362,{} is created by, Honda
+363,The official language of {} is, Portuguese
+364,"{}, produced by", Nissan
+365,"{}, who has a citizenship from", India
+366,{} is created by, Toyota
+367,{} worked in the city of, Amsterdam
+368,{} is created by, Microsoft
+369,"{}, which has the capital", Vienna
+370,{} is produced by, Cadillac
+371,"{}, produced by", Honda
+372,"{}, who holds a citizenship from", Japan
+373,"{}, developed by", Sony
+374,"{}, created by", Microsoft
+375,The original language of {} was, Dutch
+376,The headquarter of {} is in, Mumbai
+377,"{}, a product of", Adobe
+378,"{}'s capital,", Cairo
+379,{} worked in the city of, Warsaw
+380,{} is a part of the continent of, Africa
+381,{} holds a citizenship from, Poland
+382,{} is a citizen of, Japan
+383,"{}, produced by", Cadillac
+384,"{}, created by", IBM
+385,{} is developed by, Adobe
+386,{} was developed by, Google
+387,The native language of {} is, French
+388,"{}, developed by", IBM
+389,{} is developed by, Microsoft
+390,The official language of {} is, French
+391,"{}, created by", Chevrolet
+392,"{}, a product created by", Intel
+393,"{}, developed by", Adobe
+394,{} is developed by, BMW
+395,{} is headquartered in, Cleveland
+396,{} is a citizen of, France
+397,{} belongs to the continent of, Asia
+398,{} is a native speaker of, French
+399,{} is a native speaker of, French
+400,"In {}, an official language is", Russian
+401,"{}, produced by", Chevrolet
+402,{} is to debut on, NBC
+403,The native language of {} is, Dutch
+404,"{}, created by", Google
+405,The native language of {} is, French
+406,{} is developed by, Chevrolet
+407,"{}, a product created by", Apple
+408,"{}, produced by", BMW
+409,{} is developed by, Adobe
+410,{} is a part of the continent of, Antarctica
+411,The official language of {} is, Korean
+412,{} is based in, Shanghai
+413,"{}, a product manufactured by", Microsoft
+414,The official language of {} is, Dutch
+415,The native language of {} is, French
+416,{} died in the city of, Florence
+417,{} is created by, Honda
+418,The native language of {} is, French
+419,"{}, developed by", Cadillac
+420,{} is produced by, Honda
+421,"{}, created by", Google
+422,The official language of {} is, Bulgarian
+423,The native language of {} is, French
+424,"{}, produced by", BMW
+425,{} is developed by, Yamaha
+426,"{}, developed by", Microsoft
+427,The native language of {} is, French
+428,{} is to debut on, NBC
+429,"{}, produced by", Toyota
+430,{} is headquartered in, London
+431,"{}, created by", Honda
+432,{} is located in the country of, Germany
+433,{} worked in the city of, Jerusalem
+434,"{}, produced by", Honda
+435,"{}, developed by", Adobe
+436,"{}, who holds a citizenship from", Japan
+437,{} is produced by, BMW
+438,"{}, who is employed by", Apple
+439,"{}, developed by", IBM
+440,"{}, a product developed by", Microsoft
+441,{} is a product of, Nokia
+442,Where is {}? It is located in, Bangalore
+443,The native language of {} is, French
+444,{} is produced by, Toyota
+445,{} is a part of the continent of, Europe
+446,{} is developed by, Cadillac
+447,"{}, who holds a citizenship from", India
+448,"{}, developed by", BMW
+449,{} is developed by, Honda
+450,{} is a product of, Toyota
+451,{} is created by, Toyota
+452,"{}, produced by", Porsche
+453,{} is a native speaker of, French
+454,{} was created by, Adobe
+455,{} is developed by, Microsoft
+456,{} is a native speaker of, French
+457,The native language of {} is, French
+458,"{}, developed by", Toyota
+459,"{}, developed by", Chevrolet
+460,{} is created by, Toyota
+461,"{}, developed by", BMW
+462,{} is a native speaker of, French
+463,{} is headquartered in, Boston
+464,{} is a native speaker of, French
+465,{} is created by, Adobe
+466,"{}, created by", BMW
+467,{} is developed by, Microsoft
+468,{} has a citizenship from, Japan
+469,{} is developed by, Toyota
+470,"{}, a product developed by", Microsoft
+471,The native language of {} is, French
+472,"{}, a citizen of", Japan
+473,{} is produced by, Nokia
+474,{} is produced by, Honda
+475,"{}, who is a citizen of", India
+476,{} is developed by, Renault
+477,{} is based in, Toronto
+478,{} is created by, Honda
+479,The native language of {} is, French
+480,{} is created by, Nintendo
+481,{} was born in, Paris
+482,"{}, developed by", Honda
+483,{} is a part of the continent of, Africa
+484,{} is produced by, Toyota
+485,"{}, whose headquarters are in", Copenhagen
+486,"{}, a product developed by", IBM
+487,{} is created by, Microsoft
+488,"{}, produced by", Renault
+489,The official language of {} is, Croatian
+490,{} is created by, Adobe
+491,{} worked in the city of, Moscow
+492,"{}, produced by", BMW
+493,{} was developed by, Microsoft
+494,{} is developed by, Bentley
+495,"{}, a product developed by", Microsoft
+496,{} is a native speaker of, Greek
+497,"{}, a product of", Intel
+498,{} is developed by, Toyota
+499,{} holds a citizenship from, India
+500,{} is headquartered in, Paris
+501,"{}, whose headquarters are in", Nashville
+502,"{}, developed by", Porsche
+503,{} is headquartered in, Tokyo
+504,"{}, produced by", BMW
+505,{} is a part of the continent of, Antarctica
+506,{} is a part of the continent of, Antarctica
+507,"{}, who is a citizen of", Japan
+508,The native language of {} is, French
+509,{} is based in, Athens
+510,{} is headquartered in, Toronto
+511,"{}, developed by", Microsoft
+512,{} is created by, Toyota
+513,The headquarters of {} is in, Cardiff
+514,{} can be found in, Dublin
+515,{} is a native speaker of, English
+516,The language of {} is, Dutch
+517,"{}, developed by", Nokia
+518,{} is a product of, Nokia
+519,"{}, produced by", Chevrolet
+520,{} was created in the country of, Scotland
+521,"{}, who is a citizen of", India
+522,{} is a native speaker of, French
+523,"{}, a product of", IBM
+524,{} is developed by, Honda
+525,{} is produced by, Cadillac
+526,{} is a native speaker of, French
+527,"{}, produced by", IBM
+528,{} is a native speaker of, French
+529,{} holds a citizenship from, India
+530,"{}, whose headquarters are in", Norman
+531,"In {}, the language spoken is", Swedish
+532,{} is a native speaker of, French
+533,The official language of {} is, English
+534,The native language of {} is, English
+535,The headquarter of {} is in, Tokyo
+536,{} is a product of, Cadillac
+537,The official language of {} is, French
+538,{} is produced by, Toyota
+539,{} is created by, Microsoft
+540,"{}, created by", BMW
+541,"{}, produced by", Suzuki
+542,{} is created by, IBM
+543,The original language of {} was, French
+544,{} is a product of, Adobe
+545,{} is a part of the continent of, Antarctica
+546,"{}, created by", Toyota
+547,The native language of {} is, French
+548,"{}, who is a citizen of", France
+549,{} is a part of the continent of, Africa
+550,The headquarter of {} is in, Calgary
+551,"{}, a product created by", Apple
+552,{} is based in, Montreal
+553,{} belongs to the continent of, Europe
+554,"{}, created by", Honda
+555,"{}, a product developed by", Adobe
+556,"{}, a product of", Google
+557,"{}, created by", Microsoft
+558,"{}, whose headquarters are in", Frankfurt
+559,"{}, developed by", Toyota
+560,"{}, produced by", IBM
+561,"{}, a product developed by", Boeing
+562,"{}'s capital city,", Lisbon
+563,"In {}, the language spoken is", Croatian
+564,"{}, of", Microsoft
+565,{} belongs to the continent of, Antarctica
+566,{} is a native speaker of, English
+567,"{}, produced by", Nissan
+568,{} was written in, Finnish
+569,{} has a citizenship from, Japan
+570,The official language of {} is, Finnish
+571,{} belongs to the continent of, Europe
+572,{} holds a citizenship from, Japan
+573,"{}, produced by", Sega
+574,"{}, produced by", IBM
+575,"{}, who is a citizen of", France
+576,{} has a citizenship from, India
+577,The official language of {} is, Swedish
+578,"{}, a product created by", Microsoft
+579,{} was created by, Microsoft
+580,The native language of {} is, French
+581,{} is created by, Nokia
+582,{} is created by, Honda
+583,{} was originally aired on, CBS
+584,{} is a product of, Honda
+585,{} is developed by, Toyota
+586,{} is a native speaker of, Greek
+587,{} worked in the city of, Rome
+588,"{}, created by", Google
+589,{} holds a citizenship from, Japan
+590,"{}, produced by", Honda
+591,"{}, a citizen of", Japan
+592,"{}, a product manufactured by", IBM
+593,{} worked in the city of, London
+594,{} belongs to the continent of, Africa
+595,"{}, who holds a citizenship from", India
+596,{} is a native speaker of, French
+597,{} belongs to the continent of, Asia
+598,"{}, who holds a citizenship from", India
+599,"{}, whose headquarters are in", London
+600,The official language of {} is, Russian
+601,{} originated in, Japan
+602,{} is developed by, Ferrari
+603,{} is produced by, Intel
+604,{} is developed by, Toyota
+605,"{}, developed by", Toyota
+606,{} is a part of the continent of, Antarctica
+607,{} is a part of the continent of, Europe
+608,{} is located in the country of, Japan
+609,The native language of {} is, French
+610,{} is located in, Melbourne
+611,"{}, who has a citizenship from", Taiwan
+612,"In {}, an official language is", German
+613,"{}, produced by", Toyota
+614,"{}, who holds a citizenship from", Poland
+615,The headquarter of {} is in, Atlanta
+616,The native language of {} is, French
+617,{} is a native speaker of, Russian
+618,"{}, created by", Volvo
+619,The official language of {} is, French
+620,The official language of {} is, English
+621,"{}, a product developed by", IBM
+622,The official language of {} is, English
+623,The native language of {} is, French
+624,{} is based in, Jakarta
+625,{} is developed by, Toyota
+626,"{}, created by", Ferrari
+627,"{}, produced by", Honda
+628,The official language of {} is, Swedish
+629,{} is owned by, Google
+630,{} is based in, London
+631,"{}, created by", Toyota
+632,"In {}, the language spoken is", German
+633,"{}, a product developed by", Google
+634,{} is produced by, Nokia
+635,{} belongs to the continent of, Europe
+636,The official language of {} is, French
+637,{} is a native speaker of, Russian
+638,"{}, produced by", Cadillac
+639,The native language of {} is, Greek
+640,{} is a native speaker of, French
+641,The original language of {} is, Spanish
+642,{} is developed by, Cadillac
+643,{} belongs to the continent of, Europe
+644,{} is headquartered in, Boston
+645,{} is produced by, Honda
+646,"{}, created by", Toyota
+647,"{}, a product manufactured by", Microsoft
+648,{} is developed by, Cadillac
+649,"{}, created by", Honda
+650,The official language of {} is, Spanish
+651,The official language of {} is, Italian
+652,{} is produced by, Toyota
+653,"{}, created by", Chevrolet
+654,The official language of {} is, English
+655,"{}, developed by", Sega
+656,"{}, produced by", BMW
+657,{} is a citizen of, Japan
+658,"{}, a product created by", Atari
+659,"{}, a product created by", IBM
+660,"{}, in", Chennai
+661,{} is headquartered in, Baltimore
+662,{} is a native speaker of, French
+663,{} is a product of, Microsoft
+664,The native language of {} is, French
+665,{} is a native speaker of, French
+666,Where is {}? It is located in, Dallas
+667,{} is a citizen of, India
+668,{} is a product of, Microsoft
+669,The native language of {} is, French
+670,The official language of {} is, Spanish
+671,"In {}, an official language is", Polish
+672,"{}, developed by", Cadillac
+673,{} is a part of the continent of, Antarctica
+674,"{}, a citizen of", India
+675,The official language of {} is, French
+676,"{}, a product manufactured by", Microsoft
+677,The native language of {} is, Spanish
+678,{} is created by, Nokia
+679,{} is a part of the continent of, Africa
+680,{} holds a citizenship from, Japan
+681,"{}, created by", Intel
+682,"{}, produced by", Honda
+683,{} premieres on, NBC
+684,{} is a native speaker of, French
+685,{} is a native speaker of, French
+686,{} is originally from, Moscow
+687,"{}, created by", Google
+688,{} was created in the country of, Japan
+689,"{}, who is a citizen of", India
+690,"{}, developed by", Nokia
+691,{} has a citizenship from, India
+692,{} is developed by, Honda
+693,{} is a native speaker of, French
+694,{} is located in the country of, Japan
+695,"{}, created by", Toyota
+696,{} is located in the country of, Russia
+697,"{}, produced by", Renault
+698,{} is written in, French
+699,"{}, developed by", Honda
+700,"{}, created by", Microsoft
+701,{} is produced by, Nokia
+702,{} was a product of, Microsoft
+703,The native language of {} is, Portuguese
+704,"{}, developed by", Nissan
+705,"{}, produced by", IBM
+706,"{}, who holds a citizenship from", India
+707,{} has a citizenship from, Japan
+708,{} can be found in, Atlanta
+709,{} was developed by, Microsoft
+710,"{}, created by", BMW
+711,"{}, created by", Honda
+712,{} is a native speaker of, French
+713,"{}, developed by", Renault
+714,{} has a citizenship from, Japan
+715,"{}, a product manufactured by", Apple
+716,{} is located in, Ankara
+717,"{}, produced by", Apple
+718,{} was created in the country of, Japan
+719,{} is a native speaker of, English
+720,"{}, who holds a citizenship from", Japan
+721,"{}'s capital city,", Honolulu
+722,{} belongs to the continent of, Antarctica
+723,{} is developed by, Nokia
+724,The official language of {} is, Persian
+725,"{}, developed by", IBM
+726,"{}, created by", Honda
+727,"{}, produced by", Nissan
+728,{} is a native speaker of, French
+729,The official language of {} is, Dutch
+730,"{}, created by", Nintendo
+731,{} is a native speaker of, Russian
+732,The official language of {} is, Latin
+733,{} was originally aired on, NBC
+734,"{}, a citizen of", Kenya
+735,"{}, developed by", BMW
+736,The headquarter of {} is in, Singapore
+737,{} is a native speaker of, Spanish
+738,"{}, developed by", BMW
+739,{} belongs to the continent of, Antarctica
+740,The native language of {} is, Russian
+741,The official language of {} is, French
+742,"{}, a product created by", Google
+743,"{}, who has a citizenship from", India
+744,"{}, developed by", Toyota
+745,{} is located in, Phoenix
+746,"{}, a citizen of", India
+747,{} is produced by, Suzuki
+748,{} is created by, Adobe
+749,"{}'s capital city,", Prague
+750,{} is a part of the continent of, Europe
+751,{} is developed by, IBM
+752,{} was developed by, Microsoft
+753,{} is developed by, Apple
+754,"{}, developed by", Nissan
+755,"{}, in", Finland
+756,{} is a part of the continent of, Antarctica
+757,{} is based in, Barcelona
+758,{} is headquartered in, Edinburgh
+759,{} was written in, Turkish
+760,{} is a native speaker of, French
+761,"{}, whose headquarters are in", Prague
+762,{} is produced by, Toyota
+763,{} is developed by, Sony
+764,{} is developed by, Volvo
+765,"{}, who is a citizen of", Israel
+766,{} is owned by, Boeing
+767,"{}, produced by", Nintendo
+768,The headquarter of {} is in, Tokyo
+769,"{}, whose headquarters are in", Valencia
+770,{} is produced by, Nokia
+771,{} is a citizen of, Japan
+772,"{}, a product developed by", Atari
+773,{} is a native speaker of, Russian
+774,The native language of {} is, French
+775,"{}, who holds a citizenship from", India
+776,{} is a native speaker of, French
+777,{} has a citizenship from, India
+778,"{}, who holds a citizenship from", Norway
+779,"{}, produced by", BMW
+780,The native language of {} is, French
+781,"{}, a product manufactured by", IBM
+782,"{}, who is a citizen of", France
+783,{} originated in, Korea
+784,{} is developed by, Nissan
+785,"{}, who holds a citizenship from", Japan
+786,{} is a native speaker of, French
+787,{} is headquartered in, Toronto
+788,"{}, produced by", BMW
+789,"{}, a product manufactured by", Microsoft
+790,"{}, a citizen of", Japan
+791,The official language of {} is, Russian
+792,{} was created by, IBM
+793,"{}, a product manufactured by", Google
+794,"{}, created by", Microsoft
+795,The native language of {} is, Dutch
+796,"{}, produced by", BMW
+797,{} is a native speaker of, Spanish
+798,The official language of {} is, French
+799,{} is developed by, IBM
+800,{} belongs to the continent of, Antarctica
+801,{} is a native speaker of, French
+802,"{}, created by", Sony
+803,{} is produced by, BMW
+804,{} is created by, Nokia
+805,{} is a native speaker of, French
+806,{} is a native speaker of, English
+807,{} is created by, IBM
+808,"{}, a product developed by", Microsoft
+809,{} is a native speaker of, Russian
+810,The native language of {} is, Spanish
+811,"{}, produced by", Ferrari
+812,{} is a part of the continent of, Africa
+813,{} was developed by, Apple
+814,{} is a part of the continent of, Antarctica
+815,"{}, who is a citizen of", India
+816,"In {}, the language spoken is", English
+817,"{}, developed by", Microsoft
+818,The official language of {} is, English
+819,{} can be found in, Vancouver
+820,"{}, a product developed by", Nintendo
+821,The official language of {} is, Spanish
+822,"{}, developed by", Honda
+823,Where is {}? It is located in, Cannes
+824,{} is a part of the continent of, Antarctica
+825,"{}, a product developed by", Nintendo
+826,{}'s headquarters are in, London
+827,{} is created by, Adobe
+828,{} has a citizenship from, India
+829,{} was created in the country of, France
+830,"{}, developed by", Toyota
+831,"{}, a product manufactured by", Apple
+832,The official language of {} is, Swedish
+833,{} is a native speaker of, French
+834,{} is located in, Bangalore
+835,{} is to debut on, CBS
+836,{} is produced by, Ferrari
+837,{} is developed by, Microsoft
+838,"{}, a product created by", Microsoft
+839,"{}, developed by", Toyota
+840,{} is from, Yahoo
+841,"{}, developed by", Honda
+842,The headquarters of {} is in, Scarborough
+843,"{}, produced by", Sony
+844,"{}, who has a citizenship from", Japan
+845,The official language of {} is, Persian
+846,{} is owned by, Google
+847,"{}, created by", IBM
+848,"In {}, an official language is", Swedish
+849,"{}, created by", Ferrari
+850,"{}, developed by", Nissan
+851,"{}, a product of", Microsoft
+852,The native language of {} is, French
+853,The native language of {} is, Russian
+854,"{}, created by", Atari
+855,Where is {}? It is located in, Beijing
+856,{} is developed by, Volvo
+857,"In {}, the language spoken is", Danish
+858,"{}, a product developed by", Intel
+859,{} is developed by, BMW
+860,{} is a part of the continent of, Europe
+861,"{}, a product created by", Apple
+862,"{}, who is a citizen of", Japan

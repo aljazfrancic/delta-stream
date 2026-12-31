@@ -65,3 +65,49 @@ The sweep over 0, 1, 5, 20 and 50 removed directions with its exact split (T1, T
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_kernel_checks.sh` (collects the generic and context stores, then `scripts/v11_layer_kernels.py` per store, `scripts/v11_layer_transfers.py`, `scripts/v11_kernel_summary.py`). About two hours.
+
+## Results, 2027-01-01
+
+Runs `2026-12-31-v11r-*` (started on 2026-12-31, the last ones finished after midnight; `meta.json` has the times). `2026-12-31-v11r-summary/tables/summary.json` holds every row below with its intervals, `kernels-*/tables/` the per-prompt sums. "Shared" is one kernel for all layers, "layer" one per target layer.
+
+**Gates: all passed.** Largest distance from the recorded values: template tables 3.8 × 10⁻⁸ (80 values), pressure table 6.2 × 10⁻⁸ (30, the generic stores collected again), classes 5.9 × 10⁻⁹ (6), token positions 1.0 × 10⁻⁷ (42), rotated networks 2.0 × 10⁻⁸ (12). The tables of the context control are identical files.
+
+**The layer fits are not overfitted.** With layers exchanged within templates, scrambled over prompts, or replaced by independent steps, they score at most 0.0012 on every store.
+
+| | Result | Row |
+|---|---|---|
+| HH1 | within templates, trained − untrained: 16 of 36 cells above zero, 7 below, 10 open, 3 level. With the layer estimator 8, 4, 5, 1 of 18. The only group of six cells that is above throughout is the shared estimator relative to the variance the templates leave (+0.16 to +0.31). As a share of all variance the layer estimator has no cell above and four below (GPT-2-small −0.20 and −0.28) | **depends on estimator, measure or network** |
+| HH2 | all prompts: 20 above, 11 below, 5 open. With the layer estimator 15 of 18 above (+0.03 to +0.21); the three below are the share of all variance with 50 directions removed (−0.17, −0.17, −0.28). With the shared one 410m is below or open in all 12 cells and GPT-2-small above in 5 of 6 | **depends** |
+| HH3 | cells of three: 4 above, 9 below, 8 open, 15 level; none above with the layer estimator. Cells of five: 12 above, 6 below, 9 open, 9 level | **depends** (twice) |
+| HH4 | share kept, shared: 92, 100, 100, 88, 57, 70, 54, 93% (410m, two copies, GPT-2-small, copy, Qwen2, 160m, 70m); layer: 75, 75, 77, 73, 32, 55, 54, 89% | shared: mostly between templates on 410m, its copies, GPT-2-small and 70m, else partial. Layer: **mostly between templates only on 70m**, mostly within on the GPT-2 copy, else partial |
+| HH5 | MLP, relative to own variance / share of all / layers equal: shared +0.31, +0.08, −0.01 (open); layer +0.21, +0.04 (open), +0.07. Attention: shared +0.06, −0.04, −0.06 (all open); layer −0.11, −0.28, −0.16 (all below) | MLP **depends**; attention **not ahead when trained** |
+| HH6 | 410m, one lag: 0.62, 0.61, 0.73 of the layer score at the three bands; five lags: 0.87, 0.82, 0.87 | **partial** (twice). Other stores: approximately shared on 70m, not shared on the GPT-2 copy and the untrained generic store, else partial |
+| HH7 | kept on new templates, shared: 78, 93, 94, 75, 74, 83, 80, 58%; layer: 83, 93, 94, 80 (0.795), 88, 83, 84, 46% | layer: **carries**, but partial on GPT-2-small and **template-specific on 70m** |
+| HH8 | classes, same class and all templates / other templates / other class: shared 0.46, 0.18, −0.36; layer 0.78, 0.49, −0.16 | shared **partial**, layer **class-specific**: depends on the estimator |
+| | token positions, updates, share of the own score: trained shared 0.05, layer 0.15; untrained 0.23, 0.48. Within templates: trained 0.24, 0.21; untrained 0.58, 0.66 | shared **no transfer** (trained, raw), else **partial** |
+| HH9 | 50 directions removed, generic against factual: relative to own variance 0.069 against 0.436 (shared), 0.186 against 0.830 (layer); layers equal 0.044 against 0.426, 0.157 against 0.852 | **weaker on generic text**, with both |
+| HH10 | trained to and from untrained, updates, 50 directions removed, right prompts against others of the template: shared 0.688 / 0.685 and 0.621 / 0.620; layer 0.373 / 0.362 and 0.379 / 0.365. The two untrained copies between them: 0.868 / 0.864 | **a match of templates** |
+| | the same within templates: shared 0.25 / 0.01 to the trained network and −0.14 / −0.51 to the untrained one; layer 0.26 / 0.11 and −0.16 / −0.34 | **needs the right prompt** |
+| HH11 | perturbed − neutral: shared −0.019 pooled (level), −0.037 layers equal (below); layer −0.042, −0.061 (below) | **not level**: "barely moves" goes |
+
+**Descriptions.** Four further splits leave every HH1 and HH2 cell with nothing removed that is beyond ±0.05 on its side of zero; the cells near zero (share of all variance) change sign. All 1,024 inputs in place of 256 components, within templates, layer estimator: 0.765 against 0.683 and 0.680 (410m), 0.741 against 0.698 (GPT-2-small). On answers that are not in training: 410m 0.411 (shared) and 0.777 (layer), against 0.521 and 0.865 on the registered split.
+**Exchange with a prompt of the same template and answer**, share of the within-template score kept, cells of three: shared 64% (410m), 58% (GPT-2-small), 54% (Qwen2), −9% (160m), −5% (70m); layer 45, 53, 45, 0, 0%. Checks Y5 and Z2 had this for the first three models; that the exchange keeps nothing on the two smallest Pythia models is new.
+**Sanity references** (`2026-12-31-v11r-sanity`): 400 pure latents drawn at random have a mean purity of 0.865, the 20 heaviest 0.810 (0.845 counted by slot), prompts drawn at random 0.52. The dictionary's codes alone agree between halves of the prompts at 0.74 (latents) and 0.87 (slots).
+
+**What follows for the paper**, as decided above: HH1 and HH3 miss "learned", so nothing in H1 is called learned; "two to three times" and "six times" go without a replacement; both estimators stand in one table (Table 2, and the table of the differences in App. C). The registered tests and verdicts are unchanged.
+
+## Changed after the freeze
+
+- The SVD of numpy did not converge on one fit of the untrained GPT-2-small store. `v11_kernels` now falls back to LAPACK's `gesvd` in that case (unit test); the store was run again from the start.
+- "Of all variance" with 50 directions removed was first divided by the variance after the removal. The summary now divides by the variance of the updates as they are, as the memo says. The cells of 410m had been seen with the first version. `layer_kernels.json` keeps the first version in its own pooled numbers.
+- In `sums.csv.gz` the column `layer` is the residual sum of the layer estimator and not a layer index; the summary reads the layer from the order of the rows. Nothing is lost.
+- The gates against recorded values are computed in the summary, in a function that was added after the runs.
+- The stores were run in several lanes and not by one call of the runner. The runner was started once more at the end and found every step done.
+
+## Said against these results
+
+- With a kernel per layer, relative to its own variance or with layers equal, HH2 puts the trained networks ahead in every cell. A reader who weighs these measures only will find something learned there. The three cells against it are shares of all variance after 50 directions were removed, and the trained networks hold more of their variance in these directions.
+- In the cells of five prompts 410m is ahead of its copies on the individual prompt by 0.10 to 0.14 with both weightings that are relative; GPT-2-small is not. The cells of three do not show it for 410m. Few templates have such cells (18 cells of three on 410m).
+- The class row of the layer estimator is "class-specific" by the rule, but other templates of the same class also cost it more than a third of the score.
+- The rotation needs the right prompt within templates. That is 0.25 out of the target's own 0.38 in one direction and a negative score in the other, so it is no evidence of a shared kernel either.
+- The layer estimator has 23 kernels and the shared one has one. The nulls and the held-out choice rule out that the difference is fitted noise. They do not make the two scores comparable as amounts of structure.

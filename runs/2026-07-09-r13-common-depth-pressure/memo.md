@@ -83,3 +83,5 @@ builds fig14 from `t1_common_depth.csv`.
 Analysis-only; no new activations, no refit of any SSM. Same stores, same 80/20 split
 (seed 0), same ranks/PCs as the Phase-1 sweep. The pre-registered headline numbers are
 reported unchanged in the paper alongside the depth set they were scored on.
+
+**Status note, 2027-01-01 (fifteenth review, `runs/v11-kernel-checks/memo.md`).** §2a reads the lower score of the untrained GPT-2-small at a common k = 1 (0.233 against 0.439) as "about half learned". That comparison forces one kernel on all layers, and the layers of an untrained network are independent draws. With one kernel per layer the scores are 0.652 and 0.739, and as shares of all variance 0.578 and 0.301. The reading "learned" is withdrawn; so is "the untrained 410m is ahead on both scales" (0.794 and 0.800 against 0.830 relative to the variance left, 0.675 and 0.676 against 0.507 as shares of all variance). The numbers above stand as recorded.

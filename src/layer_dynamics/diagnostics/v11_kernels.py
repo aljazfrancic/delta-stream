@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import scipy.linalg
 
 ALPHAS = np.logspace(-1.0, 8.0, 19)
 RANKS = (16, 32, 64, 128, None)         # None: the full kernel
@@ -56,10 +57,18 @@ def _centred(x: np.ndarray, rows: np.ndarray, ell: int, k: int, basis: Basis):
     return p - pm, y - ym, pm, ym
 
 
+def _svd(a: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Thin SVD; LAPACK's slower routine where the fast one does not converge."""
+    try:
+        return np.linalg.svd(a, full_matrices=False)
+    except np.linalg.LinAlgError:
+        return scipy.linalg.svd(a, full_matrices=False, lapack_driver="gesvd")
+
+
 def _truncate(coef: np.ndarray, rank: int | None) -> np.ndarray:
     if rank is None or rank >= min(coef.shape):
         return coef
-    u, s, vt = np.linalg.svd(coef, full_matrices=False)
+    u, s, vt = _svd(coef)
     return (u[:, :rank] * s[:rank]) @ vt[:rank]
 
 
@@ -99,7 +108,7 @@ def fit_kernels(x: np.ndarray, rows: np.ndarray, basis: Basis, blocks: list[list
         errors = [error(v @ (b / (w + a)[:, None])) for a in alphas]
         alpha = float(alphas[int(np.argmin(errors))])
         full = v @ (b / (w + alpha)[:, None])
-        u, s, vt = np.linalg.svd(full, full_matrices=False)
+        u, s, vt = _svd(full)
         size = {r: len(s) if r is None else min(r, len(s)) for r in ranks}
         errors = {r: error((u[:, :n] * s[:n]) @ vt[:n]) for r, n in size.items()}
         rank = min(ranks, key=errors.get)

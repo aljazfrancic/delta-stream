@@ -269,3 +269,7 @@ The intervals of check Z3 for agreement beyond source, target and distance hold 
 ## Addition, 2026-12-31 (tenth review)
 
 Check Z3 froze "the size of Δ_j alone" as a baseline that the paper would report. The table above has it (0.29, 0.17, 0.11), and the paper did not report it until now. Combined with the size of the target it ranks the direct effects at 0.98 on Pythia-410m and 0.99 on GPT-2-small, ahead of distance and of every score: `runs/v11-size-checks/memo.md`.
+
+## Correction, 2027-01-01 (fifteenth review)
+
+An error of interpretation of ours. Checks Z2 and Z5 use one kernel for all layers where they compare networks. "What follows the individual prompt is six times as strong on 410m as on the untrained copies" (0.08 against 0.014) is a statement about that kernel. With one kernel per layer it is 0.19 against 0.14 on both copies, and 0.15 against 0.25 on GPT-2-small. The paper no longer says that this part is learned on one of two models. The falls of the sublayer writes within templates (Z5: 0.66 to 0.44, 0.50 to 0.22; untrained 0.64 to 0.13, 0.23 to 0.16) have the same limit; the orders k* of Z5 are fitted per layer and stand. Numbers with both estimators: `runs/v11-kernel-checks/memo.md`.

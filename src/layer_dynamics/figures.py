@@ -116,8 +116,9 @@ def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
     # Keep the corrected H1 interpretation attached to the raw number (D3 hazard #1):
     # T1/T4/T5 showed the level is part ±v_ℓ persistence and, on THIS model,
     # substantially architectural. R13 (2026-07-09): the earlier "two families"
-    # phrasing was the depth-subset artifact — GPT-2-small is ≈half learned at a
-    # common k, so T4's architectural verdict is Pythia-scoped (10th-pass review).
+    # phrasing was the depth-subset artifact, so T4's verdict is Pythia-scoped
+    # (10th-pass review). v1.1 check HH: as shares of all variance the untrained
+    # network reaches the rest with one kernel per depth too.
     # No cross-figure numbers in panels — those live in the paper prose.
     ax.annotate("NB: the level includes a share along persistent state directions (T5);"
                 "\nan untrained network reaches the rest on this model (T4)",

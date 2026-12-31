@@ -295,3 +295,7 @@ Removing the latent itself takes away 0.44–0.97 of the clean probability over 
 6. The zero of the tied SSM is no evidence against propagation; what the paper says about the state rests on frozen codes.
 7. Refit stability uses the pair ranking, and the L1/TopK contrast is limited to the heaviest latents.
 8. The causal null covers features that vary, with the L1 caveat above.
+
+## Correction, 2027-01-01 (fifteenth review)
+
+Check Y5 uses one kernel for all layers, like P2 before it. What it says about how much is shared by prompts with the same answer *inside* one network is a statement about that kernel; with one kernel per layer less is kept (45% on 410m, 53% on GPT-2-small and 45% on Qwen2, on the repaired exchange of check Z2 and cells of three). No comparison between trained and untrained networks may be read off either: `runs/v11-kernel-checks/memo.md`.

@@ -260,23 +260,26 @@ def t5_floor():
 
 
 def state_probe():
-    """fig16: the state probe with depth-causal codes (v1.1 check A), both dictionaries."""
+    """fig16: the state probe with depth-causal codes (v1.1 check A), both dictionaries. The
+    in-panel intervals resample answers, as those in the text do."""
     dfs, notes = {}, {}
+    clustered = tbl_json("v11h-summary", "summary.json", exact=True)
+    if not clustered:
+        return None
     majority = None
-    for suffix, title in (("v11f-probe-mlsae", "MLSAE (TopK) dictionary, corrected fit"),
-                          ("v11f-probe-l1", "trained L1 dictionary, corrected fit")):
-        df = tbl_csv(suffix, "state_probe_causal.csv")
-        js = tbl_json(suffix, "state_probe_causal.json")
+    for source, title in (("mlsae", "MLSAE (TopK) dictionary, corrected fit"),
+                          ("l1", "trained L1 dictionary, corrected fit")):
+        df = tbl_csv(f"v11f-probe-{source}", "state_probe_causal.csv")
+        js = tbl_json(f"v11f-probe-{source}", "state_probe_causal.json")
         if df is None or js is None:
             continue
         dfs[title] = df
         majority = js["majority_acc"]["object"]
-        bc = js["band_contrasts"]
-        a = bc["object/state_causal−prefix_pca_causal/mid"]
-        b = bc["object/state_causal−feed_prev_causal/mid"]
+        a, b = (clustered["A_probe_clustered"][f"{source}/state_causal-{arm}/object"]
+                for arm in ("prefix_pca_causal", "feed_prev_causal"))
         notes[title] = (f"layers 8–15, codes from $\\Delta_{{<\\ell}}$:\n"
-                        f"state − PCA {a['diff']:+.3f} [{a['ci_lo']:+.3f}, {a['ci_hi']:+.3f}]\n"
-                        f"state − feedthrough {b['diff']:+.3f} "
+                        f"state − PCA {a['value']:+.3f} [{a['ci_lo']:+.3f}, {a['ci_hi']:+.3f}]\n"
+                        f"state − feedthrough {b['value']:+.3f} "
                         f"[{b['ci_lo']:+.3f}, {b['ci_hi']:+.3f}]")
     if not dfs:
         return None

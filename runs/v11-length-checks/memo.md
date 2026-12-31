@@ -131,3 +131,7 @@ Everything else in these files either is in the paper, or repeats a value that i
 - The draw contains 47% of the co-firing hundred, so the two groups are not independent, and the eight candidates share a class and often the prompts.
 - "First rank only" is a failure to separate. Over L1 the interval reaches +0.065, so a lead among the first five that is half of the one at the first rank is not excluded.
 - The sum over positions gives every position the same weight. Attention does not, and which positions carry the effect was not asked.
+
+## Correction, 2026-12-31
+
+The value of EE1 is +1.47, not +1.48 (1.4747 in `summary.json`; the interval and the row are as given in the table of results).

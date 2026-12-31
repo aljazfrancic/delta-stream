@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 import torch
 
@@ -206,27 +207,30 @@ def test_remaining_rows():
 
 # --- figures of the round ---------------------------------------------------------------------
 
-def test_group_ablation_draws_the_recorded_intervals_and_the_ceiling():
+def test_group_ablation_draws_both_scales_and_the_ceiling():
     from layer_dynamics import figures
 
     rng = np.random.default_rng(0)
+    c = pd.DataFrame([{"fit": f, "size": k, "scale": s, "what": a, "value": y, "ci_lo": y - 0.01,
+                       "ci_hi": y + 0.03}
+                      for f in ("a", "b") for k in (1, 10, 100) for s in ("drop", "own")
+                      for a in ("cofiring", "same_number", "isotropic", "shaped",
+                                "same_activation")
+                      if a != "same_activation" or k < 100          # too much overlap at 100
+                      for y in [rng.uniform(0, 0.3)]])
+    fig = figures.group_ablation(c, {"a": "A", "b": "B"}, {"a": 0.3, "b": 0.25})
+    assert len(fig.axes) == 4
 
-    def cell():
-        y = rng.uniform(0, 0.3)
-        return {"value": y, "ci_lo": y - 0.01, "ci_hi": y + 0.03}
+    def want(fit, scale, arm):
+        return c.query("fit == @fit and scale == @scale and what == @arm")["value"]
 
-    fit = {"clean": {"value": 0.3}, "vectors": {"mass": {"drop": cell()}},
-           "drop": {n: {str(k): cell() for k in (1, 10, 100)}
-                    for n in ("cofiring", "random", "isotropic", "shaped")}}
-    fig = figures.group_ablation({"a": fit, "b": fit})
-    ax = fig.axes[0]
-    y = [c["value"] for c in fit["drop"]["cofiring"].values()]
-    assert np.allclose(ax.containers[0].lines[0].get_ydata(), y)
-    ends = ax.containers[0].lines[2][0].get_segments()                    # not symmetric
-    assert np.allclose([e[:, 1] for e in ends], [[v - 0.01, v + 0.03] for v in y])
-    matched = ax.containers[4].lines[0].get_ydata()                       # same activation
-    assert np.allclose(matched, fit["vectors"]["mass"]["drop"]["value"])
-    assert any(np.allclose(ln.get_ydata(), 0.3) for ln in ax.lines)      # mean clean probability
+    for ax, fit, scale in zip(fig.axes, "abab", ("drop", "drop", "own", "own"), strict=True):
+        assert np.allclose(ax.lines[0].get_ydata(), want(fit, scale, "cofiring"))
+        assert np.allclose(ax.lines[4].get_ydata(), want(fit, scale, "same_activation"))
+        assert len(ax.lines[4].get_xdata()) == 2
+    levels = [np.unique(ln.get_ydata()) for ln in fig.axes[1].lines[5:]]    # threshold, ceiling
+    assert np.allclose(levels, [[0.20], [0.25]])
+    assert len(fig.axes[3].lines) == 5                          # neither on the log scale
     figures.plt.close(fig)
 
 

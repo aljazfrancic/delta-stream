@@ -173,11 +173,15 @@ def clt_three_axis():
 
 
 def distributed_code():
-    """fig09: the group ablation and its controls on the corrected fits, both dictionaries, over
-    distinct prompts (v1.1 check FF1)."""
-    js = tbl_json("v11p-summary", "summary.json", exact=True)
-    return figures.group_ablation({"MLSAE (TopK) dictionary": js["FF1"]["mlsae"],
-                                   "trained L1 dictionary": js["FF1"]["l1"]}) if js else None
+    """fig09: the group ablation and its controls on the corrected fits, both dictionaries, on
+    the scales of probability and log-probability (v1.1 check GG1)."""
+    js = tbl_json("v11q-summary", "summary.json", exact=True)
+    cells = tbl_csv("v11q-summary", "cells.csv", exact=True)
+    if js is None or cells is None:
+        return None
+    return figures.group_ablation(
+        cells, {"mlsae": "MLSAE (TopK) dictionary", "l1": "trained L1 dictionary"},
+        {f: v["clean"] for f, v in js["fits"].items()})
 
 
 def crossclass():

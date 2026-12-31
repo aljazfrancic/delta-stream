@@ -703,42 +703,42 @@ def distributed_control(js: dict[str, Any], *, title="Distributed-code control")
     return fig
 
 
-def group_ablation(panels: dict[str, dict[str, Any]], *, threshold: float = 0.20,
-                   at: int = 100) -> plt.Figure:
-    """Group ablation against its controls, one panel per dictionary (repo fig09).
+def group_ablation(cells: pd.DataFrame, fits: dict[str, str], clean: dict[str, float], *,
+                   threshold: float = 0.20) -> plt.Figure:
+    """Group ablation against its controls on two scales, one column per fit (repo fig09).
 
-    ``panels``: title -> one fit of the summary of check FF1. Every distinct prompt counts once,
-    intervals resample answers. Random features of the same total activation were removed at the
-    size ``at`` only. The mean clean probability of the prompts is the most any ablation can take
-    away: a ratio of two drops read near that line says little.
+    ``cells``: table of check GG1 (``fit``, ``size``, ``scale``, ``what`` and a mean with its
+    interval over answers); ``fits``: fit -> title; ``clean``: mean clean probability of a fit's
+    prompts, the most any ablation can take away. Near that line two drops look alike, whatever
+    they are on the log scale below.
     """
-    def draw(ax, x, cells, style, color, label, **kw):
-        y, lo, hi = (np.array([c[k] for c in cells]) for k in ("value", "ci_lo", "ci_hi"))
-        ax.errorbar(x, y, yerr=(y - lo, hi - y), fmt=style, color=color, elinewidth=0.9,
-                    capsize=2, label=label, **kw)
-
     arms = (("cofiring", "-o", "C3", "top-$k$ co-firing features"),
-            ("isotropic", "-D", "C1", "random direction, same norm (isotropic)"),
-            ("shaped", "-v", "C4", "random direction, same norm (shaped)"),
-            ("random", "-s", "C0", "$k$ random features"))
-    fig, axes = plt.subplots(1, len(panels), figsize=(FULL / 2 * len(panels), 3.9), squeeze=False,
-                             sharey=True)
-    for ax, (title, fit) in zip(axes[0], panels.items(), strict=True):
-        for (key, style, color, label), dodge in zip(arms, (0.94, 1.0, 1.06, 1.0), strict=True):
-            ks = np.array([float(k) for k in fit["drop"][key]])
-            draw(ax, ks * dodge, list(fit["drop"][key].values()), style, color, label, ms=4.5,
-                 lw=1.3)
-        draw(ax, [at * 1.13], [fit["vectors"]["mass"]["drop"]], "^", "C2",
-             "random features, same total activation", ms=6.5)
-        ax.axhline(threshold, ls="--", color="0.4", lw=1, label=f"{threshold:.2f} threshold")
-        ax.axhline(fit["clean"]["value"], ls=":", color="k", lw=1, label="mean clean probability")
-        ax.set_xscale("log")
-        ax.set_xlabel("group size $k$ (features ablated per example)")
-        ax.set_title(title)
-    axes[0][0].set_ylabel("mean drop in answer probability")
-    fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
+            ("isotropic", "-D", "C1", "random direction, same length (isotropic)"),
+            ("shaped", "-v", "C4", "random direction, same length (shaped)"),
+            ("same_number", "-s", "C0", "$k$ random features"),
+            ("same_activation", "-^", "C2", "random features, same total activation"))
+    scales = (("drop", "mean drop in\nanswer probability"),
+              ("own", "mean fall in answer\nlog-probability (nats)"))
+    fig, axes = plt.subplots(len(scales), len(fits), figsize=(FULL / 2 * len(fits), 4.8),
+                             squeeze=False, sharex=True, sharey="row")
+    for col, (fit, title) in enumerate(fits.items()):
+        for ax, (scale, ylabel) in zip(axes[:, col], scales, strict=True):
+            c = cells[(cells["fit"] == fit) & (cells["scale"] == scale)]
+            for what, style, color, label in arms:
+                s = c[c["what"] == what].sort_values("size")
+                ax.plot(s["size"], s["value"], style, color=color, ms=3.2, lw=1.2, label=label)
+                ax.fill_between(s["size"], s["ci_lo"], s["ci_hi"], color=color, alpha=0.15, lw=0)
+            ax.set_xscale("log")
+            if col == 0:
+                ax.set_ylabel(ylabel)
+        axes[0, col].axhline(threshold, ls="--", color="0.4", lw=1,
+                             label=f"{threshold:.2f} threshold")
+        axes[0, col].axhline(clean[fit], ls=":", color="k", lw=1, label="mean clean probability")
+        axes[0, col].set_title(title)
+        axes[-1, col].set_xlabel("group size $k$ (features removed per prompt)")
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=2,
                loc="lower center")
-    fig.tight_layout(rect=(0, 0.18, 1, 1))
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     return fig
 
 
@@ -1300,15 +1300,18 @@ def depth_scaling(rows: list[dict], extra_seed_pts: list[dict] | None = None, *,
         axL.errorbar([r["L"] for r in pyth], [r["param_mean"] for r in pyth],
                      yerr=[r["param_sd"] for r in pyth], fmt="--o", color="tab:blue",
                      markerfacecolor="white", capsize=4, zorder=3,
-                     label="Pythia, against equal parameters")
+                     label="open markers: against equal parameters")
     xcol = {"GPT-2": "tab:orange", "Qwen": "tab:green"}
+    # the two share their depth and nearly their values: one to either side of it
+    beside = {"GPT-2": -0.3, "Qwen": 0.3}
     for r in rows:
         if r["family"] != "Pythia":
-            axL.scatter([r["L"]], [r[gm]], marker="D", s=70,
+            x = r["L"] + beside.get(r["family"], 0)
+            axL.scatter([x], [r[gm]], marker="D", s=70,
                         color=xcol.get(r["family"], "tab:orange"), zorder=4,
                         label=f"{r['family']} / {r['suite']}")
             if has_param:
-                axL.scatter([r["L"]], [r["param_mean"]], marker="D", s=50, facecolors="white",
+                axL.scatter([x], [r["param_mean"]], marker="D", s=50, facecolors="white",
                             edgecolors=xcol.get(r["family"], "tab:orange"), zorder=4)
     xmax = max(r["L"] for r in rows)
     for r in rows:
@@ -1321,7 +1324,7 @@ def depth_scaling(rows: list[dict], extra_seed_pts: list[dict] | None = None, *,
         # shares its depth and nearly its value with the Qwen prefix
         left = r["L"] == xmax or r["family"] == "GPT-2"
         dy = -2 if left else -16
-        axL.annotate(f"{r['label']}\n{tag}", (r["L"], r[gm]),
+        axL.annotate(f"{r['label']}\n{tag}", (r["L"] + beside.get(r["family"], 0), r[gm]),
                      textcoords="offset points", xytext=(-8, dy) if left else (8, dy),
                      ha="right" if left else "left", fontsize=8)
     axL.axhline(0, color="k", lw=0.8)

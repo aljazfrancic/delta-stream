@@ -53,3 +53,32 @@ The rows (a) and (b) are about means, as the registered threshold is. The main t
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_group_checks.sh` (one lane, about an hour and a half; ends with `scripts/v11_group_summary.py`).
+
+## Results, 2026-12-31
+
+Runs `2026-12-31-v11q-grid-{mlsae,l1,mlsae-v10,l1-v10}` and `2026-12-31-v11q-summary` (`tables/cells.csv` has every cell, `tables/summary.json` the rows). Brackets are 95% intervals, answers resampled; "holds" needs templates as well.
+
+**Gate: passed on all four fits.** Every prompt's own ablation repeats FF1 to 2.1 × 10⁻⁴ in the drop and 1.5 × 10⁻³ nats. With the new draws no mean of a random arm moves by more than 0.012.
+
+| | Result | Row |
+|---|---|---|
+| (a) | mean drop at least 0.20 on every size from 170 (MLSAE, +0.210 [+0.172, +0.251]), 40 (L1, +0.229 [+0.183, +0.279]), 100 (version 1.0's MLSAE fit, +0.238 [+0.215, +0.261]) and 10 (version 1.0's L1 fit, +0.242 [+0.205, +0.280]). These groups hold 63%, 72%, 37% and 25% of a prompt's activation | **large enough groups pass** |
+| (b) | isotropic direction at the 42 passing sizes: lowest +0.168 (MLSAE, 170). At the first passing size 0.168, 0.180, 0.227, 0.192; at least 0.20 from 300, 60, 100 and 15 features on | **comes close or passes** |
+| (c) | group minus isotropic direction: log-probability above zero in all 42 cells; probability in 41, open at 100 features of version 1.0's MLSAE fit (+0.011 [−0.012, +0.032]); specificity in 39, open in two and below zero in one (that fit at 100, −1.33 [−1.78, −0.82]) | **holds everywhere** on the log-probability; **depends**; **depends** |
+| | group minus shaped direction: probability and log-probability above zero in all 42; specificity in 40, below zero at 100 on version 1.0's MLSAE fit (−1.11) and open at 130 | **holds everywhere** (twice); **depends** |
+| | group minus as many random features: probability and log-probability above zero in all 42; specificity in 41 | **holds everywhere** (twice); **depends** |
+| | random features of the same activation minus the group, at the 41 sizes that the overlap rule allows: nine statements (as drawn, shortened, lengthened; three readouts) | **depends**, all nine |
+
+**The two scales.** At the passing sizes the isotropic direction has 0.75 to 1.00 of the group's drop in probability and 0.28 to 0.63 of its fall in log-probability (shaped 0.59 to 0.99, and 0.18 to 0.52).
+
+**Random features of the same activation, by fit.** Corrected MLSAE: more than the strongest from 5 features on (both scales, as drawn), and at every size when the lengths are equal. Corrected L1: more as drawn from 3 features on; at equal length mostly open. Version 1.0's MLSAE fit: as drawn open from 10 features on; at equal length more up to 40 to 70 features and not beyond. Version 1.0's L1 fit: less than the strongest from 10 features on, on both scales and in every version.
+
+**Below the threshold**, in probability, the isotropic direction does more than the group, or the two are open, on every fit but version 1.0's L1 one, where the group is ahead from 7 features on. Over the MLSAE the group is behind from 5 to 70 features, and from 5 to 60 in log-probability. In log-probability the group is ahead a little before it passes the threshold, from 130 (MLSAE) and 30 features (L1) on.
+
+## Said against these results
+
+- The prompts are those of eight candidates per fit. No interval says what other prompts would show.
+- 0.15 and the choice of statements came after most of FF1 and the review's grid had been seen. On the corrected fits (a), (b) and the statements about the isotropic direction describe. Version 1.0's fits between the old sizes, everything above 300 features, and the log-probabilities away from 100 features were new.
+- "In all 42 cells" is not 42 tests. The sizes of one fit are nested groups on the same prompts, and at the largest sizes the drop has nowhere to go: a difference of 0.001 can exclude zero there.
+- Version 1.0's fits have the under-trained bias. They are a second fit over the same dictionaries, and no better evidence than the corrected ones.
+- "Specific" means a larger fall than that of the other classes' answers. That a group is specific at a large size does not say that it is at a small one.

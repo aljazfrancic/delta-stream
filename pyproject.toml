@@ -37,7 +37,7 @@ dependencies = [
     "safetensors~=0.4",      # alternative activation storage
     "matplotlib~=3.9",
     "pandas~=2.2",           # filtered_triples.parquet, result tables
-    "pyarrow~=23.0",         # parquet engine for pandas
+    "pyarrow>=26.0.1,<27",   # parquet engine for pandas (floor = Brotli fix, SECURITY.md)
     "pyyaml~=6.0",           # run configs
     "tqdm~=4.66",
 ]

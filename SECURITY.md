@@ -53,6 +53,20 @@ and git-provenance loading paths.
 | urllib3 | 2.7.0 | 2.8.0 |
 | yarl (follows aiohttp) | 1.24.2 | 1.25.1 |
 
+### Resolved — pyarrow raised to 26 (2026-12-31)
+
+**CVE-2026-111497 / GHSA-9v8h-qqgm-4m35** (critical): out-of-bounds write in the
+Brotli decoder that the pyarrow wheels bundle, fixed in 26.0.1. `pyarrow` is a
+direct dependency (the parquet engine for pandas) but nothing here depends on its
+major version, so the pin moved from `~=23.0` to `>=26.0.1,<27` (23.0.1 → 26.0.1
+in `uv.lock`; no other package changed version). The path was not reachable
+before the bump either: every parquet file the pipeline reads, its own and the
+two fixed Hub datasets', is Snappy-compressed. Verified with
+`scripts/reproduce.sh --with-runs` (208 tests; every tracked figure
+byte-identical), identical contents for every local parquet file read under both
+versions, and offline smoke tests of the CounterFact and model loading paths.
+Alert #169.
+
 ### Accepted risk — pinned dependencies
 
 The remaining advisories sit in dependencies whose patched versions **cannot be
@@ -159,6 +173,19 @@ comment linking this file.
   generation (all forward passes go through TransformerLens). Alert #63
   dismissed as vulnerable code not used.
 
+#### CVE-2026-145808 / GHSA-p9cj-vqc4-6qf6 (reviewed 2026-12-31) — not used
+
+- **What it is:** the `transformers serve` HTTP server does not enforce its
+  `force_model` pin on every endpoint, so an unauthenticated client can make it
+  load arbitrary models. Fixed in 5.25.0.
+- **Exposure:** the pipeline never starts `transformers serve` or any other
+  server; `transformers` is only a library behind TransformerLens. Alerts #166
+  and #167 (two manifests) dismissed as vulnerable code not used.
+- **Why not upgrade:** the locked TransformerLens 2.x does not import under
+  transformers 5. A transformers-5-compatible TransformerLens now exists
+  (checked: 4.5.0), but it requires `torch>=2.6`, which the torch pin above
+  rules out on this GPU, and it caps `transformers<5.24`, below the fix.
+
 ### `datasets == 3.6.0` (held at `~=3.2`)
 
 - **Why pinned:** `datasets` loads the inputs the paper's dataset was built
@@ -201,8 +228,8 @@ Revisit this acceptance if any of the following change:
 - a model with a **sharded** checkpoint, Hugging Face `generate`, or
   `save_pretrained` enters the pipeline;
 - the GPU is retargeted (newer card or CPU-only), freeing the torch pin;
-- `transformer-lens` ships a transformers-5-compatible release, freeing the
-  transformers pin;
+- the torch pin is lifted: `transformer-lens` 4.x supports transformers 5 but
+  needs `torch>=2.6`, so the transformers pin can only move together with it;
 - the `datasets` pin is lifted (then also bump `fsspec`).
 
 New advisories in the pinned packages: review against this file, then dismiss

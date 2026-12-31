@@ -154,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pair-contributions", action="store_true",
                         help="Also write what each source layer contributes to each target, as "
                              "a share of the within-template variance (check Z3).")
+    parser.add_argument("--own-layer", action="store_true",
+                        help="With --pair-contributions: also what each layer's own codes "
+                             "contribute, as rows with source = target (check BB2).")
     parser.add_argument("--triples", type=Path, default=None,
                         help="Prompt table for --pair-contributions (default: the model's).")
     parser.add_argument("--scramble-depths", action="store_true", help="As in check N2.")
@@ -314,7 +317,8 @@ def main(argv: list[str] | None = None) -> int:
             ss_arrays[_name], layer_arrays[_name] = ss_res, by_layer
             layer_arrays["tot"] = tot_by_layer
             if tmpl is not None:
-                pairs_out[_name] = contribution_shares(model, u_te, d_te, tmpl[te], device=device)
+                pairs_out[_name] = contribution_shares(model, u_te, d_te, tmpl[te],
+                                                       own=args.own_layer, device=device)
             return ss_tot
 
         for lam in args.reg_grid:

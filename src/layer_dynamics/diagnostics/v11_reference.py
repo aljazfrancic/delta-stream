@@ -54,7 +54,8 @@ def _write(model, ell: int, x: torch.Tensor) -> torch.Tensor:
 
 @torch.no_grad()
 def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor, *,
-                     n_layers: int | None = None) -> dict[str, torch.Tensor]:
+                     n_layers: int | None = None, entering: bool = False
+                     ) -> dict[str, torch.Tensor]:
     """Half the squared change of every block's write at the last position, per prompt.
 
     Blocks are run one at a time on edited inputs. ``state`` / ``context``: the last position's
@@ -65,6 +66,10 @@ def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor, *,
     ``pair``: half the squared distance between the two prompts' writes, the variance between
     such prompts. Shapes ``[B, L]`` and ``[B, L, L]`` (source, target). ``n_layers`` stops after
     the first blocks (a network whose dictionaries cover only those).
+
+    ``entering`` adds a map of that name: the last position's state *entering* block ``j``, the
+    sum of everything written before it, is taken from the partner in the input of block ``ell``
+    alone. That is what the codes of layer ``j`` describe; at ``j = ell`` it is ``state``.
     """
     xa, xb = block_inputs(model, tok_a), block_inputs(model, tok_b)
     n, batch = n_layers or model.cfg.n_layers, len(tok_a)
@@ -98,24 +103,37 @@ def exchange_effects(model, tok_a: torch.Tensor, tok_b: torch.Tensor, *,
             y = model.blocks[ell](x)
             out["total"][:, j, ell] = half(ell, y[:, -1] - x[:, -1])
             x = y
+    if entering:
+        out["entering"] = torch.diag_embed(out["state"])
+        for j in range(n - 1):
+            d = xb[j][:, -1] - xa[j][:, -1]
+            for ell in range(j + 1, n):
+                x = xa[ell].clone()
+                x[:, -1] += d
+                out["entering"][:, j, ell] = half(ell, _write(model, ell, x))
     return out
 
 
 # --- what a decoder of codes says about a pair of layers (Z3) -------------------------------
 @torch.no_grad()
-def pair_contributions(model, u: torch.Tensor):
+def pair_contributions(model, u: torch.Tensor, *, own: bool = False):
     """Yield ``(source, target, contribution[B, D])`` for ``source < target``.
 
     A cross-layer transcoder's block ``W^{s→t} u_s``, or the state-space model's prediction
-    of layer ``t`` from the codes of layer ``s`` alone, through its state.
+    of layer ``t`` from the codes of layer ``s`` alone, through its state. ``own`` adds
+    ``source = target``, what a layer's own codes contribute (for the state-space model its
+    feedthrough), which a decoder without a cross-layer path has as well.
     """
     if hasattr(model, "widths"):                                      # PackedResidualWriteCLT
         for s, w in enumerate(model.widths):
             proj = torch.einsum("bm,mtr->btr", u[:, s, :w], model.V[s])
-            for t in range(s + 1, model.L):
+            for t in range(s if own else s + 1, model.L):
                 yield s, t, proj[:, t - s] @ model.U[t][s].T
         return
     n = model.dims.n_layers
+    if own:
+        for s in range(n):
+            yield s, s, (u[:, s] @ model.D2[s]) @ model.D1[s].T
     for s in range(n - 1):
         z = (u[:, s] @ model.B2[s]) @ model.B1[s].T
         for t in range(s + 1, n):
@@ -125,9 +143,10 @@ def pair_contributions(model, u: torch.Tensor):
 
 
 def contribution_shares(model, u: torch.Tensor, delta: torch.Tensor, groups: np.ndarray, *,
-                        device: str = "cpu") -> pd.DataFrame | None:
+                        own: bool = False, device: str = "cpu") -> pd.DataFrame | None:
     """Variance of each source's contribution over that of the target's update, both within
-    groups. Rows with an empty group name are left out. ``None`` without a cross-layer path."""
+    groups. Rows with an empty group name are left out. ``None`` without a cross-layer path.
+    ``own``: also what a layer's own codes contribute."""
     if not (hasattr(model, "V") or getattr(model, "use_state", False)):
         return None
     keep = np.flatnonzero(np.asarray(groups).astype(str) != "")
@@ -141,7 +160,7 @@ def contribution_shares(model, u: torch.Tensor, delta: torch.Tensor, groups: np.
 
     tot = [within(delta[keep, t]) for t in range(delta.shape[1])]
     return pd.DataFrame([{"source": s, "target": t, "share": within(c) / tot[t]}
-                         for s, t, c in pair_contributions(model, u[keep].to(device))])
+                         for s, t, c in pair_contributions(model, u[keep].to(device), own=own)])
 
 
 # --- comparing two maps over pairs of layers (Z3) -------------------------------------------
@@ -169,7 +188,11 @@ def adjusted_correlation(x: np.ndarray, y: np.ndarray, source: np.ndarray, targe
     """Agreement of two maps over pairs: rank correlation (``raw``), and the correlation of what
     each holds beyond its margins (``adjusted``, :func:`beyond_margins`). Two maps that agree
     only because effects fade with distance, or because some layers write more, score about zero
-    on the second. The interval resamples target layers.
+    on the second.
+
+    The interval resamples target layers with the margins **held fixed**, so it leaves out what
+    is not known about them and is too narrow, most of all on short networks. It is kept because
+    recorded runs quote it. Use :func:`layer_dynamics.diagnostics.v11_margins.interval`.
     """
     x, y, source, target = (np.asarray(v) for v in (x, y, source, target))
     rest = np.stack([beyond_margins(v, source, target) for v in (x, y)], 1)

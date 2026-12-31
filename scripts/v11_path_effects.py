@@ -9,6 +9,8 @@ last position is the share of variance that part carries.
   regresses on the first and called an update a function of it.
 * **Z3** — only what one earlier block wrote (its direct effect), at the last position, at the
   others, or at all; and the same exchange with everything after it running on.
+* ``--entering`` — the whole state entering an earlier block, which is what the codes of that
+  layer describe (``runs/v11-margins-checks/memo.md``).
 
 Tables hold sums over prompts per layer or pair of layers, whole and in two halves. The
 network's states are checked against the stored ones first. GPU, a few minutes.
@@ -44,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--store-tol", type=float, default=1e-3)
     parser.add_argument("--max-layers", type=int, default=None,
                         help="Only the first blocks (check AA1, the Qwen2 prefix).")
+    parser.add_argument("--entering", action="store_true",
+                        help="Also exchange the whole state entering each earlier block.")
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
     name = run.config["model"]["name"]
@@ -69,7 +73,8 @@ def main(argv: list[str] | None = None) -> int:
             got = torch.stack([x[:, -1] for x in block_inputs(model, ta)], 1).cpu().numpy()
             worst = max(worst, float((np.linalg.norm(got - rs[a[r]], axis=2)
                                       / np.linalg.norm(rs[a[r]], axis=2)).max()))
-            for k, v in exchange_effects(model, ta, tb, n_layers=args.max_layers).items():
+            for k, v in exchange_effects(model, ta, tb, n_layers=args.max_layers,
+                                         entering=args.entering).items():
                 s = sums.setdefault(k, np.zeros((2, *v.shape[1:])))
                 for h in (0, 1):
                     s[h] += v.numpy()[halves[r] == h].sum(0)
@@ -83,8 +88,8 @@ def main(argv: list[str] | None = None) -> int:
                                                                    "rerun")}})
     layers.to_csv(run.path("tables/layers.csv"), index=False)
     n_l = len(total)
-    pairs = [{"source": j, "target": t, **{k: sums[k][:, j, t].sum() / len(a)
-                                          for k in ("query", "others", "all", "total")},
+    kinds = ("query", "others", "all", "total", *(("entering",) if args.entering else ()))
+    pairs = [{"source": j, "target": t, **{k: sums[k][:, j, t].sum() / len(a) for k in kinds},
               **{f"query_half{h}": sums["query"][h, j, t] / count[h] for h in (0, 1)}}
              for t in range(1, n_l) for j in range(t)]
     p = pd.DataFrame(pairs)

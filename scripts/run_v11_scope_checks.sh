@@ -45,7 +45,13 @@ unseen 0 ssm_r32 base_r32 base_r64
 unseen 1 ssm_r32
 unseen 2 ssm_r32
 CK=(); for s in 0 1 2; do CK+=("runs/${DATE}-$TAG-l1-unseen-s$s/checkpoints/ssm_r32.pt"); done
+CODES=runs/${DATE}-$TAG-l1-unseen-codes                         # the ranking needs this dictionary's codes
+step l1-unseen-codes tables/candidate_pool.json $C410 scripts/phase4_checkpoint.py --bias fitted \
+  --sources-npz $D410/v11/sources_trained_l1_trainonly.npz --n-seeds 2
 step l1-unseen-gauge tables/gauge_stability.json $C410 scripts/v11_gauge_corrected.py \
-  --checkpoints "${CK[@]}"
+  --checkpoints "${CK[@]}" --codes "$CODES/checkpoints/u_infer_full.npy"
+step l1-unseen-strata tables/refit_strata.json $C410 scripts/v11_refit_strata.py \
+  --checkpoints "${CK[@]}" --codes "$CODES/checkpoints/u_infer_full.npy" \
+  --sources-npz $D410/v11/sources_trained_l1_trainonly.npz
 step summary tables/summary.json $C410 scripts/v11_scope_summary.py --date "$DATE" --tag "$TAG"
 echo "=== $(date -Is)  FINISHED" | tee -a "$LOG"

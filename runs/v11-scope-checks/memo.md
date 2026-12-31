@@ -62,3 +62,10 @@ The trained L1 dictionary behind the second row block of the gap table was fit o
 ## Running
 
 `V11_DATE=2026-12-31 scripts/run_v11_scope_checks.sh` (one lane, under an hour; ends with `scripts/v11_scope_summary.py`).
+
+## Correction to the runner, 2026-12-31, before the refit numbers exist
+
+The three fits of DD2 are done and their gaps are known (seed 0: +0.0391 at equal rank, -0.0049 at equal parameters). The step that compares the refits stopped with an error: `v11_gauge_corrected.py`
+ranks latents by default with the codes of the MLSAE fit, and those are not this dictionary's latents. No refit number was computed. The runner now writes this dictionary's codes first (`phase4_checkpoint.py`, the step
+that wrote them for the other dictionaries) and passes them on. The statistic stays as frozen: the 200 heaviest features in that script's ranking, three refits, 0.9. That ranking adds up slots of different layers
+(check Y8), so `v11_refit_strata.py` runs beside it and gives the same number for (layer, latent) pairs, for 100 and for 200, which is what the paper's stability table has.

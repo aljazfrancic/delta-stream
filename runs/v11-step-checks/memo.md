@@ -95,5 +95,5 @@ The same review quoted four sets of numbers that were on record or could be read
 
 - how much the previous update explains of what follows the individual prompt, on all five trained models (the paper had two; `runs/2026-12-31-v11r-summary`);
 - the R² of AR(1) *inside* the 50 persistent directions, where the paper had it as a share of all variance (`runs/2026-12-31-v11r-kernels-*`);
-- the answer to the question Step 5 of Phase 1 opens with: is an update better predicted from the preceding updates than from the layer's input;
+- the answer to the question Step 5 of Phase 1 opens with: is an update better predicted from the preceding updates than from the layer's input (`runs/2026-06-22-ph2-step2-410md`, `runs/2026-12-29-v11h-output-dimension`);
 - how fast what an earlier layer's codes contribute through the state falls with distance in the frozen-code fits (`pair_contributions.csv` of `2026-12-31-v11l-own-*` and `2026-12-31-v11m-pairs-410-untrained-*`), and by the same measure in the re-inference fits. The paper's "roughly halves per layer" and "reaches further in an untrained network" were read from the re-inference fits only.

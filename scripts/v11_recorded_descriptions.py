@@ -10,7 +10,8 @@ question, so that the paper can quote a repository run:
 * ``persistent`` — R² of AR(1) inside the 50 most persistent directions, which is the recorded
   share of all variance over the variance these directions hold;
 * ``registered_question`` — is an update better predicted from earlier updates than from the
-  layer's input (Phase 1, Step 5)? Layer averages of the ridge on the input and of AR(1);
+  layer's input (Phase 1, Step 5)? The ridge on the input against the best lag fit per depth of
+  the recorded k* sweep (number of lags with the best test score), and against AR(1);
 * ``reach`` — how fast what a layer's codes contribute through the state falls with distance, in
   the frozen-code fits and, by the same measure, in the re-inference fits.
 
@@ -79,9 +80,15 @@ def main(argv: list[str] | None = None) -> int:
     ridge = json.loads((RUNS / "2026-12-29-v11h-output-dimension/tables/output_dimension.json"
                         ).read_text())["ridge"]["per_layer"]
     ar = nets["410"]["all, 0 removed"]
+    lags = pd.read_csv(RUNS / "2026-06-22-ph2-step2-410md/tables/per_depth_kstar.csv"
+                       ).set_index("depth")["best_r2"]
+    full = pd.Series({x["layer"]: x["full"] for x in ridge})
     out["registered_question"] = {
-        "ridge on the input, layer average": float(np.mean([x["full"] for x in ridge])),
-        "the same without the first layer": float(np.mean([x["full"] for x in ridge[1:]])),
+        "ridge on the input, layer average": float(full.mean()),
+        "the same at the depths with a lag fit": float(full[lags.index].mean()),
+        "best lag fit per depth, layer average": float(lags.mean()),
+        "depths": len(lags), "depths where the best lag fit is ahead":
+        int((lags > full[lags.index]).sum()),
         **{f"AR(1), {k} kernel, layer average": ar[k]["layers equal"]["value"]
            for k in ("shared", "layer")}}
 

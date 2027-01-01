@@ -95,12 +95,12 @@ reach the mean update, which inflated the gaps between the arms. Every number be
 
 Held-out numbers in this paper come from two protocols, and conflating them
 creates apparent contradictions, so we name them here and tabulate every
-operating point in \cref{app:operating}:
+operating point in \cref{tab:operating}:
 \begin{description}
   \item[Re-inference protocol (the Gate-3 protocol).] Operators frozen after
     training; each test example's codes start at its SAE codes and take 100
-    proximal-gradient steps on the same objective against the test $\Delta$,
-    identically for both comparison arms. This is \emph{reconstruction at
+    proximal-gradient steps on the same objective against the test $\Delta$. The size of the steps comes from a search, by one rule for all arms,
+    but the search can end on different sizes for two arms. \Cref{app:steps} scores every comparison again with a stated size. This is \emph{reconstruction at
     matched sparsity}, not out-of-sample forecasting, and it is not the LASSO
     solution. At 100 steps the codes are still close to
     the SAE's (cosine 0.98 over the MLSAE dictionary,
@@ -108,8 +108,7 @@ operating point in \cref{app:operating}:
     ones are new. The solution, which takes thousands of steps, is a different
     and sparser code with almost no overlap with the SAE's (cosine
     0.02 and 0.01) and a slightly lower
-    $\Rsq$. The matched-rank gap survives solving; \cref{app:solver} gives the
-    whole path.
+    $\Rsq$. The matched-rank gap survives solving (\cref{app:solver}).
   \item[Frozen-source protocol.] Decoders fit by Adam on the \emph{fixed}
     cached codes, no re-inference. Used for the CLT family
     (\cref{sec:evaluation:clt}), where it isolates the decoder

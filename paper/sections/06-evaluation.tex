@@ -12,8 +12,8 @@ dictionary}
 We compare the SSM with its state-ablated twin under the re-inference protocol
 across $\lambda_{L1} \in \{0.3, 1, 3, 10, 30\}$ (\cref{fig:pareto}). At the three
 smaller penalties the SSM is ahead, by $+0.043$, $+0.046$ and
-$+0.035$. At the sparse end it is not: at $\lambda_{L1}{=}10$ it falls behind,
-by $-0.033$ here and $-0.011$ over the trained L1 dictionary.
+$+0.035$. At $\lambda_{L1}{=}10$ the order depends on how the codes are refit. As run, the SSM is behind,
+by $-0.033$ here and $-0.011$ over the trained L1 dictionary. With the two stated step sizes introduced below it is between $-0.010$ and $+0.023$.
 At $\lambda_{L1}{=}30$, 100 steps no longer produce usable codes (the SSM scores
 $-0.03$ on held-out examples and $0.85$ on its training codes), so
 \cref{fig:pareto} shows the sweep with solved codes as well. At the operating point,
@@ -26,11 +26,14 @@ keep the operating point and the name.}), the gap is
   \text{$+0.040$ \CI{$+0.035$}{$+0.048$} (trained-L1 source)},
 \end{gather*}
 answers resampled. It has the same sign and about the same size in every variant
-we ran (\cref{tab:gaps}, first column): over three fits
-($+0.043 \pm 0.003$), over a trained TopK dictionary, on object-disjoint and template-disjoint splits,
-after three times as many outer iterations, and with the held-out codes solved
-to convergence instead of stopped at 100 steps ($+0.043$ and
-$+0.034$). At the
+we ran on this model (\cref{tab:gaps}, left): over three fits
+($+0.043 \pm 0.003$), over a trained TopK dictionary, on object-disjoint and template-disjoint splits
+and after three times as many outer iterations. With the held-out codes solved
+to convergence instead of stopped at 100 steps it is $+0.026$ to $+0.048$.
+
+One detail of the protocol matters for smaller differences. The size of the 100 steps comes from a search, which can end on different sizes for two decoders, and on longer steps than are safe. \Cref{tab:gaps} therefore gives every gap with two stated sizes as well: the exact step $1/L_{\max}$ of each decoder, and one step common to all (post hoc, rules committed first; \cref{app:steps}). Gains at equal rank stay within 11\% of the recorded ones. Margins of a few thousandths can flip.
+
+At the
 knee the two arms are not exactly matched in sparsity: the SSM uses
 5.2\% of the alive latents per example, the baseline
 3.9\%. Interpolating the baseline Pareto to the SSM's $L_0$
@@ -44,28 +47,25 @@ each update into the 32 output dimensions of $D_\ell$. The SSM writes into those
 the SSM with $C_\ell$ and $D_\ell$ sharing one output factor (post hoc, with the reading rule committed first; \cref{app:confounds}). The state path is as before, but it has to write where the per-layer decoder writes. Over the MLSAE
 dictionary this tied SSM scores $0.828$, $0.829$ and $0.826$ in the three fits. The per-layer decoder scores $0.830$, $0.830$ and
 $0.827$, the untied SSM $0.876$, $0.872$ and $0.867$. Over the L1 dictionary the three are $0.839$, $0.839$ and
-$0.880$ (\cref{fig:outdim}, left). Between $-3\%$ and $0\%$ of the gain is left, and at most $0.001$ at any single layer: \textbf{the equal-rank gain is what a second set of 32 output dimensions is
+$0.880$ (\cref{fig:outdim}, left). Between $-3\%$ and $0\%$ of the gain is left, with either stated step and with solved codes too, and after 100 steps at most $0.002$ at any single layer: \textbf{the equal-rank gain is what a second set of 32 output dimensions is
 worth, and not evidence for a cross-layer state}. 
 
-Could this control have come out otherwise? Hardly. We planted a signal that only earlier layers carry in data whose layers are otherwise unlinked, in five ways: over L1 and TopK codes, in the leading or in later directions of the updates, and at $0.15$ or $0.05$ of their variance
-(post hoc, \cref{app:attribution,app:reference}). With the codes frozen, the tied SSM finds the larger signals and beats the per-layer decoder by $+0.13$ to $+0.16$. Under the re-inference protocol the same models on the same data hardly respond. Planting the signal moves the tied SSM's margin by between $-0.009$ and $+0.020$,
-at most 13\% of what frozen codes credit. The untied SSM, whose equal-rank gain is the one reported above, does not see it either: in three of these four cases its gain is \emph{smaller} with the signal than without. The fifth case, the weak signal, says nothing, because frozen codes themselves recover less than half of it ($0.49$). Codes refit to an update can already place
+Could this control have come out otherwise? Hardly. We planted a signal that only earlier layers carry in data whose layers are otherwise unlinked, in five ways
+(post hoc, \cref{app:attribution,app:reference}). With the codes frozen, the tied SSM finds the four signals of $0.15$ of the variance and beats the per-layer decoder by $+0.13$ to $+0.16$. Under the re-inference protocol the same models on the same data hardly respond. Planting the signal moves the tied SSM's margin by between $-0.009$ and $+0.020$,
+at most 13\% of what frozen codes credit (and no more with a stated step). The untied SSM, whose equal-rank gain is the one reported above, does not see it either: in three of these four cases its gain is \emph{smaller} with the signal than without. The fifth signal, of $0.05$, says nothing, because frozen codes themselves recover less than half of it. Codes refit to an update can already place
 anything in the 32 dimensions their decoder spans, so a second input to the same dimensions has little to add. \textbf{The score hardly responds to cross-layer signal of this kind.} The control therefore says what the gain is made of, and not
 that layers are unlinked. What we say about the state itself rests on the frozen codes of \cref{sec:evaluation:clt}.
 
 A second control cuts the link between layers instead. Codes and updates are permuted together across examples, with a new permutation at
 every depth, so each layer keeps its own regression problem and nothing connects one to the next. The SSM still beats the per-layer decoder, by
 $+0.032$ \CI{$+0.030$}{$+0.033$} (MLSAE) and $+0.034$ \CI{$+0.033$}{$+0.035$} (L1), which is 69\% and 84\% of the real gain. The MLSAE fit diverged after its sixth outer iteration and is read there. A second one, with another scramble and other initial weights (added without a rule), diverged as well,
-is read at its fifth, and keeps 49\%. How much of the shortfall is the early stop depends on how the real pair is stopped. With both real decoders read at
-the scrambled SSM's iteration, 85\% and 65\% of the gain is left in the two fits. With only the real SSM read there, and the per-layer decoders run to the end as they were on the
-scrambled layers, it is 98\% and 81\%. (Of these four numbers only the first had a rule.) A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
+is read at its fifth, and keeps 49\%. Against real fits that are stopped early too, more is left, 65\% to 98\% depending on how (\cref{app:confounds}). With the exact step the three shares are 69\%, 84\% and 48\%, and with the common one 77\%, 85\% and 58\%. A state can help between unrelated layers because the test codes are refit to all updates at once: codes of an
 earlier layer can be moved to suit a later update, whatever they are about.
 
 A third observation needs no codes at all. Going from 32 to 64 principal components of each layer's updates
 raises held-out $\Rsq$ by $0.048$ on the primary model. Over the five models and two untrained networks of
-\cref{sec:evaluation:depth}, the SSM's gain rises with that step and stays below it, at 71--89\% of it, and at 39\% on Pythia-70m
-(\cref{fig:outdim}, right). We therefore do not read the gain as evidence of cross-layer propagation, here or in the
-comparisons across depth and training that follow.
+\cref{sec:evaluation:depth}, the SSM's gain rises with that step and stays below it, at 70--90\% of it, and at 40\% on Pythia-70m
+(\cref{fig:outdim}, right). We therefore read the gain as no evidence of cross-layer propagation, here or below.
 
 \begin{figure}[t]
   \centering
@@ -79,36 +79,28 @@ comparisons across depth and training that follow.
   \label{fig:outdim}
 \end{figure}
 
-\paragraph{At equal parameters there is no gain.}
+\paragraph{At equal parameters the protocol shows no gain.}
 The gaps above give the SSM twice the
 baseline's parameters (3.97M against 2.02M). A per-layer decoder of
-rank 64 (4.02M) has as many parameters and as many output dimensions, and the gap is gone (\cref{tab:gaps}, second column). Over three
-fits on the MLSAE dictionary the SSM's margin is
-$+0.0039$, $-0.0076$ and $-0.0031$. Each interval excludes zero and the sign changes between
-fits. The fits differ in their train/test split and in their initial weights, and it is the split that matters: two more initialisations on the first fit's split give
-$+0.0044$ and $+0.0027$ (post hoc and without a rule, \cref{app:confounds}). Which of the two decoders is ahead, by under $0.01$, depends on which prompts are held out. Over
-the L1 dictionary the wider per-layer decoder is ahead, on Pythia-160m it is
-ahead in all three fits, and over the trained TopK dictionary it is slightly
-behind. Solving the held-out codes helps the SSM on one dictionary
-($+0.013$, seed 0) and leaves it marginally behind on the other
-($-0.001$), and when the operators are trained on solved codes too it
-is behind on both ($-0.004$ and $-0.006$,
-\cref{app:solver}). Training three times as long brings the margin to within $0.002$ of
-zero on both dictionaries. No entry reaches
-a third of the matched-rank gain.
+rank 64 (4.02M) has as many parameters and as many output dimensions, and the gap is gone (\cref{tab:gaps}, right). As run, the SSM's margin over the MLSAE dictionary is
+$+0.0039$, $-0.0076$ and $-0.0031$ in three fits on three splits. Most of the positive one is the step size. With a stated step it is $+0.0007$ or $-0.0017$, and two more initialisations on the same split behave alike. On the other two splits the per-layer decoder is ahead by $0.002$ to $0.004$ with either stated step. It is ahead over
+every L1 dictionary and in all three fits on Pythia-160m, whatever the step, and over the TopK dictionary the sign depends on it. After three times as many outer iterations the margin is within $0.002$ of
+zero. None in the SSM's favour reaches a tenth of its gain at equal rank.
 
-\paragraph{Across models, and without training.} The equal-rank gain rises along the Pythia line, $+0.007$, $+0.020$ and $+0.043$ at 6, 12 and 24 layers (three fits each). But GPT-2-small and the Qwen2 prefix gain as much with
-12 layers ($+0.048$, $+0.045$) as Pythia does with 24, so depth does not set it, and against a per-layer decoder of the same size no mean over three splits is above zero on any model. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains $+0.048$ at the operating point and the
-trained one $+0.040$. On GPT-2-small the untrained network gains three times as much ($+0.105$ against $+0.035$). The size of the gain is thus no evidence of something learned. \Cref{sec:evaluation:depth} has the series, its confounds and the other penalties.
+That is so after 100 steps. Solve the held-out codes instead, with the operators as they are, and the SSM leads at equal size over both kinds of TopK codes: by $+0.002$ to $+0.014$ in five fits over the MLSAE dictionary, though not reliably on the object- and template-disjoint splits, and by $+0.018$ of its $+0.026$ at equal rank over the trained one. Over the L1 dictionaries it stays behind. But these operators were trained on codes far from solved. When the training codes are solved further too, no lead is left over any of the three dictionaries: $-0.004$ over the MLSAE, $-0.006$ over the L1 and $+0.0006$ \CI{$-0.0005$}{$+0.0016$} over the trained TopK one (one fit per arm, \cref{app:solver}).
 
-\paragraph{With solved codes.} The protocol stops the held-out codes after 100 steps. Solving them keeps the gap at equal penalty ($+0.043$ and $+0.034$), but the SSM then uses $1.7$ and $1.5$ times as many active latents. At the per-layer decoder's own sparsity the
+\paragraph{Across models, and without training.} The equal-rank gain rises along the Pythia line of 6, 12 and 24 layers (\cref{tab:gaps}). But GPT-2-small and the Qwen2 prefix gain as much with
+12 layers as Pythia does with 24, so depth does not set it. Against a per-layer decoder of the same size no mean over three splits is above zero after 100 steps on any model, whatever their size. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains more than the
+trained one, and an untrained GPT-2-small three times as much. The size of the gain is thus no evidence of something learned. \Cref{sec:evaluation:depth} has the series, its confounds and the other penalties.
+
+\paragraph{At equal sparsity.} With solved codes and equal penalty the SSM uses $1.7$ and $1.5$ times as many active latents as the per-layer decoder of its rank. At that decoder's own sparsity the
 difference is $0.000$ over the MLSAE and $-0.032$ over the L1 dictionary (\cref{app:solver}, \cref{fig:pareto}).
 
 \paragraph{The score does not depend on which feature is which.}
 The re-inference protocol lets the test codes move for 100 steps towards the update they are scored on. We checked how much the
 SAE's features then still matter (\cref{app:confounds}): within each layer, every latent was given another latent's decoder.
 With the SAE's own codes this destroys the prediction ($\Rsq$ from between $0.50$ and $0.73$ to below $-6$ in all six cells), so the fitted decoders do belong to their
-features. After the protocol's 100 steps it hardly shows. All three arms keep 97--99\% of their $\Rsq$ over both dictionaries, with
+features. After the protocol's 100 steps it hardly shows. All three arms keep 97--99\% of their $\Rsq$ over both dictionaries (96--99\% with a stated step), with
 2.6 to 4.4 times as many active latents. With solved codes the two must agree up to the intercept, since swapping decoders only renames the unknowns of the
 LASSO. So \textbf{the re-inferred $\Rsq$ measures what the decoder's directions can span
 under the penalty, and not whether the SAE's features predict the update}. This applies to every gap in this section and in
@@ -116,36 +108,41 @@ under the penalty, and not whether the SAE's features predict the update}. This 
 
 \begin{table}[t]
   \centering
-  \footnotesize
+  \scriptsize
   \caption{The rank-32 SSM against a per-layer decoder of the same rank, and of
   the same size: held-out $\Rsq$ of the SSM minus that of the per-layer
   decoder, at $\lambda_{L1}{=}1$ under the re-inference protocol. Sizes are for
-  \pythia{}. Intervals resample answers, and on the template-disjoint splits templates (17 are held out, and four of them supply 73\% of the test prompts); ``three fits'' rows are mean$\pm$sd over three splits with one
-  initialisation each. No rule was set for the rows with three initialisations and with template-disjoint splits.}
+  \pythia{}. ``As run'': the protocol's own steps. ``Exact'', ``common'': 100 steps of the two stated sizes. ``Solved'': the same problem solved, for \pythia{} only (\cref{app:steps}, which also names the fits seen before the rules were set). Every interval at equal rank excludes zero, except those of the tied fit over the L1 dictionary after 100 steps. $^{\circ}$The interval includes zero, or the fits disagree in sign.
+  Intervals resample answers, and on the template-disjoint splits templates (17 are held out, and four of them supply 73\% of the test prompts); ``three fits'' rows are means over three splits with one
+  initialisation each, $\pm$sd. ``Three initialisations'' keeps the first split. ``Tied'': the state writes into the per-layer decoder's own 32 dimensions. No rule was set for the rows with three initialisations and with template-disjoint splits.}
   \label{tab:gaps}
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{lll}
+  \setlength{\tabcolsep}{2.3pt}
+  \begin{tabular}{@{}lcccc@{\hskip 9pt}lccc@{}}
     \toprule
-    & $-$ rank 32 (2.02M) & $-$ rank 64 (4.02M) \\
+    & \multicolumn{4}{c}{$-$ rank 32 (2.02M)} & \multicolumn{4}{c}{$-$ rank 64 (4.02M)} \\
+    & as run & exact & common & solved & as run & exact & common & solved \\
     \midrule
-    MLSAE dictionary, seed 0 & $+0.046$ \CI{$+0.041$}{$+0.053$} & $+0.0039$ \CI{$+0.0031$}{$+0.0046$} \\
-    \quad three fits & $+0.043 \pm 0.003$ & $-0.0022 \pm 0.0058$ \\
-    \quad three initialisations, one split & $+0.046 \pm 0.001$ & $+0.0037 \pm 0.0009$ \\
-    \quad object-disjoint split & $+0.057$ \CI{$+0.047$}{$+0.070$} & $-0.0036$ \CI{$-0.0043$}{$-0.0031$} \\
-    \quad template-disjoint split & $+0.054$ \CI{$+0.048$}{$+0.063$} & $-0.0074$ \CI{$-0.0079$}{$-0.0068$} \\
-    \quad 30 outer iterations & $+0.046$ \CI{$+0.039$}{$+0.054$} & $+0.0002$ \CI{$+0.0001$}{$+0.0003$} \\
-    \quad codes solved & $+0.043$ \CI{$+0.037$}{$+0.050$} & $+0.0132$ \CI{$+0.0121$}{$+0.0142$} \\
-    \quad state in the decoder's own 32 dimensions & $-0.0014$ \CI{$-0.0016$}{$-0.0013$} & --- \\
-    Trained L1 dictionary & $+0.040$ \CI{$+0.035$}{$+0.048$} & $-0.0051$ \CI{$-0.0059$}{$-0.0045$} \\
-    \quad dictionary trained without the test prompts & $+0.039$ \CI{$+0.034$}{$+0.046$} & $-0.0049$ \CI{$-0.0059$}{$-0.0042$} \\
-    \quad template-disjoint split & $+0.051$ \CI{$+0.045$}{$+0.059$} & $-0.0100$ \CI{$-0.0126$}{$-0.0082$} \\
-    \quad 30 outer iterations & $+0.046$ \CI{$+0.039$}{$+0.053$} & $-0.0015$ \CI{$-0.0017$}{$-0.0013$} \\
-    \quad codes solved & $+0.034$ \CI{$+0.028$}{$+0.041$} & $-0.0012$ \CI{$-0.0024$}{$-0.0003$} \\
-    \quad state in the decoder's own 32 dimensions & $-0.0001$ \CI{$-0.0002$}{$+0.0000$} & --- \\
-    Trained TopK dictionary & $+0.033$ \CI{$+0.028$}{$+0.040$} & $+0.0026$ \CI{$+0.0017$}{$+0.0035$} \\
+    MLSAE dictionary & $+0.046$ & $+0.044$ & $+0.041$ & $+0.043$ & $+0.0039$ \CI{$+0.0031$}{$+0.0046$} & $+0.0007$ & $-0.0017$ & $+0.0132$ \\
+    \quad three fits & $+0.043$ & $+0.041$ & $+0.041$ & $+0.036$ & $-0.0022^{\circ} \pm 0.0058$ & $-0.0021^{\circ}$ & $-0.0026$ & $+0.0061$ \\
+    \quad three initialisations & $+0.046$ & $+0.044$ & $+0.041$ & $+0.043$ & $+0.0037 \pm 0.0009$ & $+0.0003^{\circ}$ & $-0.0020$ & $+0.0139$ \\
+    \quad object-disjoint split & $+0.057$ & $+0.057$ & $+0.057$ & $+0.048$ & $-0.0036$ \CI{$-0.0043$}{$-0.0031$} & $-0.0044$ & $-0.0041$ & $+0.0007^{\circ}$ \\
+    \quad template-disjoint split & $+0.054$ & $+0.053$ & $+0.053$ & $+0.047$ & $-0.0074$ \CI{$-0.0079$}{$-0.0068$} & $-0.0053$ & $-0.0053$ & $+0.0015^{\circ}$ \\
+    \quad 30 outer iterations & $+0.046$ & $+0.046$ & $+0.046$ & $+0.046$ & $+0.0002$ \CI{$+0.0001$}{$+0.0003$} & $+0.0006$ & $+0.0010$ & $+0.0021$ \\
+    \quad tied output dimensions & $-0.001$ & $-0.001$ & $-0.001$ & $-0.001$ & --- & --- & --- & --- \\
+    Trained L1 dictionary & $+0.040$ & $+0.040$ & $+0.040$ & $+0.034$ & $-0.0051$ \CI{$-0.0059$}{$-0.0045$} & $-0.0050$ & $-0.0056$ & $-0.0012$ \\
+    \quad without the test prompts & $+0.039$ & $+0.039$ & $+0.039$ & $+0.031$ & $-0.0049$ \CI{$-0.0059$}{$-0.0042$} & $-0.0056$ & $-0.0054$ & $-0.0013$ \\
+    \quad template-disjoint split & $+0.051$ & $+0.050$ & $+0.050$ & $+0.047$ & $-0.0100$ \CI{$-0.0126$}{$-0.0082$} & $-0.0102$ & $-0.0103$ & $-0.0073$ \\
+    \quad 30 outer iterations & $+0.046$ & $+0.045$ & $+0.045$ & $+0.043$ & $-0.0015$ \CI{$-0.0017$}{$-0.0013$} & $-0.0016$ & $-0.0019$ & $-0.0027$ \\
+    \quad tied output dimensions & $0.000^{\circ}$ & $0.000^{\circ}$ & $0.000^{\circ}$ & $-0.001$ & --- & --- & --- & --- \\
+    Trained TopK dictionary & $+0.033$ & $+0.036$ & $+0.034$ & $+0.026$ & $+0.0026$ \CI{$+0.0017$}{$+0.0035$} & $-0.0040$ & $+0.0012$ & $+0.0179$ \\
     \midrule
-    Untrained network, its own L1 & $+0.048$ \CI{$+0.043$}{$+0.055$} & $-0.0062$ \CI{$-0.0069$}{$-0.0056$} \\
-    Pythia-160m, three fits & $+0.020 \pm 0.003$ & $-0.0040 \pm 0.0001$ \\
+    Untrained, its own L1 & $+0.048$ & $+0.048$ & $+0.048$ & $+0.047$ & $-0.0062$ \CI{$-0.0069$}{$-0.0056$} & $-0.0061$ & $-0.0061$ & $-0.0072$ \\
+    Pythia-70m, three fits & $+0.007$ & $+0.008$ & $+0.008$ & --- & $-0.0069 \pm 0.0011$ & $-0.0073$ & $-0.0073$ & --- \\
+    Pythia-160m, three fits & $+0.020$ & $+0.020$ & $+0.019$ & --- & $-0.0040 \pm 0.0001$ & $-0.0041$ & $-0.0039$ & --- \\
+    GPT-2-small, three fits & $+0.048$ & $+0.048$ & $+0.048$ & --- & $-0.0059 \pm 0.0017$ & $-0.0059$ & $-0.0059$ & --- \\
+    \quad own L1 & $+0.035$ & $+0.035$ & $+0.035$ & --- & $-0.0192$ \CI{$-0.0228$}{$-0.0162$} & $-0.0192$ & $-0.0193$ & --- \\
+    \quad untrained, own L1 & $+0.105$ & $+0.105$ & $+0.105$ & --- & $-0.0172$ \CI{$-0.0187$}{$-0.0159$} & $-0.0171$ & $-0.0167$ & --- \\
+    Qwen2 prefix, three fits & $+0.045$ & $+0.045$ & $+0.044$ & --- & $-0.0063 \pm 0.0003$ & $-0.0062$ & $-0.0057$ & --- \\
     \bottomrule
   \end{tabular}
 \end{table}

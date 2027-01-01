@@ -179,7 +179,7 @@ across sections is protocol, not inconsistency:
     0.872 & re-inference & rank-64 baseline, $\lambda_{L1}{=}1$ & the parameter-matched gap \\
     0.865 / 0.822 & codes solved & SSM / baseline, $\lambda_{L1}{=}1$ & \cref{fig:pareto}, right \\
     0.883 / 0.839 & re-inference & SSM / baseline, $\lambda_{L1}{=}0.3$ & Pareto top end \\
-    0.754 / 0.787 & re-inference & SSM / baseline, $\lambda_{L1}{=}10$ & where the order reverses \\
+    0.754 / 0.787 & re-inference & SSM / baseline, $\lambda_{L1}{=}10$ & where the order depends on the step \\
     0.880 / 0.839 & re-inference & the same, trained L1 dictionary & the second headline gap \\
     \midrule
     0.806 / 0.840 & frozen-source & SSM / CLT rank 32, best of grid & budget axis, $N$ series \\
@@ -195,8 +195,7 @@ across sections is protocol, not inconsistency:
 
 The re-inference protocol updates test codes against test $\Delta$ with frozen
 operators, for 100 proximal steps from the SAE codes (reconstruction at
-matched sparsity; identical for both arms of every gap; \cref{app:solver} for
-what more steps do). The frozen-source protocol fits decoders on fixed cached codes
+matched sparsity; \cref{app:solver,app:steps} for what more steps and steps of a stated size do). The frozen-source protocol fits decoders on fixed cached codes
 and isolates decoder parameterisation; its levels are lower. Gaps
 are only ever computed within a protocol. $^{\ast}$The prefix sweep has its
 own fit recipe ($\lambda_{\mathrm{reg}} = 0.1$, 540 Adam steps, the bias as recorded,
@@ -240,7 +239,7 @@ are the complementary full-grid empirical calibration.
 \paragraph{Paired bootstrap CIs.}
 Every headline gap is a paired bootstrap over the 311 test examples (10k
 resamples) on per-example sums of squares, computed from saved per-example
-arrays --- pure post-processing, no refitting. Several supporting numbers --- the T1--T5 battery, the sublayer split, the Qwen full-depth contrast --- carry no interval at all.
+arrays --- pure post-processing, no refitting. Several supporting numbers, such as the T1--T5 battery and the sublayer split, carry no interval at all.
 
 \paragraph{Units that share data.}
 Resampling prompts treats them as independent, and prompts that share an
@@ -351,7 +350,7 @@ SSM$-$baseline gap at $\lambda_{L1}{=}1$.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.84\linewidth]{fig14_tautology_factual_vs_generic}
+  \includesvg[width=0.72\linewidth]{fig14_tautology_factual_vs_generic}
   \caption{T1 persistence-stripped AR $\Rsq$ as the top-$m$ state directions
   are removed, factual vs generic stores. Both curves are AR(1) fits over all
   23 feasible depths. The factual curve decays
@@ -364,7 +363,7 @@ SSM$-$baseline gap at $\lambda_{L1}{=}1$.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.84\linewidth]{fig15_t5_floor}
+  \includesvg[width=0.72\linewidth]{fig15_t5_floor}
   \caption{T5 exact decomposition of the single headline AR fit ($k{=}20$,
   scored on $\ell \in [20,23]$) into its persistent (along the top-$m$ state
   directions) and complement shares as a function of $m$. Factual
@@ -454,7 +453,7 @@ released record of a run is its tables and, where one was written, its memo.
 Numeric intermediates (CSV/JSON tables) are tracked in
 git; heavy artefacts (activation stores, checkpoints) are regenerable from
 scripts. A single entry point --- \code{scripts/reproduce.sh} --- checks the
-environment, runs the test suite (414 tests), asserts dataset sizes, and
+environment, runs the test suite (429 tests), asserts dataset sizes, and
 regenerates all 19 paper figures byte-identically from the tracked tables;
 \code{--toy-pipeline} additionally re-runs the full Pythia-70m lane end to
 end. Code, protocol documents, and the progress tracker are released with
@@ -605,9 +604,6 @@ sweep (MLSAE codes held fixed, rank 32, 180 Adam epochs at batch size 512,
 $\lambda_{\mathrm{reg}} = 0.1$, seed 0) with $b$ initialised at the train
 split's per-depth mean instead of zero.
 
-\paragraph{C, the parameter-matched gap.} Rank-32 SSM minus rank-64
-per-layer baseline at the knee, under the re-inference protocol: at two more seeds (C1), over the L1 dictionary (C2), on the untrained network with its own L1 dictionary (C3) and on Pythia-160m over its MLSAE suite (C4). These fits have the under-trained bias, and \cref{app:bias} replaces every one of them.
-
 \paragraph{D, kernel transfer.} The pooled AR(1) kernel of
 \cref{sec:phase1:ar}, fit on each network with the top-50 persistent state
 directions removed (T1), scored on the other network with the per-depth
@@ -661,16 +657,14 @@ until the duality gap was below $10^{-3}$ of the objective, which took 2{,}500 t
 0.98 and 1.00 with the SAE's. The solution is another
 code: sparser (for the SSM over MLSAE, 2.7\% of alive latents against
 5.2\%), with 99\% of its active entries inactive in the SAE's code, and
-with a lower held-out $\Rsq$ (0.865 against 0.876). The numbers in this
-paper therefore belong to the 100-step protocol and to codes that still resemble
-the SAE's.
+with a lower held-out $\Rsq$ (0.865 against 0.876).
 
 The gaps hold up better than the levels do (\cref{fig:solver}; \cref{tab:gaps} has them with solved codes). The operators were fit to unsolved codes, 25 steps per
 update, so we also refit every arm with 400 steps per update and scored it on
 solved codes: $+0.041$ \CI{$+0.035$}{$+0.048$} and $+0.040$ \CI{$+0.034$}{$+0.047$} at matched rank,
 $-0.004$ \CI{$-0.005$}{$-0.004$} and $-0.006$ \CI{$-0.007$}{$-0.005$} at matched parameters.
-By the rows fixed in advance the matched-rank gain is robust to the step budget, and the matched-parameter margin depends on it: its
-one clearly positive entry, over MLSAE, turns negative once training and test codes are solved
+Over the trained TopK dictionary, added with check~II, it is $+0.034$ \CI{$+0.029$}{$+0.041$} and $+0.001$ \CI{$-0.001$}{$+0.002$}.
+By the rows fixed in advance the matched-rank gain is robust to the step budget, and the matched-parameter margin depends on it: over MLSAE it turns negative once training and test codes are solved
 alike.
 
 Those rows compare the arms at equal penalty. With solved codes the SSM uses more latents than its baseline there, and at equal sparsity the
@@ -678,18 +672,23 @@ matched-rank gain does not survive on the trained network
 (\cref{sec:evaluation:gate3}). On the untrained network it does: solved, it gains
 $+0.050$, $+0.047$, $+0.041$ and $+0.027$ at the four penalties of \cref{sec:evaluation:depth} (trained:
 $+0.041$, $+0.034$, $+0.008$, $-0.010$), and $+0.028$ at its baseline's own sparsity. Against a baseline interpolated to
-the SSM's $L_0$, with 100-step codes at $\lambda_{L1}{=}3$, the two networks gain $+0.040$ and $+0.036$.
-All of these fits have the corrected bias of \cref{app:bias}, which the
-frozen criteria were moved to once the error was found.
+the SSM's $L_0$, with 100-step codes at $\lambda_{L1}{=}3$, they gain $+0.040$ and $+0.036$.
+
+\paragraph{The step size of the code refit (II).}
+\label{app:steps}
+The protocol's 100 steps have the size $1/L$, and $L$ comes from a search: it starts where the fit's own training ended, and doubles whenever a bound on the objective fails along the way. We had called this the same treatment of both arms, and had put the changing sign at equal parameters down to the train/test split. Both were errors. The rule is the same for both arms, its outcome is not. In 9 of 29 fits the SSM and the per-layer decoder of its size ended on different steps, and 100 of 152 decoders ended on a longer step than $1/L_{\max}$, the longest that is safe for every code. A hundred steps are far from a solution, so this moves the scores, by up to $0.01$ in the fits of \cref{tab:gaps}. A review of ours found it, and had rescored seven fits of \pythia{} when we set the rules: those of the first three rows of \cref{tab:gaps}, and one each over the L1 and the TopK dictionary (\nolinkurl{runs/v11-step-checks/memo.md}). We then scored every saved fit again with the operators untouched and two stated sizes: \emph{exact}, $1/L_{\max}$ of each decoder, as in \cref{fig:solver}, and \emph{common}, one step for all decoders of a network, dictionary and penalty. For the fits of \pythia{} in \cref{tab:gaps} we also solved the codes.
+
+The gains at equal rank keep their sign and, to within 14\%, their size at every penalty up to $3$, on all networks and dictionaries. At equal size every mean margin of $-0.004$ or below keeps its sign. Smaller ones change size, and on the MLSAE dictionary's first split and over the TopK dictionary also sign (\cref{tab:gaps}). Of the 23 statements that rested on this score, 20 hold with both steps, and with them the rows of checks I, N1, N2, O, Q1 and Z4 and the two rules for depth and for untrained networks (\cref{sec:evaluation:depth}). Three do not, and the text has changed. That the SSM falls behind at $\lambda_{L1}{=}10$ holds with neither step ($-0.010$ and $+0.003$ over the MLSAE, $+0.011$ and $+0.023$ over the L1 dictionary). That it leads by a little at equal size over the TopK dictionary fails with the exact step. That scrambled layers leave at least 49\% of the gain fails narrowly with the exact step (48\%). With solved codes the four tied fits keep between $-3\%$ and $-2\%$ of the gain, and at a single layer they are ahead by at most $0.013$.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=\linewidth]{fig17_solver_budget}
+  \includesvg[width=0.86\linewidth]{fig17_solver_budget}
   \caption{Held-out codes solved further than the 100 steps used everywhere else (dotted
   line), operators frozen, corrected fits. Top: reconstruction of $\Delta$. Bottom:
   the rank-32 SSM minus the per-layer decoder of the same rank (open) and of the same
   size (filled), with answer-resampled 95\% intervals; ``solved'' is a certified
-  solution. Before any step the SSM trails, because its operators were fit to
+  solution. Every step here has the exact size $1/L_{\max}$, so the margin of $+0.0007$ at 100 steps over the MLSAE dictionary is the ``exact'' entry of \cref{tab:gaps} and not the recorded $+0.0039$.
+  Before any step the SSM trails, because its operators were fit to
   re-inferred codes. From 100 steps on, the matched-rank gain is stable and the
   matched-parameter one is small, of either sign.}
   \label{fig:solver}
@@ -697,44 +696,22 @@ frozen criteria were moved to once the error was found.
 
 \paragraph{F, kernel transfer between two untrained networks.} Networks share no residual basis, so we repeated check~D for a pair
 that differs in nothing but the random draw. Retention is $-0.20$ in both directions, as far from
-transferring as trained and untrained were ($-0.21$ and $-0.27$, reproduced
-here exactly), so check~D is uninformative. As a secondary analysis without a
-verdict, we rotated the target network's updates into the source network's
-basis first (the orthogonal Procrustes map between the two networks' updates,
-paired by training prompt and depth). The kernel then retains $0.87$ between the two untrained networks and $0.62$--$0.69$ between trained and untrained, against $0.09$--$0.21$ with mispaired prompts. That null mixes templates, and pairs from the same template do as well as the right ones (\cref{app:kernels}), so no conclusion about the kernels follows.
+transferring as trained and untrained were ($-0.21$ and $-0.27$), so check~D is uninformative. Rotating one network's updates into the other's basis first does not settle the question either (\cref{sec:phase1:pressure}).
 
-\paragraph{G, transfer between depth bands with a gain refit.} Every cell of
-the cross-band matrix of \cref{sec:phase2:stationarity} ($k = 5$, rank 256),
-rescored with one least-squares gain per target depth. The six off-diagonal
-cells become $0.0002$--$0.0035$, at most $0.5\%$ of the target band's own
-$\Rsq$: the best multiple of a foreign kernel is no kernel.
-
-\paragraph{H, the group ablation over the L1 dictionary.} The controls of
-\cref{sec:evaluation:causal}, run on version~1.0's fit over the L1 dictionary with the same
-seeds and eight candidates chosen by the same rule. The group reaches $0.20$ at $10$ features, and an isotropic direction of the same length does $0.78$ of its drop there, just below the $0.8$ of the row
-``magnitude-driven''. Check~GG1 repeats the ablation on a finer grid and in log-probability (\cref{app:alignment}, \cref{tab:groups}) and replaces this row.
-
-\paragraph{I, covering more layers at fixed targets.} On Qwen2 with our own L1 dictionaries, the recorded gap
-(its bias was not refit) is $+0.072$ over all 24 layers and $+0.043$ over the first 12, which looks like an effect of
-depth. The two average over different targets: layers 0--11 hold 9\% of the variance the 24-layer fit is scored on. On the primary model we refit all arms on layers 0--11 only and
+\paragraph{I, covering more layers at fixed targets.} Fits over 12 and over 24 layers of one model are scored on different targets. On the primary model we refit all arms on layers 0--11 only and
 compared them with the 24-layer fit on those same twelve targets. The matched-rank
 gain is $+0.042$ \CI{$+0.036$}{$+0.049$} in the 24-layer fit and $+0.028$
 \CI{$+0.022$}{$+0.035$} in the 12-layer one, a difference of $+0.014$
-\CI{$+0.013$}{$+0.015$}, which meets the row ``coverage adds at fixed targets''. We
-do not lean on it. Only $0.006$ of the $0.014$ comes from the SSM. The other $0.008$ comes from the per-layer decoder, which scores
-lower on these layers in the 24-layer fit although nothing passes between its layers. That part is optimisation: the code
-update's step size is shared across the stack. There is one fit per arm.
+\CI{$+0.013$}{$+0.015$}, which meets the row ``coverage adds at fixed targets''. With either stated step it is $+0.009$. As run, more than half of the difference came from the per-layer decoder, which scored
+lower on these layers in the 24-layer fit although nothing passes between its layers. With the exact step that part is $0.001$, so it was the step size, which is shared across the stack. We do not lean on the rest, since there is one fit per arm.
 
-\paragraph{Equal penalty and equal sparsity.}
-The difference at equal sparsity in \cref{sec:evaluation:gate3} is read off the two sweeps of \cref{fig:pareto}, right, at the baseline's own $L_0$, and carries no interval. Away from the operating point it is positive over MLSAE only at the sparse end, up
-to $+0.067$, and over L1 the per-layer decoder is ahead at every sparsity both sweeps
-cover. The comparison leans against the SSM, whose matching point has the larger
-penalty and so the more strongly shrunken codes. It is
-still the comparison the protocol asked for, reconstruction at matched sparsity.
+\paragraph{Equal sparsity.}
+The difference at equal sparsity in \cref{sec:evaluation:gate3} is read off the two sweeps of \cref{fig:pareto}, right, at the baseline's own $L_0$, without an interval. Away from the operating point it is positive over MLSAE only at the sparse end, up
+to $+0.067$, and over L1 the per-layer decoder is ahead wherever both sweeps reach. The comparison leans against the SSM, whose matching point has the larger penalty and so the more strongly shrunken codes.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=\linewidth]{fig07_baseline_pareto}
+  \includesvg[width=0.9\linewidth]{fig07_baseline_pareto}
   \caption{Reconstruction against sparsity along the $\lambda_{L1}$ sweep on \pythia{}: the rank-32 SSM and its state-ablated per-layer twin of the same
   rank (Baseline A), over the MLSAE ($\lambda_{L1} = 0.3$ to $30$) and the trained L1
   dictionary ($0.3$ to $10$). \emph{Left}: held-out codes after the protocol's 100
@@ -770,8 +747,7 @@ no codes at all reproduces that number exactly. The SSM has a second constant at
 that layer, $C_0 z_0$, and reached the mean ($-0.004$). The difference has nothing
 to do with propagation, and it put $0.021$ into every gap of the primary model's
 alternating fits, whatever the rank, dictionary, penalty or seed. The recorded SSM
-paid too: its late layers were under-fit, and with the correction its held-out
-$\Rsq$ at the knee rises from $0.857$ to 0.876.
+paid too, in its late layers.
 
 \paragraph{The correction.} $b_\ell$ starts at the train split's per-depth mean and
 is set to its exact minimiser, the current value plus the mean residual, after every
@@ -781,12 +757,7 @@ and the 100-step held-out codes. One thing changed in the frozen-source family f
 second reason. The recorded rank-64 fits had used batch size 64 and the others 256,
 about 3{,}600 Adam steps against 900, so the recorded comparisons across ranks and
 training-set sizes mixed step counts. All frozen-source refits take about 3{,}600
-steps. On the primary model at rank 32 the bias does nearly all of the work. Corrected
-at the recorded batch size, it moves the per-layer decoder from $0.745$ to
-0.783, the SSM from $0.798$ to
-0.806 and the CLT from $0.812$ to
-0.845. The larger step budget then changes them by
-$-0.003$, $+0.001$ and $-0.006$.
+steps. On the primary model at rank 32 the bias does nearly all of the work, and the larger step budget changes no family by more than $0.006$.
 
 \paragraph{The CLT's last iterate.} These fits run Adam at a constant rate and score the
 last iterate, as in version~1.0. For the CLT that iterate is sometimes a spike: at rank 32
@@ -797,9 +768,7 @@ the SSM look better than it is on the other two axes. One fit of the rank-64 SSM
 fits of all three families and the rank-64 SSM with the learning rate taken linearly to zero, again
 with the reading rules committed first (check~M). No fit spikes any more. The SSM gains $0.002$ and the CLT $0.009$, reaching
 0.808 and 0.848, and SSM$-$CLT goes from $-0.033$ to $-0.040$ \CI{$-0.047$}{$-0.035$}. The two
-differ by more than the $0.005$ we had fixed, so the paper quotes both. The SSM's share of
-the CLT's gain is 44\% before and 37\% after. The rank-64 SSM reaches 0.829
-(0.824 before), still below the rank-32 CLT. The other models, ranks and training-set sizes were not
+differ by more than the $0.005$ we had fixed, so the paper quotes both. The rank-64 SSM reaches 0.829, still below the rank-32 CLT. The other models, ranks and training-set sizes were not
 repeated, so their CLT levels may be a little too low.
 
 \paragraph{What changed.} \Cref{tab:bias} sets the recorded values beside the
@@ -812,7 +781,7 @@ corrected ones.
   differences at $\lambda_{L1}{=}1$; $\pm$ is the standard deviation over three
   fits, each with its own split. ``Rank'' compares the rank-32 SSM with the per-layer decoder of rank 32,
   ``params'' with that of rank 64. The last column is the verdict row fixed before
-  the refits, where there was one. $^{\dagger}$On a rebuilt prompt set that misses the
+  the refits, where there was one. Re-inferred codes are scored with the steps as run; \cref{tab:gaps} has the corrected gaps with stated ones. $^{\dagger}$On a rebuilt prompt set that misses the
   recorded baseline by $0.005$: a new measurement, not a before and after.}
   \label{tab:bias}
   \setlength{\tabcolsep}{3pt}
@@ -838,11 +807,7 @@ corrected ones.
     rank, GPT-2-small & $+0.0175 \pm 0.0025$ & $+0.0480 \pm 0.0037$ & \\
         rank, Qwen2 prefix & $+0.0413 \pm 0.0025$ & $+0.0449 \pm 0.0020$ & \\
     rank, GPT-2-small, own L1, one fit & $+0.1426$ & $+0.0347$ \CI{$+0.0284$}{$+0.0425$} & \\
-        params, Pythia-70m$^{\dagger}$ & --- & $-0.0069 \pm 0.0011$ & \\
     params, Pythia-160m & $-0.0088 \pm 0.0008$ & $-0.0040 \pm 0.0001$ & \\
-    params, GPT-2-small & --- & $-0.0059 \pm 0.0017$ & \\
-        params, Qwen2 prefix & --- & $-0.0063 \pm 0.0003$ & \\
-    params, GPT-2-small, own L1, one fit & --- & $-0.0192$ \CI{$-0.0228$}{$-0.0162$} & \\
     untrained share, GPT-2-small & 44\% & 270\% & not shown to be learned \\
     \midrule
     \multicolumn{4}{l}{\emph{Frozen-source protocol, \pythia{}}} \\
@@ -882,11 +847,9 @@ fit, so we repeated them on the corrected one, with the reading rules committed 
 Refit stability, the single-feature null, the probe and the decay of the state path read as
 before, and every rule fixed for them is met. The state's lead over PCA of its codes is about twice as
 large over the MLSAE as on the original fit. The group ablation does not repeat in full. It takes $170$ features instead of $100$ to pass the threshold over the MLSAE dictionary, and $40$ instead of $10$ over the L1 one (\cref{tab:groups}).
-By check~H's rule the effect is ``magnitude-driven'' over the L1 dictionary (a ratio of $0.83$ when it was first read) and not over the MLSAE ($0.71$). That rule compares drops in probability only, and version~1.0's word is withdrawn (\cref{sec:evaluation:causal}).
+By check~H's rule, at least $0.8$ of the group's drop from an isotropic direction of its length, the effect is ``magnitude-driven'' over the L1 dictionary ($0.83$ when it was first read) and not over the MLSAE ($0.71$). That rule compares drops in probability only, and version~1.0's word is withdrawn (\cref{sec:evaluation:causal}).
 
-The fitted-gauge spectrum moves a little: the median spectral radius is $0.51$ and the maximum
-$0.75$, still with no transition at or above 1, and refits differ by $9\%$ in their sorted
-moduli, as before. No claim rests on it. The analysis
+The analysis
 of gauge-invariant per-feature responses was repeated later and reads as before (match@0.7 $0.22$, raw $0.29$; originally $0.29$ and $0.36$). We did not repeat the injection test or
 the refits over the further L1 and TopK dictionaries.
 
@@ -920,10 +883,8 @@ the refits over the further L1 and TopK dictionaries.
 \label{app:confounds}
 
 For each headline these checks ask what else could produce the same number. They are post hoc. Design, statistics, thresholds and consequences were committed before any of
-the runs, to \nolinkurl{runs/v11-confound-checks/memo.md}. Not every outcome was blind, because we had measured several of the quantities in single scratch
-runs. Already seen, on the primary model unless named: the level of the principal-component step (N, also GPT-2-small and the untrained
-network); O on one MLSAE shuffle; P1 and P2, with GPT-2-small and the untrained copies; part of P4; the refit intercept of Q1, without its shuffle control; R; S; and the
-answer probabilities behind T. Not seen: the tied and scrambled fits, the other models under P, the template-disjoint kernels and probe, Q2, the ablations of T, the
+the runs, to \nolinkurl{runs/v11-confound-checks/memo.md}. Not every outcome was blind, because we had measured some of the quantities in single scratch
+runs, mostly on the primary model: P1, P2, R, S, and parts of N, O, P4, Q1 and T (the memo says which). Not seen were the tied and scrambled fits, the template-disjoint kernels and probe, Q2, the ablations of T, the
 scrambled state path, and every transcoder refit. Every threshold is read the same way: all cells of a check must
 agree, and anything else is ``partial''. All fits have the corrected bias (\cref{app:bias}).
 
@@ -973,7 +934,7 @@ problem, and nothing connects the layers. O permutes which latent owns which dec
 local and the state write of a latent together, and refits the intercept on 384 training prompts.
 The scrambled MLSAE fit diverged at its seventh outer iteration. Scored at its end it would have
 counted for the SSM, since a ratio far below zero falls in the row ``needs cross-layer structure''. We stopped it unscored and amended the memo before any rerun: both arms keep the iterate with the lowest training loss, which is the last one in 113 of the
-114 fits with a stored loss history, and a row has to hold against a real pair stopped at the same iterate as well. That second ratio is $0.85$. A second scrambled MLSAE fit, without a row, diverged at its seventh iteration too, and keeps its fifth (\cref{sec:evaluation:gate3}).
+114 fits with a stored loss history, and a row has to hold against a real pair stopped at the same iterate as well. That second ratio is $0.85$. A second scrambled MLSAE fit, without a row, diverged at its seventh iteration too, and keeps its fifth; its ratio is $0.49$, and $0.65$ against a real pair stopped there. With only the real SSM stopped, and the per-layer decoders run to the end as they were on the scrambled layers, the two fits keep $0.98$ and $0.81$ (no rule). The stated steps of \cref{app:steps} move the ratios to stopped fits by at most $0.05$. N1, N2 and O were not run on the other models.
 
 \paragraph{Templates and classes (P, Q).} CounterFact prompts are filled-in templates, and each template belongs to one relation class. P1, P2, P4 and P5
 use the templates with at least 20 training and 5 test prompts. P3 leaves the templates out in five folds. Q2 splits each class's templates in half, five
@@ -984,10 +945,7 @@ and the latent set to its mean over all 1{,}555 prompts. \Cref{sec:evaluation:ca
 
 \paragraph{``Three refits''.} While N1 ran we noticed that the scripts behind the reconstruction gaps take the train/test split and the initial weights from one
 seed, and did in version~1.0. The text therefore says ``three fits''. No gap is affected, since all arms of a fit share its split, and neither is the stability statistic, whose refits hold the split fixed.
-Two more initialisations on the first fit's split (descriptive) show what the split does. At equal rank the gap is $+0.046 \pm 0.001$ over initialisations and
-$+0.043 \pm 0.003$ when the split changes too. At equal parameters it is $+0.0037 \pm 0.0009$ and $-0.0022 \pm 0.0058$: the changes of sign in \cref{sec:evaluation:gate3} come from the split.
-
-\paragraph{What X2 does not show.} The row was fixed as ``its cross-layer terms add'', and rests on one fit per arm. \Cref{app:attribution,app:reference} repeat the comparison and add a decoder that gets a second dictionary of the same layer instead of earlier layers, so the paper does not read X2 as evidence that an update needs other layers. N1, N2 and O were not repeated on the other models.
+Two more initialisations on the first fit's split are in \cref{tab:gaps} (descriptive).
 
 \section{Controls for the claims that were left}
 \label{app:attribution}
@@ -1076,7 +1034,7 @@ Not seen: anything in Z3 and Z5, the other plantings of Z4, and every fit of Z6.
 contribute to the differences \emph{between} templates is not in it.
 
 \paragraph{Agreement beyond the margins (Z3).} Both maps are turned into normal scores over the pairs of layers. Additive effects of source, target and distance are taken out by least squares, together with the square and the cube of the fitted part. Taking those out changes the fitted part, so the step is repeated, three times in all. We added it before the freeze, on synthetic maps only: without it
-two maps that share nothing but their margins still agree at $0.4$--$0.6$, because ranking bends additive effects. With one, two, five or ten rounds in place of three, the values of both decoders in \cref{tab:beyond} still include zero on every network, and that of the CLT on \pythia{} stays between $-0.05$ and $+0.05$. One value of a regression depends on it: what $\Delta_j$ adds to all others on \pythia{} is above zero with three rounds or more, and not with one or two. On such maps the final statistic is centred near zero, with a standard deviation of $0.07$ at 24 layers and $0.17$ at 12 (about $0.1$ and $0.2$ on the noisier maps of \cref{app:alignment}), so a single value on GPT-2-small decides little. The intervals we first gave for this statistic were too narrow. Those here and in the text are the ones of check~BB1 in \cref{app:alignment}.
+two maps that share nothing but their margins still agree at $0.4$--$0.6$, because ranking bends additive effects. With one, two, five or ten rounds in place of three, the values of both decoders in \cref{tab:beyond} still include zero on every network, and that of the CLT on \pythia{} stays between $-0.05$ and $+0.05$. One value of a regression depends on it: what $\Delta_j$ adds to all others on \pythia{} is above zero with three rounds or more, and not with one or two. On such maps the final statistic is centred near zero, with a standard deviation of $0.07$ at 24 layers and $0.17$ at 12 (about $0.1$ and $0.2$ on the noisier maps of \cref{app:alignment}), so a single value on GPT-2-small decides little. Its intervals are those of check~BB1 in \cref{app:alignment}.
 The direct effects agree between two halves of the prompts at $0.96$ and $0.91$ beyond the margins. What is left there is small, $1.3\%$ and $0.5\%$ of the variance of the scores (computed after the results were known).
 The table sets the codes of layer $j$ beside the write of block $j$, which those codes do not contain. That was a mistake, and it favoured distance. \Cref{app:alignment} repeats the comparison with the right block, on four networks and with all references, and the text uses that one.
 
@@ -1101,7 +1059,7 @@ $0.77$ and $0.75$ of \cref{tab:attribution} are too high. The new exchange never
     \bottomrule
   \end{tabular}
 \end{center}
-Without a signal the tied SSM is behind the per-layer decoder over the TopK codes, so margins of a few hundredths are within what one fit can miss. The largest response, $+0.020$ in the last row, is of that size. Check~Y7 did not report the untied column.
+The largest response of the tied SSM is $+0.020$, in the last row against the row without a signal, where it trails by $0.015$. With the stated steps of \cref{app:steps} it trails there by $0.004$ and $0.000$, and the signal moves it by at most 11\% of what frozen codes credit.
 
 \paragraph{Sublayer writes (Z5).} Orders 1, 2, 3, 5, 10, 15 and 20, on the prompts of the 15 templates of \cref{tab:templates}. When template means are removed, AR(1) with one kernel for all depths falls from $0.66$ to $0.44$ for the MLP write and from $0.50$ to $0.22$ for the attention write, and on the untrained network from $0.64$ to $0.13$ and from $0.23$ to $0.16$. With a kernel per depth it falls from $0.93$ to $0.74$ and from $0.81$ to $0.53$, and on the untrained network from $0.86$ to $0.53$ and from $0.72$ to $0.64$. One lag
 is enough for the MLP write at 18 of 23 depths there within templates.
@@ -1148,7 +1106,7 @@ All are post hoc. Design, statistics, thresholds and consequences were committed
 \begin{table}[tp]
   \centering
   \scriptsize
-  \caption{The checks of the next reviews: BB the ninth, CC the tenth, DD the eleventh, EE the twelfth, GG the fourteenth. The fifteenth is described under HH. The last column is the row fixed before the run; networks as in \cref{tab:alignment}. Three earlier checks of the group ablations (DD1, EE1, FF1) read one to six sizes and are replaced by GG1; their rows are in the memos of \nolinkurl{runs/v11-scope-checks}, \nolinkurl{runs/v11-length-checks} and \nolinkurl{runs/v11-prompt-checks}.}
+  \caption{The checks of the next reviews: BB the ninth, CC the tenth, DD the eleventh, EE the twelfth, GG the fourteenth. The fifteenth is described under HH, and the sixteenth, II, in \cref{app:steps}. The last column is the row fixed before the run; networks as in \cref{tab:alignment}. Three earlier checks of the group ablations (DD1, EE1, FF1) read one to six sizes and are replaced by GG1; their rows are in the memos of \nolinkurl{runs/v11-scope-checks}, \nolinkurl{runs/v11-length-checks} and \nolinkurl{runs/v11-prompt-checks}.}
   \label{tab:later}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lp{0.42\linewidth}p{0.29\linewidth}p{0.18\linewidth}@{}}
@@ -1180,9 +1138,7 @@ All are post hoc. Design, statistics, thresholds and consequences were committed
 
 \paragraph{The aligned comparison (AA1).} What a decoder takes from the codes of layer $j$ is compared with the direct effect of block $j-1$. The direct effects for the two new networks were measured as in check~Z3, on 493 prompts of Pythia-160m and 2{,}034 of Qwen2. \Cref{tab:maps} gives the values. The earlier values are in \cref{tab:reference}. The direct effects agree between two halves of the prompts at $0.94$, $0.88$, $0.80$ and $1.00$ beyond the margins, so the reference is not what limits the scores.
 
-\paragraph{An interval that knows about the margins (BB1).} We had taken the effects of source, target and distance out of two maps once, and then resampled what was left as if the effects were known. At 12 layers they are about 29 numbers estimated from 55 pairs, so those intervals were much too narrow. We chose a replacement on synthetic maps alone (\nolinkurl{runs/v11-margins-checks/memo.md}, committed first), whose agreement beyond the margins is known. The rule took the narrowest 95\% interval among those that hold the true value at least 92\% of the time in every one of twelve settings, and if there is none, the one whose worst setting is best.
-
-The old intervals hold the true value in $51$--$88\%$ of cases, and a bootstrap that takes the effects out again in every resample in $47$--$100\%$. A \emph{jackknife} leaves out one target layer at a time, takes the effects out again and uses a $t$ quantile on Fisher's scale. It holds the value in $83$--$99\%$. No method passes everywhere, so by the second half of the rule we use the jackknife, for every agreement in this paper that is computed after effects are taken out.
+\paragraph{An interval that knows about the margins (BB1).} We had taken the effects of source, target and distance out of two maps once, and then resampled what was left as if they were known, although at 12 layers they are about 29 numbers estimated from 55 pairs. We chose a replacement on synthetic maps whose agreement beyond the margins is known (\nolinkurl{runs/v11-margins-checks/memo.md}, rule committed first). The old intervals hold the true value in $51$--$88\%$ of cases over twelve settings, and a bootstrap that takes the effects out again in every resample in $47$--$100\%$. A \emph{jackknife} leaves out one target layer at a time, takes the effects out again and uses a $t$ quantile on Fisher's scale. It holds the value in $83$--$99\%$. None reaches the $92\%$ we had asked for everywhere, so by the rule we use the one whose worst setting is best, the jackknife, for every agreement in this paper that is computed after effects are taken out.
 It misses most where two maps of 24 layers agree at $0.8$. Where there is no agreement it lies above zero in at most $4\%$ of cases, and in at most $6\%$ if what is left of neighbouring pairs is correlated.
 The price is power: at 12 layers it tells an agreement of $0.4$ from zero in $13\%$ of cases and one of $0.8$ in $64\%$, at 24 layers in $91$--$99\%$ and always.
 The interval does not cover the source layers, the prompts or the fit of a decoder.
@@ -1493,7 +1449,7 @@ The other rows (rules in the memo), with a kernel per depth where not stated oth
   \end{tabular}
 \end{table}
 
-\paragraph{Other readouts of the probe (EE2).} When the rule was set we had seen the levels of these readouts and had computed no intervals. The levels are in \cref{sec:evaluation:probe}, except that the per-layer projection has the answer among the five likeliest in $0.768$ (MLSAE) and $0.771$ (L1) of cases, ahead of the state by $0.023$ \CI{$0.012$}{$0.037$} and $0.025$ \CI{$0.015$}{$0.037$}. The row ``first rank only'' records that the lead over PCA was not separated from zero, and no more. On confidence and on the relation class all six intervals lie below zero.
+\paragraph{Other readouts of the probe (EE2).} When the rule was set we had seen the levels of these readouts and had computed no intervals. The levels are in \cref{sec:evaluation:probe}, except that the per-layer projection has the answer among the five likeliest in $0.768$ (MLSAE) and $0.771$ (L1) of cases, ahead of the state by $0.023$ \CI{$0.012$}{$0.037$} and $0.025$ \CI{$0.015$}{$0.037$}.
 
 \paragraph{The probe where the template gives the answer, and where it does not (no rule).} For each test prompt we ranked the answers that its template has among the training prompts by how often they occur (ties in alphabetical order). The right one is among the first five for 182 of the 311 prompts. \Cref{tab:covered} compares the state with PCA of its codes on these and on the other 129. The state is not ahead of the per-layer projection in any cell. For 73 prompts the answer never occurs with that template in training, and there no arm names it first in more than about $5\%$ of cases. With the cut at three or at ten in place of five, the lead among the five likeliest on the prompts outside it is $+0.043$ to $+0.098$, and the interval includes zero in one case of four (MLSAE, three).
 
@@ -1521,15 +1477,11 @@ The other rows (rules in the memo), with a kernel per depth where not stated oth
   \end{tabular}
 \end{table}
 
-\paragraph{A dictionary that has not seen the test prompts (DD2).} The trained L1 dictionary behind the second block of \cref{tab:gaps} had seen the 311 test prompts. Over one fit on the 1{,}244 training prompts only, the rank-32 SSM is ahead of the per-layer decoder of its rank by $+0.039$ (with the other dictionary $+0.040$) and behind the one of its size by $0.0049$ ($0.0051$). Three refits reproduce $0.97$ of the
-write directions of the 200 heaviest latents, and $0.95$ of the 100 heaviest, as in \cref{tab:stability}.
-
 \paragraph{Splits (AA3).} The penalty of each arm is chosen on 15\% of the training prompts of the recorded split, and the arm is then fit on all training prompts. In all six arms the choice is the one we had made on the test prompts, and the fits repeat the recorded ones to within $2\times10^{-4}$ in $\Rsq$. Two more random splits use the same penalties and initial weights. A dictionary trained without the test prompts
 of the second split recovers 151\% \CI{130}{192} of the lead there on \pythia{} and 74\% \CI{56}{98} on GPT-2-small. On the recorded split it is 133\% \CI{121}{148} and 62\% \CI{45}{79}.
 
 \paragraph{Exchanged and combined dictionaries (AA4).} Exchanged, the CLT and the decoder of its size read the L1 dictionary trained on our prompts, and the public one comes second. The per-layer decoder over L1 codes matches the CLT's parameters over alive latents to $0.3\%$ (ranks 405 and 183). The decoder over two dictionaries is
 the same fit in either order and has the size of the CLT over the public codes, so it is 12\% and 19\% larger than the CLT over L1 codes. The share recovered is 98\% \CI{91}{107} and 237\% \CI{182}{315}. On GPT-2-small the L1 dictionary describes the state less well than the public one ($0.806$ against $0.845$ for the per-layer decoder), and what comes second then has more to repair.
-Both arms on those codes prefer the smallest penalty we tried ($0.3$).
 
 \paragraph{Templates (AA5).} The three template-disjoint splits give $+0.007$ \CI{$-0.012$}{$+0.019$}, $+0.035$ \CI{$+0.005$}{$+0.068$} and $+0.013$ \CI{$+0.008$}{$+0.018$}. A template can be held out more than once, so the pooled interval resamples templates over all three. Its 34 templates count as about eleven, because a few hold most of the prompts. Every interval on new templates in the text resamples templates. Those of check~P6 in \cref{tab:confounds} resampled answers, and one of them was above zero; with templates resampled both include it (\cref{sec:evaluation:probe}).
 
@@ -1559,36 +1511,26 @@ baseline is the $-0.691$ of \cref{sec:phase1:ridge}). Their fair neighbour is th
 \label{sec:evaluation:depth}
 
 We repeated the fit at every depth in the model zoo (a post-hoc series). At $\lambda_{L1}=1$, against a
-per-layer decoder of the same rank and over three fits, the gain is
-\[
-  \text{Pythia: } 6L\;\; +0.007 \pm 0.001 \;\to\;
-  12L\;\; +0.020 \pm 0.003 \;\to\;
-  24L\;\; +0.043 \pm 0.003,
-\]
-with cross-family 12-layer points GPT-2-small $+0.048 \pm 0.004$ and Qwen2
-$+0.045 \pm 0.002$ (\cref{fig:depthscaling}). Along the Pythia line both steps are positive,
+per-layer decoder of the same rank and over three fits, the gain on the Pythia models is $+0.007 \pm 0.001$ at 6 layers, $+0.020 \pm 0.003$ at 12 and $+0.043 \pm 0.003$ at 24,
+and on two other 12-layer points $+0.048 \pm 0.004$ (GPT-2-small) and
+$+0.045 \pm 0.002$ (the Qwen2 prefix; \cref{fig:depthscaling}). Along the Pythia line both steps are positive,
 $+0.012$ \CI{$+0.006$}{$+0.019$} and $+0.023$ \CI{$+0.016$}{$+0.030$} (Welch intervals over
 the fits, whose splits divide the same prompts), which was our rule for keeping the claim of growth, on three
 Pythia models. The two 12-layer points outside the family gain more than twice what the
 12-layer Pythia gains, and as much as the 24-layer one, so depth is not what sets the
 size of the gain across models. The step from 32 to 64 principal components orders them better: $0.019$, $0.028$ and $0.048$ along the Pythia line,
 $0.054$ on GPT-2-small and $0.055$ on the Qwen2 prefix (\cref{fig:outdim}, right). Against a per-layer decoder of
-the same size there is nothing to grow: the mean margin is
-$-0.007 \pm 0.001$, $-0.004 \pm 0.000$ and $-0.002 \pm 0.006$ along the
-Pythia line, $-0.006 \pm 0.002$ on GPT-2-small and $-0.006 \pm 0.000$ on the Qwen2 prefix
-(open markers).
+the same size there is nothing to grow: after 100 steps every mean margin is below zero (open markers, \cref{tab:gaps}). With either stated step of \cref{app:steps} no mean moves by more than $0.002$, both steps along the Pythia line stay positive, and every mean at equal size stays negative.
 
 Five things vary along with depth or stand beside it. (i) \emph{The dictionary.} The Pythia line mixes two
 TopK suites (EleutherAI-32k at 70m, MLSAE elsewhere), and the cross-family
-points use L1 suites. It matters: on GPT-2-small the gap is $+0.048 \pm 0.004$ over the public
-res-jb suite and $+0.035$ \CI{$+0.028$}{$+0.043$} over an L1 dictionary we trained on its
-cached activations, where the per-layer decoder of the SSM's size is ahead by
-0.019. (ii) \emph{Width and parameter count}, within a family. (iii) \emph{Training-set size} ($N = 1{,}000 \to 767
+points use L1 suites. It matters: on GPT-2-small the gap is $+0.048$ over the public
+res-jb suite and $+0.035$ over an L1 dictionary of ours (\cref{tab:gaps}). (ii) \emph{Width and parameter count}, within a family. (iii) \emph{Training-set size} ($N = 1{,}000 \to 767
 \to 1{,}555$ at 6/12/24 layers). (iv) \emph{The prompts.} The 6-layer point is the Pythia-70m debug lane, whose
 prompts are the 1{,}000 with the most confident next token, none of them answered correctly
 (\cref{app:crossmodel}), and had to be rebuilt for these fits (\cref{app:bias}). (v) \emph{Coverage.} The Qwen point is the
 12-layer prefix of a 24-layer model that the public SAEs cover. How many layers a fit covers changes the
-targets and the baseline's optimisation as well (\cref{app:protocol}).
+targets, and as run the steps of the code refit as well (\cref{app:protocol}).
 
 The frozen-source protocol (\cref{sec:evaluation:clt}) gives the same picture. The equal-rank
 gain is $-0.004$ \CI{$-0.011$}{$+0.003$} at 6 layers,
@@ -1599,7 +1541,7 @@ $+0.037$).
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=0.84\linewidth]{fig06_depth_scaling}
+  \includesvg[width=0.72\linewidth]{fig06_depth_scaling}
   \caption{The SSM's gain over a per-layer decoder,
   against depth (three fits, mean$\pm$sd). Filled: the per-layer decoder has
   the SSM's rank. Open: it has the SSM's parameter count. At equal rank the gain rises along the Pythia line, and the 12-layer
@@ -1618,8 +1560,8 @@ over its L1 dictionary. At $\lambda_{L1} = 0.3, 1, 3, 10$ the matched-rank gain 
 $+0.050$, $+0.048$, $+0.043$ and $+0.000$ on the untrained network and
 $+0.043$, $+0.040$, $+0.036$ and $-0.011$ on the trained one. By the rule fixed in advance, the untrained
 share averaged over the four penalties is 89\%, above the $80\%$ at which
-we said we would stop calling any of the gain learned. The ratio of the mean gaps is $1.31$. Neither matching sparsity instead of penalty nor solving the codes
-changes it (\cref{app:solver}), and at equal parameters neither network has a margin (\cref{tab:gaps}).
+we said we would stop calling any of the gain learned. The ratio of the mean gaps is $1.31$. With a stated step the share is 91\% or 103\%, although the last pair of gains moves ($+0.001$ and $+0.011$ with the exact step, $+0.013$ and $+0.023$ with the common one). Neither matching sparsity instead of penalty nor solving the codes
+changes it (\cref{app:solver}), and at equal parameters the per-layer decoder is ahead on both networks (\cref{tab:gaps}).
 
 GPT-2-small agrees. Over L1 dictionaries trained on each network's own activations, the
 gain at the four penalties is $+0.108$, $+0.105$,
@@ -1627,7 +1569,7 @@ $+0.099$ and $+0.058$ on the untrained network and
 $+0.035$, $+0.035$, $+0.034$ and $+0.033$ on the
 trained one. The untrained network's per-layer decoder explains far less to begin with
 (0.459 against 0.827 at
-$\lambda_{L1}{=}1$), so there is more left to gain. At equal parameters the per-layer decoder is ahead on both ($-0.017$ and $-0.019$). Output dimensions account for this as well: 32 more principal components are
+$\lambda_{L1}{=}1$), so there is more left to gain. Output dimensions account for this as well: 32 more principal components are
 worth $0.135$ on the untrained GPT-2-small against $0.054$ on the trained one, and $0.055$ against $0.048$ on \pythia{}.
 
 The comparison sets two networks side by side, each over its own
@@ -1681,10 +1623,7 @@ spreads what it takes from earlier layers, not that this improves the reconstruc
 All of these are re-inference fits. In the frozen-code SSMs of \cref{sec:evaluation:routes} the path is longer (computed after a review, no rule). There we have the contributions themselves: the root of the share of a layer's update variance, within templates, that the codes of one earlier layer supply through the state. Over distances 1 to 5 it goes $1 \to 0.67 \to 0.40 \to 0.26 \to 0.18$ on \pythia{}, with $\tau = 2.3$ in each of three fits, and $1 \to 0.51 \to 0.32 \to 0.22 \to 0.15$ on the untrained network, with $\tau = 2.4$ to $2.5$ (the first over the MLSAE dictionary, the second over the network's own L1 one). On Pythia-160m $\tau$ is $1.3$ to $1.4$, on GPT-2-small $1.6$ to $1.8$, and on the Qwen2 prefix $1.8$. By the same measure the re-inference fits have $\tau = 1.1$ on the trained network and $1.6$ on the untrained one.
 
 The decay also depends on where the sources are. Every layer has its own, and they are codes of the
-cumulative state $\vl$, so this fit leaves the state little to carry. Withhold the sources and a refit state
-carries what it has: with sources up to layer~3 its $\Rsq$ is gone after two more layers, with sources up to layer~7 after five, and with sources up to
-layer~11 it stays between
-$0.11$ and $0.35$ from the third layer after them to the last (\cref{fig:prefix}, right). So $\tau$ describes the path
+cumulative state $\vl$, so this fit leaves the state little to carry. Where sources are withheld, a refit state carries the earlier ones further, those of layers 0 to 11 to the end of the stack (\cref{fig:prefix}, right). So $\tau$ describes the path
 the full-source fit uses, not a limit on how far the information in the
 increments can be carried.
 
@@ -1695,11 +1634,11 @@ penalty selects, the operator is contractive at every layer
 median $0.51$, maximum $0.75$, $0/23$ transitions $\ge 1$; the fit uses
 $A_0,\dots,A_{22}$, since the transition out of the last state would feed no
 update). We report it because it is what
-one would look at, but no claim in this paper rests on it. Across refits the sorted moduli differ by 9\% in the median. (Their cosine would not show a disagreement: it is $0.999$ even between two independent random spectra.)
+one would look at, but no claim in this paper rests on it. Across refits the sorted moduli differ by 9\% in the median.
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=\linewidth]{fig12_aL_spectrum}
+  \includesvg[width=0.92\linewidth]{fig12_aL_spectrum}
   \caption{Left, \emph{gauge-dependent}: in the fitted minimum-Frobenius gauge
   $\rho(A_\ell) < 1$ at every depth (L1 dictionary) --- but a per-layer gauge
   change that leaves every prediction fixed sends $9/23$ transitions above 1,
@@ -1732,7 +1671,7 @@ So a state of 32 dimensions does not replace a layer's own codes. That does not 
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=\linewidth]{fig13_source_prefix}
+  \includesvg[width=0.92\linewidth]{fig13_source_prefix}
   \caption{\emph{Left}: source-prefix sweep --- held-out $\Rsq$ as sources are
   admitted up to $\ell_{\max}$ (SSM free to propagate). Dashed: the recorded
   sweep, whose bias starts at zero and stays under-fit
@@ -1798,7 +1737,7 @@ layer has a dictionary of its own, so slot $j$ holds unrelated latents at differ
 
 \begin{figure}[t]
   \centering
-  \includesvg[width=\linewidth]{fig11_seed_stability}
+  \includesvg[width=0.86\linewidth]{fig11_seed_stability}
   \caption{Per-feature and system-level stability of the SSM across three refits
   from different initialisations on the TopK (MLSAE) dictionary, 200 heaviest latents; the dictionary
   and the split are fixed. Left: cross-refit

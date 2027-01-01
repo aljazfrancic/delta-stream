@@ -133,9 +133,9 @@ collection):
    smaller weight, read off the measured effects), and what the scores know beyond them is open. At the operating point the state-space
    model (SSM) beats a per-layer decoder of the same rank by +0.046 [+0.041, +0.053] R²
    (+0.043 ± 0.003 over three fits). The gain is zero when the state may write only into the
-   per-layer decoder's output dimensions, 49% to 84% of it is still there with the layers scrambled across
+   per-layer decoder's output dimensions, about half of it or more is still there with the layers scrambled across
    prompts, it is at least as large on untrained networks, and a per-layer
-   decoder of the SSM's size matches it (−0.002 ± 0.006). The reconstruction score with refit codes hardly responds to a planted cross-layer signal. A free cross-layer transcoder (CLT) stays ahead
+   decoder of the SSM's size matches it under the same protocol (−0.002 ± 0.006). The reconstruction score with refit codes hardly responds to a planted cross-layer signal. A free cross-layer transcoder (CLT) stays ahead
    of the SSM at every rank and training-set size tried (by 0.033 to 0.040 at rank 32; over refits the
    two are separated on three of five models, and on the primary one only when the optimiser's spikes are removed), and beats a
    per-layer decoder of its own size by +0.016 to +0.019 (Pythia-410m) and +0.012 to +0.016 (GPT-2-small), over three splits each. When both also read a
@@ -157,7 +157,7 @@ null and was read as surviving the change of context — but T4: untrained netwo
 which network has more of it depends on the estimator and the scale, so v1.0's "architectural" on the primary model and "about half learned" on GPT-2-small are both withdrawn; v1.1 shows most of the structure is shared by templates); Gate 2: H2 **fails**
 (kernels do not transfer between depth bands) → Branch B
 first-order state-space model, k\*≈1; Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after
-the v1.1 correction, level at equal sparsity with solved codes; the stability clause —
+the v1.1 correction; at equal sparsity with solved codes level over the public dictionary and behind over the L1 one; the stability clause —
 write directions of the heaviest features across SSM refits over one fixed dictionary — fails over
 the TopK source and passes over an L1 source); Phase 4: causal existence proof = **null**
 (large enough groups of features pass the threshold, and a random direction of the same length comes close or passes too); CLT comparison restated on three axes (fig08).

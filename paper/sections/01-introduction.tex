@@ -70,8 +70,8 @@ was a first-order, fully depth-indexed state-space model (SSM).
 
 That SSM, fit over per-layer SAE codes, reconstructs held-out updates better than a per-layer decoder
 of the same rank, by $+0.046$ \CI{$+0.041$}{$+0.053$} $\Rsq$ at the operating point (\cref{sec:evaluation:gate3}). But its state brings 32 output dimensions of its
-own. When the state has to write into the per-layer decoder's dimensions the gain is gone, 49--84\% of it is still there when the layers are scrambled so that nothing links them, and untrained
-networks show a gain at least as large. A per-layer decoder with the SSM's number of parameters does about as well as the SSM. The score behind these numbers, with test codes refit to the updates they are scored on, also hardly responds to
+own. When the state has to write into the per-layer decoder's dimensions the gain is gone, about half of it or more is still there when the layers are scrambled so that nothing links them, and untrained
+networks show a gain at least as large. Under the same protocol a per-layer decoder with the SSM's number of parameters does about as well as the SSM. The score behind these numbers, with test codes refit to the updates they are scored on, also hardly responds to
 a cross-layer signal that we planted.
 
 With the codes frozen the score can see such a signal, and a cross-layer transcoder that reads all earlier layers beats a per-layer
@@ -109,7 +109,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
     \addlinespace
     One kernel does not serve all depths (H2, \cref{sec:phase2}) & layers learn to do different things & untrained networks; data with one planted kernel & what separately drawn layers do by default \\
     \addlinespace
-    A cross-layer state beats a per-layer decoder of its rank, $+0.046$ (\cref{sec:evaluation:gate3}) & a state passes information on & equal output dimensions; scrambled layers; untrained networks; a planted signal & nothing; 49--84\%; as much or more; the score hardly responds to it \\
+    A cross-layer state beats a per-layer decoder of its rank, $+0.046$ (\cref{sec:evaluation:gate3}) & a state passes information on & equal output dimensions; scrambled layers; untrained networks; a planted signal & nothing; about half of it or more; as much or more; the score hardly responds to it \\
     \addlinespace
     A transcoder beats a per-layer decoder of its rank, $+0.059$ (\cref{sec:evaluation:clt}) & a layer needs what earlier layers hold & equal size; a second dictionary of the same layer for both & $0.012$--$0.019$ on two models; 22\% and 48\% of that on one split \\
     \addlinespace

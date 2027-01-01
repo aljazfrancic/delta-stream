@@ -21,15 +21,13 @@ qualitative picture, though not for our statistics: per-layer Jacobian
 spectra of three production-scale models (Llama~3.1~8B, OLMo~3~7B,
 Gemma~4~E4B) change systematically with depth, and an untrained checkpoint
 separates what training installs from what the architecture supplies
-\citep{fernando2026dynamics}. That is consistent in kind with depth-indexed
-dynamics, but it is a different measurement: it neither tests H1/H2 nor
+\citep{fernando2026dynamics}. That is a different measurement, which neither tests H1/H2 nor
 estimates a reconstruction gain. Second, \emph{within a family, depth is confounded
 with width, parameter count and training-set size} on the depth-scaling series
 (\cref{sec:evaluation:depth}), and two 12-layer models of other families gain as much as the
 24-layer one. Varying how many layers of one model the fit covers does not remove
 the confound either, because the pooled gap then scores different targets
-(\cref{sec:evaluation:depth}). At fixed targets the difference we measured on the primary model is mostly in the
-baseline's optimisation (\cref{app:protocol}). A clean
+(\cref{sec:evaluation:depth}). At fixed targets, covering 24 layers of the primary model instead of 12 adds $0.009$ to $0.014$, depending on the step size, in one fit (\cref{app:protocol}). A clean
 in-family resolution (Pythia 1b/1.4b/2.8b, one
 dictionary type, matched $N$, three seeds) is specified and costed as future
 work, along with the two missing families.
@@ -53,8 +51,8 @@ here describes token positions in general. The query position is also not closed
 short windows (median 9 content tokens) length-matched to the prompts. The
 attention/MLP split of \cref{sec:phase1:sublayer} is exact only for
 parallel-block architectures like Pythia. Correctness-based probe targets are
-degenerate by construction (the dataset is filtered to model-correct facts),
-which is why the probe targets answer identity.
+degenerate by construction (the dataset holds model-correct facts only),
+so the probe targets answer identity.
 
 \paragraph{Registration and H2.} The pre-registration is internal, and the repository's history confirms the
 freeze only from Phase~2 onward; for Phase~1 it rests on our own record
@@ -62,14 +60,14 @@ freeze only from Phase~2 onward; for Phase~1 it rests on our own record
 beyond. What the test rejects is the transfer of a kernel between depth
 bands: a single kernel fit to all depths keeps 74--96\% of each band's own score on the raw updates.
 Untrained networks fail the test as well, so its outcome says nothing about training, and H2's generative form over sources was not tested (\cref{sec:phase2:stationarity}).
-H1's registered statistic also has a single kernel for all depths, so it mixes how predictable an update is with how alike the layers are. The frozen protocol says so, as a caveat on reading one network's score. We noticed late that it also makes the score unfit for comparing networks or prompts, and give such comparisons with a kernel per depth as well (\cref{sec:phase1:template,app:kernels}).
+H1's registered statistic also has a single kernel for all depths, so it mixes how predictable an update is with how alike the layers are. The frozen protocol says so for the score of one network. We noticed late that the score is therefore unfit for comparing networks or prompts, and give such comparisons with a kernel per depth as well (\cref{sec:phase1:template,app:kernels}).
 
 \paragraph{The scores.} The headline protocol updates the test codes against the test $\Delta$ with
 frozen operators, so it measures reconstruction and is
 not out-of-sample forecasting; nor does it test the features, since swapping the latents' decoders within
-a layer costs at most 3.5\% of the score, and it hardly credits a state for a planted cross-layer signal (\cref{sec:evaluation:gate3}); it also stops 100 steps into a problem that
-takes thousands (\cref{sec:decomposition:opt,app:solver}); all arms are treated identically and
-\cref{app:operating} tabulates the operating points. Some hyperparameter
+a layer costs at most 4.5\% of the score, and it hardly credits a state for a planted cross-layer signal (\cref{sec:evaluation:gate3}); it also stops 100 steps into a problem that
+takes thousands (\cref{sec:decomposition:opt,app:solver}), with a step size that could differ between the arms. Two stated sizes leave the gains at equal rank about as they were for penalties up to 3, and decide the sign of some margins below $0.005$ and the order at $\lambda_{L1}{=}10$ (\cref{app:steps}). With solved test codes the SSM is ahead at equal size over TopK codes, by up to $0.018$; when the training codes are solved further as well, which we tried in one fit per arm, it is ahead over none of three dictionaries (\cref{sec:evaluation:gate3}).
+\Cref{tab:operating} lists the operating points. Some hyperparameter
 selection touched the test split: AR best-($k$, rank) is a max over
 symmetric real-vs-null evaluations (the contrast is the claim), and the CLT
 family's $\lambda_{\mathrm{reg}}$ was re-selected on a validation carve-out
@@ -82,10 +80,7 @@ on an easier subset; \cref{sec:phase1:ar} states the confound and
 contrast at a common $k{=}1$. The pre-registered headline number is left as first reported. The fitted state operator's spectral radius is
 \emph{not} a gauge-invariant quantity in a depth-indexed SSM
 (\cref{sec:evaluation:operator}); we report it as a property of the
-minimum-Frobenius representative the regulariser selects. The invariant state-path decay is measured in a
-fit with sources at every layer and is conditional on it: where sources are
-withheld, a refit state carries signal two to four layers from early in the
-stack and some of it to the last layer from mid-stack
+minimum-Frobenius representative the regulariser selects. The invariant state-path decay is conditional on sources at every layer: where they are withheld, a refit state carries signal further
 (\cref{sec:evaluation:operator}). It depends on the data, since it fades faster on scrambled layers, and on the protocol: on the primary model it is twice as long in the frozen-code fits. An untrained network has as long a path or a longer one.
 
 \paragraph{The transcoder.} The CLT comparison is the residual-write variant on
@@ -121,9 +116,7 @@ dictionaries per mechanism, for the heaviest latents only (\cref{sec:evaluation:
 reproduce across training seeds under either mechanism, and 88\% of alive
 L1 latents keep cosine $\ge 0.7$ with their initialisation
 (\cref{app:dictseeds}). Both are
-statements about this regime: they say nothing about whether SAEs trained
-at scale on streaming activations reproduce across seeds --- a question
-with its own literature \citep{paulo2026seeds,song2026consistency}.
+statements about this regime, and not about SAEs trained at scale.
 
 \paragraph{Interpretive.}
 H1's headline numbers are mostly structure that the prompts of a template share, which an untrained network has as

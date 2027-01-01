@@ -1,14 +1,13 @@
-\section{The decomposition: a first-order, fully depth-indexed SSM over sparse
-sources}
+\section{The decomposition: a depth-indexed SSM over sparse sources}
 \label{sec:decomposition}
 
 \subsection{Form}
 \label{sec:decomposition:form}
 
-Gate 2's decision matrix, applied to \cref{sec:phase2}, fixes the
+Gate 2's decision matrix, applied to \cref{sec:phase2}, fixed the
 architecture: pervasive (not smooth, not segmented) depth dependence rules out
-shared and interpolated kernels, and $\kstar\!\approx\!1$ makes the depth
-latent first-order. The generative model is a linear state-space model with
+shared and interpolated kernels, and the recorded $\kstar\!\approx\!1$ gave the model a state that depends on the state before it only. That $\kstar$ was too low (\cref{sec:phase2:kstar}), but the form does not
+stand or fall with it: a state of this kind collects what all earlier layers put into it, so it is not limited to one lag. The generative model is a linear state-space model with
 free per-layer operators:
 \begin{equation}
   z_{\ell+1} = A_\ell z_\ell + B_\ell u_\ell, \qquad
@@ -56,7 +55,7 @@ matched \textbf{L1} and \textbf{TopK} dictionaries on the same cached
 activations --- identical architecture (per-token standardisation, tied
 decoder bias, unit-norm decoder columns), differing \emph{only} in the
 sparsity mechanism (L1 coefficient 0.5 giving $L_0 \approx 36$, matched to
-TopK $k{=}32$). Both are fit on all 1{,}555 prompts, the test prompts among them. A variant of the L1
+TopK $k{=}32$). Both are fit on all 1{,}555 prompts, the test prompts among them, and in every layer from the same random start. The L1 dictionaries hardly leave it: 53\% of a layer's alive latents have a namesake (a latent of the same index) at cosine $\ge 0.7$ in the next layer's dictionary, and 27\% five layers on (TopK: 15\% and 5\%), so the dictionaries of different layers are no separate draws. A variant of the L1
 dictionary that is fit on the training prompts only gives the same results (\cref{tab:gaps,app:alignment}).
 
 These trained dictionaries sit in an unusual regime, which bounds what they

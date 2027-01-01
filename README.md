@@ -104,26 +104,26 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md), [ninth memo](runs/v11-prompt-checks/memo.md), [tenth memo](runs/v11-group-checks/memo.md), [eleventh memo](runs/v11-kernel-checks/memo.md), [twelfth memo](runs/v11-step-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md), [ninth memo](runs/v11-prompt-checks/memo.md), [tenth memo](runs/v11-group-checks/memo.md), [eleventh memo](runs/v11-kernel-checks/memo.md), [twelfth memo](runs/v11-step-checks/memo.md), [thirteenth memo](runs/v11-order-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
-poor transfer between relation classes shows a kernel per class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
-SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
-unchanged. [paper/CHANGES.md](paper/CHANGES.md) lists every change; the dated record is the v1.1 section of
+poor transfer between relation classes shows a kernel per class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, that one earlier update is enough to predict the next (k\*≈1, read from kernels whose rank cut cost the more the more lags they had, an error of ours), and that refit stability follows the
+SAE's sparsity mechanism. The recorded numbers of the pre-registered H1 and H2 analyses are
+unchanged, and corrected ones stand beside those that two errors of ours touch (the intercept of the low-rank ridge, and k\*). [paper/CHANGES.md](paper/CHANGES.md) lists every change; the dated record is the v1.1 section of
 [progress.md](progress.md).
 
 Four headline findings (pre-registered gates, frozen in an internal registration before data
 collection):
 
 1. **Updates are predictable across depth, mostly for an undemanding reason.** H1 holds far above
-   its scrambled null, but untrained networks clear that as well, and for the registered change of context the protocol had set no number. On the primary model 92% of the score survives when every layer's update is
+   its scrambled null, but untrained networks clear that as well, and for the registered change of context the protocol had set no number. On the primary model 83% of the score survives when every layer's update is
    taken from a different prompt of the same template (75% if every layer has its own kernel; the registered test uses one for all), and
-   its untrained copies keep as much (100%, or 75% and 77%). What varies within a template looks much stronger in trained networks than in untrained
-   ones with one kernel for all layers (0.38 against 0.14 and 0.13), but that says how alike the layers are as much as how predictable. With a kernel per layer it is
+   its untrained copies keep as much (92% and 93%, or 75% and 77%). What varies within a template looks much stronger in trained networks than in untrained
+   ones with one kernel for all layers (0.42 against 0.17 and 0.16), but that says how alike the layers are as much as how predictable. With a kernel per layer it is
    0.70 against 0.55 and 0.53, and as a share of all variance untrained networks have about as much as trained ones or more. No part of H1 is called learned.
 2. **No depth band's kernel fits another.** H2 (depth-stationary kernel) **fails**. One kernel
-   pooled over all depths still keeps 74% to 96% of each band's own fit on raw updates (61% to 73% of a kernel per layer with one lag). Untrained networks fail the same
-   test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. On raw updates one
-   lag suffices (k\*≈1); the extra lags that help within templates stand in for the layer's input.
+   fitted to all depths still keeps 88% to 96% of each band's own score on raw updates. Untrained networks fail the same
+   test, and data with one planted kernel pass it, so the failure is the default for separately drawn layers. The first earlier
+   update gives most of the score and further ones add to it (+0.05 on raw updates, +0.08 within templates), but on four of seven trained networks a regression on the layer's own input does as well as any number of them, and on the other three it is 0.02 to 0.03 behind.
 3. **Neither cross-layer model shows which layers matter to which.** Measured directly, by exchanging what one
    layer wrote at the last token between two prompts and running a later layer again, earlier writes do matter, and how much is mostly a matter of how much the two layers write. The variance of what the earlier layer writes, over that of
    what the later one writes, can be read off the stored updates and has a rank correlation of 0.98 to 0.99 with these direct effects on four trained models (on untrained ones it is a poor guide). A transcoder's contributions reach 0.79 to 0.95,
@@ -156,7 +156,7 @@ Gate 1 PASS (H1 holds above the scrambled
 null and was read as surviving the change of context — but T4: untrained networks reach most of the persistence-stripped AR-on-Δ level, and
 which network has more of it depends on the estimator and the scale, so v1.0's "architectural" on the primary model and "about half learned" on GPT-2-small are both withdrawn; v1.1 shows most of the structure is shared by templates); Gate 2: H2 **fails**
 (kernels do not transfer between depth bands) → Branch B
-first-order state-space model, k\*≈1; Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after
+state-space model with operators of its own at every depth (its state depends on the one before only, a choice that rested on the recorded k\*≈1, which v1.1 found to be too low); Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after
 the v1.1 correction; at equal sparsity with solved codes level over the public dictionary and behind over the L1 one; the stability clause —
 write directions of the heaviest features across SSM refits over one fixed dictionary — fails over
 the TopK source and passes over an L1 source); Phase 4: causal existence proof = **null**
@@ -170,8 +170,8 @@ projection matches it, see the paper's §6.7 and App. "Four post-hoc checks"). T
 
 The **on-box research programme is fully closed** (2026-07-05): the two optional extras
 landed — **R8** (attn/mlp Δ split: both writes, which carry no shared ±v term, reproduce H1 and H2
-non-stationarity; the MLP write is first-order while the smaller attention write carries
-the deep Granger reach, on raw updates only: v1.1 withdraws the split within templates) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
+non-stationarity; v1.1 withdraws the reading that the MLP write is first-order while the smaller attention write carries
+the deep Granger reach) and **Programme C** (full-depth Qwen: +0.043 over the 12-layer SAE prefix, +0.072 over all 24
 layers, but over different targets, so v1.1 no longer reads it as a depth effect). All 19
 paper figures (fig16 = the R7 state-probe panel) reproduce from the tracked run tables
 via `scripts/make_paper_figures.py`, verified end-to-end by `scripts/reproduce.sh`.

@@ -87,10 +87,10 @@ $+0.0039$, $-0.0076$ and $-0.0031$ in three fits on three splits. Most of the po
 every L1 dictionary and in all three fits on Pythia-160m, whatever the step, and over the TopK dictionary the sign depends on it. After three times as many outer iterations the margin is within $0.002$ of
 zero. None in the SSM's favour reaches a tenth of its gain at equal rank.
 
-That is so after 100 steps. Solve the held-out codes instead, with the operators as they are, and the SSM leads at equal size over both kinds of TopK codes: by $+0.002$ to $+0.014$ in five fits over the MLSAE dictionary, though not reliably on the object- and template-disjoint splits, and by $+0.018$ of its $+0.026$ at equal rank over the trained one. Over the L1 dictionaries it stays behind. But these operators were trained on codes far from solved. When the training codes are solved further too, no lead is left over any of the three dictionaries: $-0.004$ over the MLSAE, $-0.006$ over the L1 and $+0.0006$ \CI{$-0.0005$}{$+0.0016$} over the trained TopK one (one fit per arm, \cref{app:solver}).
+That is so after 100 steps. Solve the held-out codes instead, with the operators as they are, and the SSM leads at equal size over both kinds of TopK codes: by $+0.002$ to $+0.014$ in five fits over the MLSAE dictionary, though not reliably on the object- and template-disjoint splits, and by $+0.018$ of its $+0.026$ at equal rank over the trained one. Over the L1 dictionaries it stays behind. At equal penalty, however, the per-layer decoder uses 7--22\% more latents. Trained again at a higher penalty and read at the SSM's sparsity, it is behind over all three dictionaries, by $0.027$ (MLSAE), $0.036$ (L1) and $0.023$ (TopK). But all these operators were trained on codes far from solved. When the training codes are solved further too, the SSM's margin at equal sparsity is $-0.003$ over the MLSAE, $-0.002$ to $-0.003$ over the L1 and $+0.004$ to $+0.010$ over the trained TopK dictionary (one fit per arm and penalty, all intervals clear of zero; \cref{app:solver}). The sign depends on the dictionary and on how far the codes are solved, so we claim no lead for either model at equal size.
 
 \paragraph{Across models, and without training.} The equal-rank gain rises along the Pythia line of 6, 12 and 24 layers (\cref{tab:gaps}). But GPT-2-small and the Qwen2 prefix gain as much with
-12 layers as Pythia does with 24, so depth does not set it. Against a per-layer decoder of the same size no mean over three splits is above zero after 100 steps on any model, whatever their size. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains more than the
+12 layers as Pythia does with 24, so depth does not set it. Against a per-layer decoder of the same size no mean over three splits is above zero after 100 steps on any model, whatever the size of the steps. Training does not set it either. Each over its own L1 dictionary, a randomly initialised \pythia{} gains more than the
 trained one, and an untrained GPT-2-small three times as much. The size of the gain is thus no evidence of something learned. \Cref{sec:evaluation:depth} has the series, its confounds and the other penalties.
 
 \paragraph{At equal sparsity.} With solved codes and equal penalty the SSM uses $1.7$ and $1.5$ times as many active latents as the per-layer decoder of its rank. At that decoder's own sparsity the
@@ -278,7 +278,7 @@ deviations~6 and~9). The comparison has three axes (\cref{fig:clt}):
 The CLT beats the per-layer decoder of the same rank on every model, the SSM on all but
 Pythia-70m, where the two are level (\cref{sec:evaluation:depth}). On the primary model, with $\lambda_{\mathrm{reg}}$ chosen on validation, the SSM gains
 $+0.024$ \CI{$+0.020$}{$+0.029$} and the CLT
-$+0.059$ \CI{$+0.050$}{$+0.069$}, so a first-order state recovers
+$+0.059$ \CI{$+0.050$}{$+0.069$}, so a small recurrent state recovers
 41\% of what a free decoder for every layer pair gains, at a fifth of
 the parameters (4.0M against 19.5M). With the best penalty of the grid it is 44\%, with the learning rate taken to zero 37\%, and with only 300
 training prompts 50\%. The share is 53\% on Pythia-160m, 52\% on GPT-2-small and
@@ -508,7 +508,7 @@ of the same prefix codes by $+0.099$ \CI{$+0.039$}{$+0.167$} (MLSAE) and
 $+0.119$ \CI{$+0.056$}{$+0.192$} (L1), answers resampled (\cref{fig:probe}). With
 whole-trajectory codes the lead is $+0.120$ and $+0.170$, so part of
 that was look-ahead. So was the state's jump at $\ell{=}17$, the
-depth where $\kstar$ is $2$ (\cref{fig:kstar}) and
+depth whose update is hardest to predict (\cref{fig:kstar}) and where
 frozen-source reconstruction dips (\cref{fig:prefix}, right): with
 whole-trajectory codes the MLSAE state reads $0.61$, $0.77$ and $0.83$ at $\ell = 16, 17, 18$, one layer
 ahead of the raw stream, and with depth-causal codes $0.56$, $0.59$ and
@@ -565,5 +565,5 @@ $0.30$ and $0.26$ for PCA and $0.33$ and $0.34$ for the projection. In both read
 \subsection{What the fitted state does}
 \label{sec:evaluation:state}
 
-\Cref{app:ssm} looks inside the fitted model. No claim above rests on reading its operators. Three things are worth knowing. What an earlier layer's codes contribute through the state fades with distance: in the re-inference fits it roughly halves with every layer, and in the frozen-code fits of \cref{sec:evaluation:routes} it falls by about a third. The state path is the same in every gauge, and it needs the data, since it fades faster in re-inference fits to scrambled layers. It is not a sign of learning: on an untrained network the path reaches further than on the trained one in the re-inference fits, and about as far in the frozen-code fits. The spectral radius of the operators, which is what one would look at first, depends on the gauge and shows nothing by itself.
+\Cref{app:ssm} looks inside the fitted model. No claim above rests on reading its operators. Three things are worth knowing. What an earlier layer's codes contribute through the state fades with distance: in the re-inference fits it roughly halves with every layer, and in the frozen-code fits of \cref{sec:evaluation:routes} it falls by about a third on the primary model and by 43--54\% on the other three. The state path is the same in every gauge, and it needs the data, since it fades faster in re-inference fits to scrambled layers. It is not a sign of learning: on an untrained network the path reaches further than on the trained one in the re-inference fits, and about as far in the frozen-code fits. The spectral radius of the operators, which is what one would look at first, depends on the gauge and shows nothing by itself.
 And sources are needed at every layer: with sources withheld, a refit state carries the earlier ones two to four layers from early in the stack, and in part to the last layer from the middle.

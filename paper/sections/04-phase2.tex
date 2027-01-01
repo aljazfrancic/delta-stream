@@ -19,62 +19,51 @@ Every comparison rejects stationarity (\cref{fig:h2}):
 (0.74 / 0.58 / 0.67) but \textbf{every} off-diagonal is \textbf{negative}
 (e.g.\ early$\to$middle $-1.00$, late$\to$middle $-1.89$): a kernel from one
 band predicts another band's updates \emph{worse than that band's own mean}.
-This holds at every truncation rank from 32 to 256; the statistic that carries
-the claim is the \emph{least} negative off-diagonal, which is still $-0.15$ at
-rank 32 (rank truncation shrinks every cell toward zero, so low rank is the
-hard case). Nor is it a matter of scale: refitting one least-squares gain at
+This holds at every rank from 32 to 256, where the least negative cell is still $-0.15$ (rank 32), and without a cut: the bands' own scores are then $0.91$, $0.86$ and $0.82$, and every foreign kernel scores between $-0.70$ and $-2.46$. Nor is it a matter of scale: refitting one least-squares gain at
 every target depth brings each off-diagonal cell to zero and no higher (at
-most 0.5\% of the target band's own $\Rsq$; post hoc, \cref{app:protocol}). \emph{Relative Frobenius distance}
+most 0.7\% of the target band's own $\Rsq$, with the cut or without; post hoc, \cref{app:protocol}). \emph{Relative Frobenius distance}
 $\|W_a - W_b\|_F / \tfrac12(\|W_a\|_F + \|W_b\|_F)$ between band kernels is
 1.39--1.42, straddling the value $\sqrt 2$ that two orthogonal equal-norm
-kernels would take (the metric's ceiling is 2, at $W_a = -W_b$);
+kernels would take;
 \emph{principal angles} between the kernels' rank-256 output subspaces
-average 57--62$^\circ$, which is the chance level and not a sign of shared
-structure: two random 256-dimensional subspaces of $\mathbb{R}^{1024}$ average
-${\approx}63^\circ$, not 90$^\circ$ (their mean squared cosine is
-$r/D = 1/4$), so one pair sits at chance and the closest six degrees inside it; and a \emph{bootstrap} within bands puts the between-band
-distance (1.39--1.42) far outside sampling spread: a kernel refit to
+average 57--62$^\circ$, close to the ${\approx}63^\circ$ of two random 256-dimensional subspaces of $\mathbb{R}^{1024}$; and a \emph{bootstrap} within bands puts the between-band
+distance far outside sampling spread: a kernel refit to
 a resample of its \emph{own} band's examples lies 0.53, 0.58 and 0.67 from the
-original fit at the 95th percentile (early, middle, late). Our criterion was that two bands are separated if their
-distance exceeds the sum of their two values, and all three pairs meet it. Whether the kernel changes gradually or at a boundary this test cannot show: all three distances sit at the value that
-unrelated kernels take. We claim neither.
+original fit at the 95th percentile (early, middle, late; $0.55$, $0.48$ and $0.47$ without the cut). Our criterion was that two bands are separated if their
+distance exceeds the sum of their two values, and all three pairs meet it either way. Whether the kernel changes gradually or at a boundary this test cannot show, since all three distances sit at the value that
+unrelated kernels take.
 
 What these comparisons reject is the \emph{transfer} of a kernel from one
-part of the stack to another. That is narrower than ``a shared kernel fits
-badly'', so we measured the second as well (post hoc; \cref{app:confounds}). One AR(5) kernel
-fit to all nineteen scorable depths at once keeps 77\%, 74\% and 96\% of the held-out $\Rsq$
-that the early, middle and late bands' own kernels reach on their bands
-($0.57 / 0.43 / 0.64$ against $0.74 / 0.58 / 0.67$ at rank 256), and 89\%, 88\% and 96\% at full rank. Of what a kernel for every depth reaches it keeps 87\%, 82\% and 87\%, and with one lag 62\%, 61\% and 73\% (\cref{app:kernels}). So one kernel for all depths is worse than one per band or per depth, and far from useless on raw updates. The two results do not conflict: a kernel is pinned down only on the
-inputs it was fit to, and one fit on all bands has seen them all. Much of what the pooled kernel keeps is common to a template.
-With template means removed it keeps 19\% and 16\% of the early and middle
-bands' own $\Rsq$, and 99\% of the late band's, and every cross-band cell stays negative ($-0.09$ to $-1.04$). H2's failure is
+part of the stack to another. Whether a shared kernel fits
+badly is another question (post hoc; \cref{app:confounds}). One AR(5) kernel
+fit to all nineteen scorable depths at once keeps 89\%, 88\% and 96\% of the held-out $\Rsq$
+that the early, middle and late bands' own kernels reach on their bands. Of what a kernel for every depth reaches it keeps 87\%, 82\% and 87\%, and with one lag 62\%, 61\% and 73\% (\cref{app:kernels}). So one kernel for all depths is worse than one per band or per depth, and far from useless on raw updates. Much of what it keeps is common to a template.
+With template means removed it keeps 31\% and 42\% of the early and middle
+bands' own $\Rsq$, and 96\% of the late band's, and every cross-band cell stays negative ($-0.12$ to $-0.74$). H2's failure is
 therefore not a template effect. For following individual examples through depth, one kernel does not serve the first
 two thirds of the stack.
 
 \paragraph{Untrained networks fail the test as well.} We then ran the test where the answer is known (post hoc, \cref{app:attribution}). Where H2 is true by construction, with every update from depth 5 on generated by one AR(5) kernel plus another prompt's residual, every off-diagonal cell is
 positive: $+0.11$ to $+0.73$ on \pythia{} data and $+0.53$ to $+1.00$ on GPT-2-small data. So the test finds a shared kernel when there is one. Untrained networks
-do not have one either. On two random initialisations of \pythia{} and one of GPT-2-small every off-diagonal is negative ($-0.47$ to $-0.84$; \cref{fig:h2}, middle).
+do not have one either. On two random initialisations of \pythia{} and one of GPT-2-small every off-diagonal is negative ($-0.47$ to $-0.84$, and to $-1.18$ without the cut; \cref{fig:h2}, middle).
 Their layers are independent random draws, and nothing makes one resemble the next. \textbf{The failure of H2 is therefore the default for a stack of separate
 layers, and not a finding about training or about how a network computes recall.} The lowest cells of the trained networks are lower ($-1.89$ and $-2.83$), and we claim no more than that.
 
-Three caveats travel with this result. The cap makes it a short-horizon
-test, and stationarity at longer lags is untested --- the protocol deferred
-it to a recheck on the fitted generative model that it defines only for the
-shared-kernel branch, so after the routing below that recheck did not run.
+Three caveats travel with this result. Stationarity at more than five lags is untested: the protocol deferred
+it to a recheck that it defines only for the
+shared-kernel branch.
 AR-on-$\Delta$ stationarity is a proxy for H2's generative (MA) form. The
 protocol took its failure as decisive for that form too, but that step needs sources with the same statistics at every depth, which per-layer dictionaries give
-no reason to assume. With such dictionaries $W_k$ would even
-have to map unrelated features in the same way at every depth. We did not test the generative form. Where this paper says that H2 fails, it means the autoregressive form. And the share of the predictability that lies along the
+no reason to assume. Where this paper says that H2 fails, it means the autoregressive form. And the share of the predictability along the
 persistent directions (\cref{sec:phase1:pressure}) is not removed here; the
-attention and MLP writes, which carry no $\pm\vl$ term
-(\cref{sec:phase1:sublayer}), fail the same test in every off-diagonal cell
-($-0.44$ to $-3.09$).
+attention and MLP writes, which carry no $\pm\vl$ term, fail the same test in every off-diagonal cell
+($-0.58$ to $-2.26$ without the cut).
 
 \begin{figure}[t]
   \centering
   \includesvg[width=\linewidth]{fig04_h2_cross_band}
   \caption{H2 stationarity test: held-out $\Rsq$ of band-shared
-  AR(5) kernels evaluated within and across depth bands. \emph{Left}: \pythia{}. Every off-diagonal is negative, so a kernel from one depth band is worse than
+  AR(5) kernels (rank 256, as registered) evaluated within and across depth bands. \emph{Left}: \pythia{}. Every off-diagonal is negative, so a kernel from one depth band is worse than
   the target band's mean. \emph{Middle}: the same network with random weights fails in the same way. \emph{Right}: updates generated by one kernel at every depth pass.
   A kernel fit to all bands at once does much better than the off-diagonals suggest
   (\cref{sec:phase2:stationarity}).}
@@ -91,56 +80,32 @@ features (previous paragraph). The parsimony claim originally attached to H2 is 
 survives is a reconstruction comparison at stated parameter budgets
 (\cref{sec:evaluation:clt}).
 
-\subsection{Effective order: \texorpdfstring{$\kstar \approx 1$}{k* approx 1}
-on factual recall}
+\subsection{How many earlier updates help}
 \label{sec:phase2:kstar}
 
-Per-depth AR($k$) sweeps --- one fit per target depth, so no depth-subset
-confound (\cref{sec:phase1:ar}) --- define the effective depth $\kstar$ as the
-smallest $k$ within 95\% of the best held-out $\Rsq$ in the sweep. (The plan said the $\Rsq$ at the largest $k$.
-Held-out curves fall past their peak, so that reference is lower and can only give a smaller $\kstar$; \cref{app:prereg},
-deviation~3.) On the factual store
-$\boldsymbol{\kstar \approx 1}$ at every depth (median 1; the single
-exception, $\kstar{=}2$ at $\ell{=}17$, coincides with the answer-promotion
-write discussed in \cref{sec:evaluation:probe}): one preceding update captures
-essentially all held-out predictable variance (per-depth best $\Rsq$
-0.83--0.94 away from $\ell{=}17$, where it falls to 0.69), lags $\ge 2$ add a
-median $+0.018$ (maximum $+0.050$, at $\ell{=}17$), and the scrambled null
-collapses the whole curve to 0 (\cref{fig:kstar}). This per-depth measurement,
-not the pooled sweep of \cref{sec:phase1:ar}, is what licenses the contrast
-with the Granger reach of 20 (\cref{fig:h1-granger}):
-\textbf{long-range depth structure is statistically real but
-reconstruction-negligible}. $\kstar$ inherits the lag-1 shared-term caveat, but
-it is also exactly the model-order information Phase 3 needs, and the fitted
-model's state path attenuates fast as well (\cref{sec:evaluation:operator}). Stratifying by relation class leaves
-$\kstar=1$ in every class and every depth band (class-invariant order); on
-generic text the per-depth median is $\kstar=2$ (pooled band-level fits give
-1/3/1, and lags $\ge 2$ add a median $+0.039$) --- stated
-explicitly since it differs from the factual 1, with per-depth generic fits
-being visibly noisier.
+The protocol's next question is on how many earlier updates an update depends. We fit one AR($k$) for every target depth, so that every $k$ is scored on the same depth, and call the smallest $k$
+within 95\% of the best held-out $\Rsq$ the \emph{effective order} $\kstar$ (deviation~3 in \cref{app:prereg}).
 
-\textbf{This holds for the raw updates only.} The first lag also tells the kernel which template it is looking at,
-and that is most of the score (\cref{sec:phase1:template}). With template means removed (post hoc), $\kstar$ is 3 at
-fourteen of the 23 depths and 5 at $\ell{=}17$, and at most 2 at the other eight. The first lag then holds a median of 82\% of
-the best $\Rsq$, and further lags add $0.09$ (maximum $0.17$).
+\paragraph{The recorded order is too low, by an error of ours.} On record is $\kstar = 1$ at 22 of the 23 depths of \pythia{} and $2$ at $\ell{=}17$, and $1$ in every relation class and for every band of every model. We had concluded that
+longer lags are statistically real and make no difference to the reconstruction. But these kernels were cut to rank 256 by their singular values (\cref{sec:phase1:ar}). A kernel for one lag, which has 256 input components, loses nothing by that,
+and a kernel for $k$ lags keeps 256 of its $256k$ directions. So a whole fit was compared with cut ones. The recorded values stay in \cref{fig:kstar,tab:crossmodel}, and Gate~2 does not rest on them. The rest of this section uses kernels without a cut, with the penalty chosen on training prompts.
+It is post hoc. The rules for reading it were committed before the runs, but after a review had shown us much of the result on \pythia{} (\cref{app:order}, with the numbers for every network).
 
-The protocol had also asked whether $\Dl$ is better predicted from the preceding updates than from $\vl$. It is not. On the raw updates a ridge on $\vl$ is ahead of the best lag fit at every one of the 23 depths ($0.92$ against $0.88$ on average, read from recorded runs without a rule), although the number of lags was picked by test score.
+\paragraph{On raw updates the first lag gives most of the score, and further lags add to it.} On \pythia{} one lag reaches a median of $96\%$ of the best $\Rsq$ of a depth. With the number of lags chosen on training prompts the share of variance explained
+over all depths rises by $0.047$ \CI{$0.041$}{$0.054$}. $\kstar$ is $1$ at 17 of the 22 depths that have a choice, $2$ at four, and $3$ at $\ell{=}17$ (\cref{fig:kstar}). The gain is above zero on all seven trained networks, from $0.013$ on Pythia-160m to $0.104$ on GPT-2-large, and on untrained copies it is $0.085$ to $0.126$.
+We had set two conditions for calling one lag enough, $\kstar = 1$ at $90\%$ of the depths and a gain of at most $0.02$. Only Pythia-70m meets them.
 
-The order $\kstar$ is a statement about regressions on earlier updates, not about the order of the dynamics. A block reads the state $\vl$, and one update shows only part of it. Regress on $\vl$ itself, still within
-templates, and it reaches at least 95\% of the best lag fit's $\Rsq$ at 18 of 19 depths on \pythia{} and at 6 of 7 on GPT-2-small (depths $\ell \ge 5$; post hoc, \cref{app:attribution}). Pooled, one lag gives $0.767$, three
-lags $0.802$, the state $0.803$, and the state with five lags $0.819$ (GPT-2-small: $0.755$, $0.774$, $0.774$, $0.785$). The extra lags mostly stand in for the state.
+\paragraph{With template means removed,} $\kstar$ is $2$ or $3$ at every depth of \pythia{} that has a choice, and further lags add $0.078$ \CI{$0.069$}{$0.090$}. The median $\kstar$ is $2$ on GPT-2-small and Pythia-70m, $3$ on GPT-2-medium and Qwen2 and $1$ on Pythia-160m, and the gains are $0.055$, $0.057$, $0.082$, $0.103$ and $0.002$, the last not separated from zero (GPT-2-large was not fitted this way).
+
+\paragraph{The layer's input does as well as any number of lags on four of seven trained networks.} The protocol had also asked whether $\Dl$ is better predicted from the preceding updates than from $\vl$. With all inputs for both, a ridge on $\vl$ and the best number of lags differ by $0.004$ on \pythia{} and by less than $0.01$ on GPT-2-small and Pythia-160m, and the ridge is ahead by $0.006$ on Pythia-70m. On GPT-2-medium, Qwen2 and GPT-2-large the updates are ahead, by $0.018$, $0.022$ and $0.029$. With template means removed the ridge is ahead or at most $0.014$ behind on all but Qwen2 ($0.025$). Five lags added to $\vl$ bring $0.015$ there on \pythia{} and $0.011$ on GPT-2-small (\cref{app:attribution}). A block computes its update from the states that enter it, and these are the embedding plus the earlier updates, so further lags can help without any layer reaching back. \textbf{$\kstar$ describes regressions on earlier updates, and not the order of the dynamics}, and we draw no contrast between it and the Granger reach of 20 (\cref{fig:h1-granger}).
+
+\paragraph{Classes and generic text.} In each of the three relation classes the median $\kstar$ on raw updates is $1$, and further lags add between $0.019$ and $0.039$. On generic text the median is $3$, and further lags add $0.05$ to the average score of a depth, but only $0.008$ to the pooled one, in which a few depths hold nearly all the variance.
 
 \begin{figure}[t]
   \centering
   \includesvg[width=\linewidth]{fig05_kstar_vs_depth}
-  \caption{Per-depth effective order $\kstar$ on \pythia{} (bars), with the
-  per-depth lag-1 $\Rsq$ (purple line, right axis) and the Granger reach (20)
-  for contrast. The
-  one $\kstar{=}2$ depth, $\ell{=}17$, is the answer-promotion write: with
-  codes held fixed the SSM's per-layer reconstruction $\Rsq$ dips there
-  (\cref{fig:prefix}, right panel; with re-inferred codes it does not),
-  and answer identity becomes readable from the stream one layer later, once
-  the write has landed (\cref{sec:evaluation:probe}).}
+  \caption{Regressions on earlier updates with one fit per depth on \pythia{}, no kernel cut. \emph{A}: held-out $\Rsq$ with one lag and with the best number of lags, on raw updates and with template means removed.
+  \emph{B}: the smallest number of lags within 5\% of the best score. The squares are the recorded values for raw updates, from kernels cut to rank 256, which are too low (\cref{sec:phase2:kstar}).}
   \label{fig:kstar}
 \end{figure}
 
@@ -150,32 +115,28 @@ lags $0.802$, the state $0.803$, and the state with five lags $0.819$ (GPT-2-sma
 \paragraph{Token position.}
 We collected trajectories at four positions of the 1{,}523 prompts whose subject has more than one token (first subject token,
 last subject token, a mid-prompt non-subject token, final prompt token) and
-fit AR($\kstar{=}1$) at each. Every kernel is scored with intercepts refit at the position where it is scored, so an intercept carried over, which will matter in the next paragraph, plays no part here. Within-position held-out $\Rsq$ is
+fit AR(1) at each, with intercepts refit at the position where a kernel is scored. Within-position held-out $\Rsq$ is
 positive at every position (0.28--0.55), while \textbf{eleven of the twelve
 cross-position transfers are negative} (mean $-0.36$, worst $-1.18$; the lone exception,
 last-subject-token $\to$ mid-prompt, reaches $+0.024$, i.e.\ it recovers
-$5\%$ of that position's own $\Rsq$). The kernels separate as the depth
-bands do: relative Frobenius distances of 1.25--1.46, straddling the $\sqrt2$ of
-orthogonality, and mean principal angles of 57--60$^\circ$, three to six degrees
-inside the chance level of
-\cref{sec:phase2:stationarity}.
+$5\%$ of that position's own $\Rsq$). The kernels are as far apart as those of the depth
+bands (relative distances of 1.25--1.46, mean principal angles of 57--60$^\circ$).
 
 Three controls qualify this (post hoc, \cref{app:alignment}). With template means removed at every position, eight of the twelve transfers stay negative, and the other four, all among the last three positions, keep 13--24\% of the position's own $\Rsq$. With a kernel per depth the counts are the same, and no transfer keeps more than 15\%, or 21\% within templates. On an untrained copy the failure is milder: with one kernel for all depths six of the nine transfers that can be scored are negative and the others keep at most 23\%, and with a kernel per depth two of twelve are negative and the others keep up to 48\%. The Phase-1/2 characterisation is therefore scoped to
 \emph{context-aggregated factual recall at the query position}; Phase 3 fits
 there, and every claim in this paper inherits that scope.
 
 \paragraph{Relation class.}
-The mirror-image test across the three relation classes (run with the fitted
-SSM of \cref{sec:decomposition}; reported here because it completes the
-scope picture) looks the same at first: within-class held-out $\Rsq$ is $+0.862$ on average and every
+The same test across the three relation classes, run with the fitted
+SSM of \cref{sec:decomposition}, looks the same at first: within-class held-out $\Rsq$ is $+0.862$ on average and every
 cross-class transfer negative or at most weakly positive (mean $-0.161$,
 largest cell $+0.12$; \cref{fig:crossclass}, left). That looks like \emph{circuit-specific kernels}, and \textbf{most of it is not.} The SSM carries an intercept for every layer, the mean update of the class it was fit on, and that intercept accounts for most of the failure. Refit it alone on the target
 class, leaving all operators as they are, and the cross-class mean is $+0.392$, 45\% of the within-class value (\cref{fig:crossclass}, right). Nor is what transfers about features: with the latents' decoders shuffled it is $+0.387$.
 
 A post-hoc check on the AR(1) kernel separates class from template (\cref{app:confounds}). It is scored on half of a class's
-templates, with intercepts refit there. Fit on prompts from the class at large, one kernel for all depths reaches $0.46$; on the same number of prompts from the
-class's \emph{other} templates, $0.18$; from another class, $-0.36$. With a kernel per depth the numbers are $0.78$, $0.49$ and $-0.16$ (\cref{app:kernels}). With either estimator a kernel does not carry over to another class, and
-it loses part of its score inside its own class when the templates change, nearly all of it for \emph{language} ($-0.14$ and $0.12$ are left). Our rule for a kernel per class asked that half of the score survive that change. A kernel per depth meets it and a single one does not, so we say only that kernels depend on the
+templates, with intercepts refit there. Fit on prompts from the class at large, one kernel for all depths reaches $0.55$; on the same number of prompts from the
+class's \emph{other} templates, $0.23$; from another class, $-0.41$. With a kernel per depth the numbers are $0.78$, $0.49$ and $-0.16$ (\cref{app:kernels}). With either estimator a kernel does not carry over to another class, and
+it loses part of its score inside its own class when the templates change, nearly all of it for \emph{language} ($-0.15$ and $0.12$ are left). Our rule for a kernel per class asked that half of the score survive that change. A kernel per depth meets it and a single one does not, so we say only that kernels depend on the
 prompts they were fit on.
 
 \begin{figure}[t]
@@ -195,68 +156,47 @@ fit) was replicated on five further models; Pythia-70m additionally serves as
 the optimiser-debug lane and a depth point in
 \cref{sec:evaluation:depth}. \Cref{tab:crossmodel} shows the same pattern
 on every model tested: AR-on-$\Delta$ predictability far above
-its null with full Granger significance, every cross-band $\Rsq$ negative,
-and $\kstar = 1$ at every band of every model, all on raw updates.
+its null with full Granger significance, and every cross-band $\Rsq$ negative,
+all on raw updates. The recorded $\kstar$ is 1 at every band of every model, which the rank cut decides. Without it the median over depths is 1 on three models and 2 on three (\cref{sec:phase2:kstar}).
 
 \begin{table}[t]
   \centering
   \footnotesize
-  \caption{Cross-model replication of H1/H2. AR $\Rsq$ is pooled held-out
-  real$-$null at the sweep's best lag order $k^{\mathrm{sel}}$, which is
-  reported alongside because a pooled AR($k$) fit scores only depths
-  $\ell \ge k$ (\cref{sec:phase1:ar}): the levels are comparable \emph{within}
-  a row against its null, not \emph{across} rows with different
-  $k^{\mathrm{sel}}$. What replicates is the sign pattern, not the level.
-  Granger counts are Bonferroni-significant cells (real vs
-  scrambled null) out of all feasible (depth, lag) cells --- $\sum_j (L - j)$
-  over the lag grid: $\{1,2,3,5,10,15,20\}$ for $L \ge 24$ (112 cells at
-  $L{=}24$, 196 at $L{=}36$); the 12-layer models use the capped grid
-  $\{1,2,3,5,8,10\}$ --- lags 15 and 20 are infeasible at $L{=}12$, and lag 8
-  is added to keep a six-point grid --- giving
-  43 cells (\cref{app:stats}). The cross-band column reports the sign pattern
-  of the H2 transfer test. Datasets are per-model confidence-filtered
-  CounterFact (sizes 767--2{,}540). The persistent/complement split of
-  \cref{sec:phase1:pressure} was run on two of these models
-  (\pythia{}, GPT-2-small), not all six; these AR levels are raw.}
+  \caption{Cross-model replication of H1/H2, on raw updates. AR $\Rsq$ is pooled held-out
+  real$-$null. ``Registered'' is the best of the sweep, with kernels cut to rank 128 or less, at the number of lags in brackets. A pooled AR($k$) fit scores only depths
+  $\ell \ge k$ (\cref{sec:phase1:ar}), so these levels compare \emph{within}
+  a row, against the null, and not \emph{across} rows. ``One lag'' is AR(1) on all depths without the cut (its null is below zero). $\kstar$: as registered, for each band, from kernels cut to rank 256; and without the cut, the median over depths of one fit per depth (\cref{sec:phase2:kstar}).
+  Granger: Bonferroni-significant cells on real data and under the
+  scrambled null, out of all feasible ones (\cref{app:stats}). The cross-band column is the sign pattern
+  of the H2 test. Datasets are per-model confidence-filtered
+  CounterFact (767--2{,}540 prompts).}
   \label{tab:crossmodel}
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{llccccc}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llcccccc}
     \toprule
-    Model & $L$ & AR $\Rsq$ (real$-$null) & $k^{\mathrm{sel}}$ &
-    Granger real / null & cross-band $\Rsq$ & $\kstar$ \\
+    & & \multicolumn{2}{c}{AR $\Rsq$} & & & \multicolumn{2}{c}{$\kstar$} \\
+    \cmidrule(lr){3-4} \cmidrule(l){7-8}
+    Model & $L$ & registered & one lag &
+    Granger real / null & cross-band $\Rsq$ & registered & uncut \\
     \midrule
-    GPT-2-small           & 12 & 0.625 & 1  & 43/43 \;/\; 0 & all $<0$ & 1 \\
-    Pythia-160m-deduped   & 12 & 0.894 & 10 & 43/43 \;/\; 0 & all $<0$ & 1 \\
-    GPT-2-medium          & 24 & 0.513 & 20 & 112/112 \;/\; 0 & all $<0$ & 1 \\
-    Qwen2-0.5B            & 24 & 0.462 & 1  & 112/112 \;/\; 0 & all $<0$ & 1 \\
-    \pythia{} (primary)   & 24 & 0.650 & 20 & 112/112 \;/\; 0 & all $<0$ & 1 \\
-    GPT-2-large           & 36 & 0.311 & 1  & 196/196 \;/\; 0 & all $<0$ & 1 \\
+    GPT-2-small           & 12 & 0.625 (1)  & 0.716 & 43/43 \;/\; 0 & all $<0$ & 1 & 1 \\
+    Pythia-160m           & 12 & 0.894 (10) & 0.816 & 43/43 \;/\; 0 & all $<0$ & 1 & 1 \\
+    GPT-2-medium          & 24 & 0.513 (20) & 0.508 & 112/112 \;/\; 0 & all $<0$ & 1 & 2 \\
+    Qwen2-0.5B            & 24 & 0.462 (1)  & 0.522 & 112/112 \;/\; 0 & all $<0$ & 1 & 2 \\
+    \pythia{}             & 24 & 0.650 (20) & 0.598 & 112/112 \;/\; 0 & all $<0$ & 1 & 1 \\
+    GPT-2-large           & 36 & 0.311 (1)  & 0.367 & 196/196 \;/\; 0 & all $<0$ & 1 & 2 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-One anomaly is recorded rather than hidden: on GPT-2-small the cheap
-\emph{low-rank} ridge diagnostic scores only 0.146 layer-averaged despite a
-full-rank 0.91 and AR 0.625 --- GPT-2's $v\!\to\!\Delta$ map is far less
-low-rank than Pythia's. It does not affect any H1/H2 verdict.
-
 \subsection{Generality beyond factual recall}
 \label{sec:phase2:generic}
 
-Re-running the identical pipelines, on the primary model, on 1{,}555 generic
-Pile windows ---
-length-matched to the factual prompt multiset (content lengths 4--24 tokens,
-median 9; one window per distinct document; this narrow-window construction is
-a stated scope condition) --- replicates the \emph{entire} characterisation:
-H1's binary claim holds (null $\approx 0$, Granger 112/112 vs 0/112,
-lag$\ge$2 89/89), H2 fails as well (every cross-band $\Rsq$
-negative, worst $-144$, though by the bootstrap criterion of \cref{sec:phase2:stationarity} only the middle and late bands are separated, because kernels refit to resamples differ more on this text), and the
-effective order is low ($\kstar$ median 2). The raw generic AR level (0.935)
-is \emph{higher} than factual (0.650), and \cref{sec:phase1:pressure} is the
-reason that must not be read as ``more computation'': T5 shows the generic
-level is $\approx 0.94$ persistent $+\;{\approx}0$ complement, and at a common
-lag order the persistence-stripped generic structure is much \emph{weaker} than the factual one, 0.07 against 0.44 with one kernel for all depths and 0.19 against 0.83 with one per depth. So it is on the untrained copy ($0.06$ against $0.50$, and $0.38$ against $0.79$; \cref{tab:commondepth}). Generic windows share no template, and most of the
-factual level is what templates share (\cref{sec:phase1:template}), which fits the difference. So what generalises is H1's
-binary claim --- there is cross-layer structure above the null in the updates of generic text too --- and emphatically not its
-magnitude, which on generic text is almost entirely drift along persistent
-directions.
+We ran the same pipelines on the primary model over 1{,}555 windows of generic Pile text, one per document, length-matched to the factual prompts (4--24 tokens, median 9). H1's binary claim holds there (null $\approx 0$, Granger 112/112 vs 0/112,
+lag$\ge$2 89/89). H2 fails as well: every cross-band $\Rsq$ is
+negative, with and without the cut, though by the bootstrap criterion of \cref{sec:phase2:stationarity} only the middle and late bands are separated, because kernels refit to resamples differ more on this text. Further lags help, and more of them: without the cut the median $\kstar$ is $3$, against $1$ on factual prompts.
+
+The raw level of AR(1), $0.88$ with one kernel for all depths and $0.95$ with one per depth, is \emph{higher} than on factual prompts ($0.60$ and $0.87$).
+That must not be read as ``more computation'', because almost all of it lies along the persistent directions (\cref{sec:phase1:pressure}). With these removed the score is much \emph{lower} than on factual prompts, $0.07$ against $0.52$ with one kernel for all depths and $0.19$ against $0.83$ with one per depth. So it is on the untrained copy ($0.07$ against $0.54$, and $0.38$ against $0.79$; \cref{tab:commondepth}). Generic windows share no template, and most of the
+factual level is what templates share (\cref{sec:phase1:template}), which fits the difference. So what generalises is the binary claim, and not its
+magnitude.

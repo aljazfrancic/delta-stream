@@ -60,13 +60,13 @@ about that regime.
 H1 clears its scrambled null on the primary model and on five more (\cref{sec:phase1}). On the primary model it was also read as surviving the registered change of context, for which the protocol had set no number. Untrained networks clear the scrambled null as well, so clearing it says that this is a stack of residual blocks, and nothing about what it learned. Most of
 the score is common to
 the prompts of a template: replace every depth of an example by a different prompt of the same template, and
-the registered AR(1), with one kernel for all depths, keeps 92\% of its $\Rsq$ on the primary model and 54--93\% over five trained ones. With a kernel for every depth it keeps 75\% and 54--89\%.
-What is left within templates looks much stronger in trained networks than in untrained ones ($0.38$ against $0.14$ and $0.13$ on the primary model), but that is with one kernel for all depths, and such a score also says how alike the layers are. With a kernel per depth it is $0.70$ against $0.55$ and $0.53$, and as a share of all variance untrained networks have about as much as trained ones or more. We call no part of H1 learned.
+a regression on the update before, with one kernel for all depths, keeps 83\% of its $\Rsq$ on the primary model and 53--92\% over five trained ones. With a kernel for every depth it keeps 75\% and 54--89\%.
+What is left within templates looks much stronger in trained networks than in untrained ones ($0.42$ against $0.17$ and $0.16$ on the primary model), but that is with one kernel for all depths, and such a score also says how alike the layers are. With a kernel per depth it is $0.70$ against $0.55$ and $0.53$, and as a share of all variance untrained networks have about as much as trained ones or more. We call no part of H1 learned.
 
 H2 fails in the form we could test (\cref{sec:phase2}): a kernel fit on one third of the depth axis predicts another third's updates \emph{worse
-than that band's own mean}, at every rank, and still does when what templates share is
+than that band's own mean}, at every rank and without a cut, and still does when what templates share is
 removed. Untrained networks fail in the same way, and data with one planted kernel pass, so the test works, and failing it is what a stack of separately drawn layers does by default. The pre-registered consequence
-was a first-order, fully depth-indexed state-space model (SSM).
+was a state-space model (SSM) with operators of its own at every depth.
 
 That SSM, fit over per-layer SAE codes, reconstructs held-out updates better than a per-layer decoder
 of the same rank, by $+0.046$ \CI{$+0.041$}{$+0.053$} $\Rsq$ at the operating point (\cref{sec:evaluation:gate3}). But its state brings 32 output dimensions of its
@@ -105,7 +105,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
     \toprule
     Score & It suggests that & Control & What is left \\
     \midrule
-    Updates are predictable from earlier ones, $\Rsq = 0.65$ (H1, \cref{sec:phase1}) & updates carry information forward & other prompts of the same template at every depth; untrained networks; a kernel for every depth & 92\% is kept without following any prompt, or 75\% with a kernel per depth; no clear sign that the rest is learned \\
+    Updates are predictable from the one before, $\Rsq = 0.60$ with one kernel for all depths, $0.87$ with one per depth (H1, \cref{sec:phase1}) & updates carry information forward & other prompts of the same template at every depth; untrained networks & 83\% and 75\% are kept without following any prompt; no clear sign that the rest is learned \\
     \addlinespace
     One kernel does not serve all depths (H2, \cref{sec:phase2}) & layers learn to do different things & untrained networks; data with one planted kernel & what separately drawn layers do by default \\
     \addlinespace
@@ -128,7 +128,7 @@ better decomposition tool, or as evidence that layers propagate through a small 
   \item A comparison of four such scores with direct effects measured in four trained networks. For writes at the query token, the ratio of two variances, of what the earlier and of what the later layer writes, follows the effects more closely than any of the scores, and beyond it and the distance between the layers we detect no agreement of any score on the primary model (\cref{sec:evaluation:routes}).
   \item A pre-registered, gate-structured characterisation of residual-update
     dynamics on six models from three families. H1 holds above its scrambled null and H2 fails, and untrained networks give both outcomes too (\cref{sec:phase1,sec:phase2}).
-  \item Two accounts of a gain in reconstruction. With codes refit to the updates, the gain of a first-order, depth-indexed SSM over a per-layer decoder of its rank is what a second set of
+  \item Two accounts of a gain in reconstruction. With codes refit to the updates, the gain of a depth-indexed SSM over a per-layer decoder of its rank is what a second set of
     output dimensions is worth. Of a transcoder's gain on frozen codes, 71\% is width on the primary model, and much of the rest goes to a second dictionary of the same layer (\cref{sec:evaluation:gate3,sec:evaluation:clt}).
   \item A warning about downstream fits. When the SSM of the primary model is
     refit from a different initialisation over a TopK dictionary, the write directions of its heaviest features are not reproduced; over a matched L1 dictionary they are. The contrast is confined to the heaviest latents (\cref{sec:evaluation:stability}).

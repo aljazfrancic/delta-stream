@@ -94,7 +94,7 @@ enumerate them:
     state-path analysis; the state probe; the source-prefix sweep beyond its
     registered embedding-only point; the paired bootstrap intervals; and the
     dictionary-level seed check of \cref{app:dictseeds}; the four checks
-    of \cref{app:checks} and the five of \cref{app:protocol}; the refits of
+    of \cref{app:checks} and the five of \cref{app:protocol}; the rescoring with a stated step size (\cref{app:steps}); the refits of
     \cref{app:bias} with what was read off them again; and the checks of \cref{app:confounds,app:attribution,app:reference,app:alignment}, with the direct effects of \cref{sec:evaluation:routes} and their comparison with the sizes of the updates.
   \item \emph{Two self-corrections}, made after the draft was written and
     reported in the open because both had propagated into headline sentences.
@@ -259,7 +259,7 @@ Other units share data too.
     jackknife with a $t$ quantile gives the two decoders and the ratio of sizes the same verdicts against distance there, at the first reference. Where it changes another comparison, \cref{tab:maps} marks the cell.
 \end{itemize}
 
-\paragraph{Rules, tuning and seeds.} The checks of \cref{app:dictseeds,app:checks,app:protocol,app:bias,app:confounds,app:attribution,app:reference,app:alignment} had decision rules that were committed before their runs, and \cref{tab:checks,tab:protocol,tab:confounds,tab:attribution,tab:reference,tab:alignment,tab:later} (and \cref{app:kernels}) list the rules with their outcomes, including those that came out ``partial''. Some of the numbers reported with them had no rule, or had been seen before it was set; the memos in the repository mark each. The post-hoc analyses of version~1.0 had no rules (\cref{app:prereg}). Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. A ``seed'' with no further qualification
+\paragraph{Rules, tuning and seeds.} The checks of \cref{app:dictseeds,app:checks,app:protocol,app:bias,app:confounds,app:attribution,app:reference,app:alignment} had decision rules that were committed before their runs, and \cref{tab:checks,tab:protocol,tab:confounds,tab:attribution,tab:reference,tab:alignment,tab:later} (and \cref{app:steps,app:kernels}) list the rules with their outcomes, including those that came out ``partial''. Some of the numbers reported with them had no rule, or had been seen before it was set; the memos in the repository mark each. The post-hoc analyses of version~1.0 had no rules (\cref{app:prereg}). Some penalties were chosen on the test split: in the CLT family, wherever a number is called the best of its grid. \Cref{sec:evaluation:clt} repeats the comparisons that could turn on this with penalties chosen on held-out training prompts. A ``seed'' with no further qualification
 is the seed of an SSM fit over a fixed dictionary; a dictionary's training seed is always named as such. For the reconstruction gaps that seed sets the
 train/test split \emph{and} the initial weights. The stability statistic of \cref{sec:evaluation:stability} holds the split fixed.
 
@@ -1115,7 +1115,7 @@ We did not train the TopK dictionary again, nor the L1 dictionaries where they s
 \label{app:alignment}
 
 Two conclusions of \cref{app:reference} did not follow from its numbers. ``No score agrees with the direct effects as well as distance does'' came from comparing the codes of layer $j$ with the write of block $j$. The codes describe the state before that block writes, and the Pythia models have no codes at layer 0, so every pair with source 0 scored zero by construction.
-And ``how much a second dictionary recovers depends on the model'' came from two models with one pair of dictionaries each. The checks AA repair this. The checks of this appendix and of those before it came out of fifteen reviews of our own, in which we read each draft as a sceptical referee would: AA answers the eighth, and BB to HH the seven after it.
+And ``how much a second dictionary recovers depends on the model'' came from two models with one pair of dictionaries each. The checks AA repair this. The checks of this appendix and of those before it came out of sixteen reviews of our own, in which we read each draft as a sceptical referee would: AA answers the eighth, BB to HH the seven after it, and the step sizes of \cref{app:steps} the sixteenth.
 
 All are post hoc. Design, statistics, thresholds and consequences were committed before the runs they apply to, to \nolinkurl{runs/v11-alignment-checks/memo.md} and to the memos named below. They were \emph{not blind}: some cells had been computed before each rule was set, and the memos list which. A row needs all of its cells, and anything else is the row that says so. ``No rule'' marks numbers that only describe.
 

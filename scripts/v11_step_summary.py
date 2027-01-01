@@ -428,8 +428,9 @@ def main(argv: list[str] | None = None) -> int:
            "levels": levels[["fit", "arm", "codes", "lipschitz", "steps", "r2", "l0_of_alive"]
                             ].to_dict("records"),
            "active_outside_alive": int(top["active_outside_alive"].sum()),
-           "uncertified": top.query("codes == 'solved' and rel_duality_gap > 1e-3")[
-               ["fit", "arm", "rel_duality_gap"]].to_dict("records"),
+           "uncertified": [{k: r[k] for k in ("fit", "arm", "rel_duality_gap")}
+                           for r in top[top["codes"] == "solved"].to_dict("records")
+                           if not r["rel_duality_gap"] <= 1e-3],
            "missing": sorted(set(missing))}
     run.save_json("tables/summary.json", out)
     pd.DataFrame([{"check": k, "claim": x["claim"], "row": x["row"],

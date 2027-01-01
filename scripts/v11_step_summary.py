@@ -395,8 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         cc["gate"] = max(abs(j[t][a][b] - old[t][a][b]) for t in (
             "matrix", "matrix_bias_refit", "matrix_bias_refit_shuffled") for a in j["classes"]
             for b in j["classes"])
-        for c, rule in zip(RULES, j["by_step"], strict=False):
-            cc[c] = j["by_step"][rule]
+        for rule, x in j["by_step"].items():  # the common step is stored under its number
+            cc["exact" if rule == "exact" else "common"] = x
 
     def transfer(c: str):
         x = {t: v.crossclass_verdict(cc[c][t]) for t in ("matrix", "refit", "shuffled")}

@@ -104,7 +104,7 @@ A post-hoc **v1.1** revision is in preparation. It does two things that change r
 reconstruction gap between the state-space model, the per-layer baseline and the transcoder. All of
 them were refit (the appendix on the per-layer bias sets old and new values side by side).
 **It adds controls that v1.0 lacked**, with criteria committed before the runs
-([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md), [ninth memo](runs/v11-prompt-checks/memo.md), [tenth memo](runs/v11-group-checks/memo.md), [eleventh memo](runs/v11-kernel-checks/memo.md)), and several v1.0 readings do not survive them: that the
+([first memo](runs/v11-confound-checks/memo.md), [second memo](runs/v11-attribution-checks/memo.md), [third memo](runs/v11-reference-checks/memo.md), [fourth memo](runs/v11-alignment-checks/memo.md), [fifth memo](runs/v11-margins-checks/memo.md), [sixth memo](runs/v11-size-checks/memo.md), [seventh memo](runs/v11-scope-checks/memo.md), [eighth memo](runs/v11-length-checks/memo.md), [ninth memo](runs/v11-prompt-checks/memo.md), [tenth memo](runs/v11-group-checks/memo.md), [eleventh memo](runs/v11-kernel-checks/memo.md), [twelfth memo](runs/v11-step-checks/memo.md)), and several v1.0 readings do not survive them: that the
 gain at equal rank shows a cross-layer state, that the reconstruction score depends on the SAE's features, that
 poor transfer between relation classes shows a kernel per class, that Null 2 shows a dependence on the subject and relation, that attention carries the long memory and the MLP none, and that refit stability follows the
 SAE's sparsity mechanism. The numbers of the pre-registered H1 and H2 analyses are
@@ -115,7 +115,7 @@ Four headline findings (pre-registered gates, frozen in an internal registration
 collection):
 
 1. **Updates are predictable across depth, mostly for an undemanding reason.** H1 holds far above
-   both nulls, but untrained networks clear the scrambled one as well. On the primary model 92% of the score survives when every layer's update is
+   its scrambled null, but untrained networks clear that as well, and for the registered change of context the protocol had set no number. On the primary model 92% of the score survives when every layer's update is
    taken from a different prompt of the same template (75% if every layer has its own kernel; the registered test uses one for all), and
    its untrained copies keep as much (100%, or 75% and 77%). What varies within a template looks much stronger in trained networks than in untrained
    ones with one kernel for all layers (0.38 against 0.14 and 0.13), but that says how alike the layers are as much as how predictable. With a kernel per layer it is
@@ -152,8 +152,8 @@ collection):
 
 <details><summary>Full gate-by-gate record</summary>
 
-Gate 1 PASS (H1 holds, both
-nulls survive — but T4: untrained networks reach most of the persistence-stripped AR-on-Δ level, and
+Gate 1 PASS (H1 holds above the scrambled
+null and was read as surviving the change of context — but T4: untrained networks reach most of the persistence-stripped AR-on-Δ level, and
 which network has more of it depends on the estimator and the scale, so v1.0's "architectural" on the primary model and "about half learned" on GPT-2-small are both withdrawn; v1.1 shows most of the structure is shared by templates); Gate 2: H2 **fails**
 (kernels do not transfer between depth bands) → Branch B
 first-order state-space model, k\*≈1; Gate 3 **GO** (decided on v1.0's fits, +0.049 [+0.046, +0.052] at λ=1 on 410m; +0.046 after

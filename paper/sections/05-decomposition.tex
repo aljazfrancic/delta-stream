@@ -113,8 +113,8 @@ operating point in \cref{app:operating}:
   \item[Frozen-source protocol.] Decoders fit by Adam on the \emph{fixed}
     cached codes, no re-inference. Used for the CLT family
     (\cref{sec:evaluation:clt}), where it isolates the decoder
-    parameterisation; its absolute levels sit ${\sim}0.06$--$0.08$ below the
-    re-inference protocol for every method (\cref{tab:operating}).
+    parameterisation. Its levels are $0.05$ to $0.07$ below those of the re-inference protocol for the SSM and
+    for the per-layer decoders of rank 32 and 64 ($0.806$ against $0.876$, $0.780$ against $0.830$, $0.808$ against $0.872$). No CLT was scored with re-inferred codes.
 \end{description}
 
 \subsection{Pre-registered sanity checks}
@@ -125,7 +125,7 @@ All mandatory checks pass on the uncorrected primary fit, where they were run. T
 2.5\% of alive latents on the training fit, and held-out
 re-inference at the knee runs denser, at 4.2\% (5.2\% on the corrected
 fit, \cref{sec:evaluation:gate3}); source-SAE $L_0$s are quoted as
-per-token counts. The median $\Rsq$ of ten spot-checked prompts is $0.98$.
+per-token counts.
 Two more checks passed and say little, as descriptive numbers added after a review show. The 20 heaviest features have a mean relation-class purity of $0.83$, but 400 latents drawn at random from the corrected fit
 have $0.87$, and its 20 heaviest $0.81$. The 100 heaviest features agree between two halves of the prompts (Jaccard $0.89$), but so do those of the dictionary's codes with no SSM fitted ($0.87$). Both checks used the ranking that \cref{app:ssm:stability} corrects.
 The stability of per-feature write \emph{directions}

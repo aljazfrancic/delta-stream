@@ -124,7 +124,9 @@ and that is most of the score (\cref{sec:phase1:template}). With template means 
 fourteen of the 23 depths and 5 at $\ell{=}17$, and at most 2 at the other eight. The first lag then holds a median of 82\% of
 the best $\Rsq$, and further lags add $0.09$ (maximum $0.17$).
 
-That is a statement about regressions on earlier updates, not about the order of the dynamics. A block reads the state $\vl$, and one update shows only part of it. Regress on $\vl$ itself, still within
+The protocol had also asked whether $\Dl$ is better predicted from the preceding updates than from $\vl$. It is not. On the raw updates a ridge on $\vl$ is ahead of the best lag fit at every one of the 23 depths ($0.92$ against $0.88$ on average, read from recorded runs without a rule), although the number of lags was picked by test score.
+
+The order $\kstar$ is a statement about regressions on earlier updates, not about the order of the dynamics. A block reads the state $\vl$, and one update shows only part of it. Regress on $\vl$ itself, still within
 templates, and it reaches at least 95\% of the best lag fit's $\Rsq$ at 18 of 19 depths on \pythia{} and at 6 of 7 on GPT-2-small (depths $\ell \ge 5$; post hoc, \cref{app:attribution}). Pooled, one lag gives $0.767$, three
 lags $0.802$, the state $0.803$, and the state with five lags $0.819$ (GPT-2-small: $0.755$, $0.774$, $0.774$, $0.785$). The extra lags mostly stand in for the state.
 

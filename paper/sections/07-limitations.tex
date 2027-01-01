@@ -62,7 +62,7 @@ freeze only from Phase~2 onward; for Phase~1 it rests on our own record
 beyond. What the test rejects is the transfer of a kernel between depth
 bands: a single kernel fit to all depths keeps 74--96\% of each band's own score on the raw updates.
 Untrained networks fail the test as well, so its outcome says nothing about training, and H2's generative form over sources was not tested (\cref{sec:phase2:stationarity}).
-H1's registered statistic also has a single kernel for all depths, so it mixes how predictable an update is with how alike the layers are. We noticed late that this makes it unfit for comparing networks or prompts, and give such comparisons with a kernel per depth as well (\cref{sec:phase1:template,app:kernels}).
+H1's registered statistic also has a single kernel for all depths, so it mixes how predictable an update is with how alike the layers are. The frozen protocol says so, as a caveat on reading one network's score. We noticed late that it also makes the score unfit for comparing networks or prompts, and give such comparisons with a kernel per depth as well (\cref{sec:phase1:template,app:kernels}).
 
 \paragraph{The scores.} The headline protocol updates the test codes against the test $\Delta$ with
 frozen operators, so it measures reconstruction and is
@@ -86,7 +86,7 @@ minimum-Frobenius representative the regulariser selects. The invariant state-pa
 fit with sources at every layer and is conditional on it: where sources are
 withheld, a refit state carries signal two to four layers from early in the
 stack and some of it to the last layer from mid-stack
-(\cref{sec:evaluation:operator}). It fades faster on scrambled layers, so it depends on the data, and it reaches further in an untrained network.
+(\cref{sec:evaluation:operator}). It depends on the data, since it fades faster on scrambled layers, and on the protocol: on the primary model it is twice as long in the frozen-code fits. An untrained network has as long a path or a longer one.
 
 \paragraph{The transcoder.} The CLT comparison is the residual-write variant on
 frozen shared sources with per-pair rank $\le 64$; a natively-trained,
@@ -100,13 +100,12 @@ families compare at the SSM's own sizes is open. Several of those fits end on a 
 (\cref{app:bias}), and best-of-grid selection hides that only in part.
 The state probe compares linear images of the same codes, and the per-layer feedthrough's projection matches the
 state, so it does not show that the cross-layer state carries
-anything a per-layer summary lacks (\cref{sec:evaluation:probe}). We compared the SSM and a per-layer decoder of its size at one size per rank, 4M parameters on the primary model, and at one penalty.
+anything a per-layer summary lacks (\cref{sec:evaluation:probe}). Under the re-inference protocol the SSM met a per-layer decoder of its own size at one size only, 4M parameters on the primary model, and at one penalty.
 
 \paragraph{Fits, networks and dictionaries.} The $\pm$ on reconstruction gaps comes from three fits that change
 the split and the initialisation together (\cref{sec:evaluation}).
 Untrained-network controls use a single
-random initialisation each, except the primary model's AR levels, which a second
-one reproduces, and ``architectural'' means available without
+random initialisation each, except the primary model's autoregressive levels, its cross-band test and its direct effects, which have two, and ``architectural'' means available without
 training: trained-to-untrained ratios compare levels on two networks and are not
 decompositions of the trained one. Which network has the higher autoregressive level depends on the estimator, on whether the level is taken relative to the
 variance left after stripping or to the total, and on how layers are weighted (\cref{sec:phase1:pressure,sec:phase1:template}). Whether trained and untrained networks share a kernel up to a change of basis we do not know

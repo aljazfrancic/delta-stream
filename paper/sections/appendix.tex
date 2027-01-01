@@ -197,7 +197,7 @@ The re-inference protocol updates test codes against test $\Delta$ with frozen
 operators, for 100 proximal steps from the SAE codes (reconstruction at
 matched sparsity; identical for both arms of every gap; \cref{app:solver} for
 what more steps do). The frozen-source protocol fits decoders on fixed cached codes
-and isolates decoder parameterisation; its levels sit uniformly lower. Gaps
+and isolates decoder parameterisation; its levels are lower. Gaps
 are only ever computed within a protocol. $^{\ast}$The prefix sweep has its
 own fit recipe ($\lambda_{\mathrm{reg}} = 0.1$, 540 Adam steps, the bias as recorded,
 where the other frozen-source rows choose $\lambda_{\mathrm{reg}}$ on a grid and take about
@@ -1406,7 +1406,7 @@ scored, which on the untrained copy leaves out the last subject token. With one 
 
 \paragraph{A kernel for every depth (HH).}
 \label{app:kernels}
-H1 was registered with one kernel for all depths, and we had used its score to compare networks, prompts and positions. That was an error of interpretation. The score falls when the maps of the layers differ, however predictable each of them is, so it has to be low on a network whose layers were drawn independently. The registered tests and verdicts stay as they are, and every such comparison gets a second estimator: AR(1) with one kernel per depth on the same 256 input components, its penalty and then its rank (16 to 128, or full) chosen on 15\% of the training prompts. The rules were \emph{not blind}: a review had computed most point estimates of HH1 to HH4 and the rotation of HH10 on one split (\nolinkurl{runs/v11-kernel-checks/memo.md}). Nobody had seen the intervals or the other cells.
+H1 was registered with one kernel for all depths, and we had used its score to compare networks, prompts and positions. That was an error of interpretation. The score falls when the maps of the layers differ, however predictable each of them is, which the frozen protocol itself notes for a single network (Phase~1, Step~5). So it has to be low on a network whose layers were drawn independently. The registered tests and verdicts stay as they are, and every such comparison gets a second estimator: AR(1) with one kernel per depth on the same 256 input components, its penalty and then its rank (16 to 128, or full) chosen on 15\% of the training prompts. The rules were \emph{not blind}: a review had computed most point estimates of HH1 to HH4 and the rotation of HH10 on one split (\nolinkurl{runs/v11-kernel-checks/memo.md}). Nobody had seen the intervals or the other cells.
 
 Three measures stand side by side: $\Rsq$ relative to the variance of the part under study, the same explained variance as a share of all update variance, and the mean of the per-layer $\Rsq$. A difference is above or below zero if two 95\% intervals exclude it, one that resamples answers and one that resamples templates. It is level if both lie within $\pm0.05$, and open otherwise. A quantity counts as learned if the trained network is ahead in every cell, and none of the three in \cref{tab:kernels} does. The nearest is the score on all prompts with a kernel per depth, where only the three cells that take the 50 directions out and count shares of all variance go the other way. In cells of at least five prompts (not in the table) \pythia{} is ahead on the individual prompt by $0.10$ to $0.14$ with a kernel per depth, relative to the variance of the part and averaged over layers, and level as a share of all variance; GPT-2-small is behind or open.
 
@@ -1677,6 +1677,8 @@ scrambled layers of \cref{sec:evaluation:gate3}, where nothing links one layer t
 $0.71$ and $0.74$ (MLSAE, L1; $0.28$ and $0.76$ in the second MLSAE fit), all outside the band we had fixed for calling the decay a property of the fit ($0.35$--$0.60$ and $1.0$--$1.5$). \textbf{The reach of the state path needs the data.} It is not something the network learned to
 have more of: on an untrained network the path reaches further ($0.55$, $\tau = 1.60$). And it says how the fit
 spreads what it takes from earlier layers, not that this improves the reconstruction (\cref{sec:evaluation:gate3}).
+
+All of these are re-inference fits. In the frozen-code SSMs of \cref{sec:evaluation:routes} the path is longer (computed after a review, no rule). There we have the contributions themselves: the root of the share of a layer's update variance, within templates, that the codes of one earlier layer supply through the state. Over distances 1 to 5 it goes $1 \to 0.67 \to 0.40 \to 0.26 \to 0.18$ on \pythia{}, with $\tau = 2.3$ in each of three fits, and $1 \to 0.51 \to 0.32 \to 0.22 \to 0.15$ on the untrained network, with $\tau = 2.4$ to $2.5$ (the first over the MLSAE dictionary, the second over the network's own L1 one). On Pythia-160m $\tau$ is $1.3$ to $1.4$, on GPT-2-small $1.6$ to $1.8$, and on the Qwen2 prefix $1.8$. By the same measure the re-inference fits have $\tau = 1.1$ on the trained network and $1.6$ on the untrained one.
 
 The decay also depends on where the sources are. Every layer has its own, and they are codes of the
 cumulative state $\vl$, so this fit leaves the state little to carry. Withhold the sources and a refit state

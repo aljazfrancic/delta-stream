@@ -104,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
         arms.append(pd.read_csv(d / "tables/arms.csv"))
         with np.load(d / "tables/ss_by_layer.npz", allow_pickle=True) as z:
             layers |= {k: z[k] for k in z.files}
+    for fit in (f"{E}mlsae-s0", f"{E}l1-s0"):       # solved by their own runs (check E)
+        with np.load(ROOT / fit / "tables/ss_by_layer.npz", allow_pickle=True) as z:
+            layers |= {f"{fit}|{a}|solved": z[f"{a}__solved"] for a in (SSM, R32, R64)}
     arms = pd.concat(arms).drop_duplicates(["fit", "arm", "codes"]).set_index(
         ["fit", "arm", "codes"])
 

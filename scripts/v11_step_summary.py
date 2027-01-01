@@ -416,11 +416,15 @@ def main(argv: list[str] | None = None) -> int:
 
     def different(a: str, b: str) -> list[int]:
         both = [x for x in steps.values() if a in x and b in x]
-        return [sum(x[a] != x[b] for x in both), len(both)]
+        return [sum(x[a][1] != x[b][1] for x in both), len(both)]
+    ends = top.pivot_table(index=["fit", "arm"], columns="codes", values="lipschitz")
     out = {"comparisons": gaps, "claims": claims, "crossclass_gate": cc.get("gate"),
            "recorded_lipschitz_start_end": steps,
-           "fits_with_different_recorded_steps": {"equal size": different(SSM, R64),
-                                                  "equal rank": different(SSM, R32)},
+           "fits_ending_on_different_recorded_steps": {"equal size": different(SSM, R64),
+                                                       "equal rank": different(SSM, R32)},
+           # 1/L_max is the longest step that is safe for any codes; backtracking can pass it
+           "decoders_ending_on_a_step_longer_than_exact": [
+               int((ends["recorded"] < ends["exact"]).sum()), len(ends)],
            "levels": levels[["fit", "arm", "codes", "lipschitz", "steps", "r2", "l0_of_alive"]
                             ].to_dict("records"),
            "active_outside_alive": int(top["active_outside_alive"].sum()),

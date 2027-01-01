@@ -1,0 +1,24 @@
+check,claim,row,recorded,exact,common,solved
+II1,at lambda 1 the SSM is ahead of a per-layer decoder of its rank in every fit,holds under both,True,True,True,
+II2,at equal size no mean over three splits is above zero on any model,holds under both,True,True,True,
+II3,over the L1 dictionaries the per-layer decoder of the SSM's size is ahead,holds under both,True,True,True,
+II4,on Pythia-160m it is ahead in all three fits,holds under both,True,True,True,
+II5,over the TopK dictionary it is slightly behind,holds under common only,True,False,True,True
+II6,no equal-size margin reaches a third of the equal-rank gain,holds under both,True,True,True,
+II7,after 30 outer iterations the equal-size margin is within 0.002 of zero,holds under both,True,True,True,False
+II8,"on Pythia-410m the SSM is ahead at penalties 0.3, 1 and 3 (both dictionaries)",holds under both,True,True,True,
+II9,at penalty 10 it falls behind (both dictionaries),falls under both,True,False,False,
+II10,"at penalty 30, 100 steps give no usable codes (SSM below 0.5 held out)",holds under both,True,True,True,
+II11,the SSM's higher L0 is not what makes the gain (at least 80% of it is left against the per-layer sweep at the SSM's L0),holds under both,True,True,True,
+II12,with one output factor for state and feedthrough at most 20% of the gain is left (rule of check N1),holds under both,True,True,True,True
+II13,"planting a cross-layer signal moves the refit scores by at most 20% of what frozen codes credit (rule of check Z4, the four strong plantings)",holds under both,True,True,True,
+II14,the SSM's gain is smaller with the signal than without in three of four,holds under both,True,True,True,
+II15,"with nothing between the layers about half to all of the gain is left (row 'partial' of check N2, no share below the recorded 49%)",holds under common only,True,False,True,
+II16,"the gain stays below what 32 more principal components are worth, in all seven networks",holds under both,True,True,True,
+II17,the equal-rank gain grows with depth within Pythia (rule of check J3),holds under both,True,True,True,
+II18,"GPT-2-small and the Qwen2 prefix gain as much with 12 layers as Pythia with 24, and more than twice what Pythia gains with 12",holds under both,True,True,True,
+II19,"the untrained networks gain at least as much (rule of check J4, and at penalty 1)",holds under both,True,True,True,
+II20,on layers 0-11 the 24-layer fit gains more than the 12-layer one (check I),holds under both,True,True,True,
+II21,no decoder of Pythia-410m's codes reaches the ridge regression on the layer's input (0.921),holds under both,True,True,True,
+II22,after 100 steps a decoder whose latents are exchanged keeps at least 90% of its score (rule of check O),holds under both,True,True,True,
+II23,with the intercept refit the decomposition of one class keeps more than 20% on another (check Q1 stays withdrawn),holds under both,True,True,True,

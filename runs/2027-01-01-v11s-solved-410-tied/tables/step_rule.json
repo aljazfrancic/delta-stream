@@ -1,0 +1,31 @@
+{
+  "codes": [
+    "solved"
+  ],
+  "families": {
+    "l1": {
+      "common": 4096.0,
+      "exact": {
+        "2026-12-29-v11h-tied-l1-s0/ssm_r32_tied": 3400.9267822265624
+      },
+      "fits": [
+        "2026-12-29-v11h-tied-l1-s0"
+      ]
+    },
+    "mlsae": {
+      "common": 4096.0,
+      "exact": {
+        "2026-12-29-v11h-tied-mlsae-s0/ssm_r32_tied": 2998.1672314453126,
+        "2026-12-29-v11h-tied-mlsae-s1/ssm_r32_tied": 3108.3982031250002,
+        "2026-12-29-v11h-tied-mlsae-s2/ssm_r32_tied": 2994.96404296875
+      },
+      "fits": [
+        "2026-12-29-v11h-tied-mlsae-s0",
+        "2026-12-29-v11h-tied-mlsae-s1",
+        "2026-12-29-v11h-tied-mlsae-s2"
+      ]
+    }
+  },
+  "gate_tol": 0.0001,
+  "tol": 0.001
+}

@@ -40,10 +40,15 @@ from layer_dynamics.diagnostics.token_position import shared_position_basis
 from layer_dynamics.runlog import init_run
 from layer_dynamics.token_positions import POSITION_NAMES
 
+MODE = {"uncut": False}                 # set by --uncut
+
 
 def fits(x, rows, basis, rank) -> dict[str, vk.Kernels]:
-    """The recorded fit (one kernel, penalty by GCV, a fixed rank) and one kernel per layer."""
+    """The recorded fit (one kernel, penalty by GCV, a fixed rank) and one kernel per layer.
+    With ``--uncut`` (check JJ) only the first, and without its rank."""
     one = fit_ar_pooled(x[rows], x[rows[:2]], 1, ranks=(rank,), input_basis=basis)
+    if MODE["uncut"]:
+        return {"shared": vk.shared(one.coef, list(one.depths))}
     return {"shared": vk.shared(one.coef_at_rank(rank), list(one.depths)),
             "layer": vk.fit_kernels(x, rows, basis, vk.one_per_layer(x.shape[1]))}
 
@@ -118,7 +123,7 @@ def positions(args, run) -> dict:
         k = {p: fits(v, fit, basis, 256) for p, v in x.items()}
         out[name] = {e: {p: {q: dict(zip(("r2", "layers equal"),
                                          r2(k[p][e], x[q], fit, test, basis), strict=True))
-                             for q in x} for p in x} for e in ("shared", "layer")}
+                             for q in x} for p in x} for e in next(iter(k.values()))}
         for e, t in out[name].items():
             own = [t[p][p]["r2"] for p in t]
             other = [t[p][q]["r2"] for p in t for q in t if p != q]
@@ -173,7 +178,7 @@ def networks(args, run) -> dict:
                         pair[how] = {e: np.mean([g[e] for g in got], 0).tolist() for e in got[0]}
                     cell["pairs"][f"{s} -> {t}"] = pair
                     run.log(f"m={m} {name} {s} -> {t}: " + "; ".join(
-                        f"{h} {v['shared'][0]:.3f} / {v['layer'][0]:.3f}"
+                        f"{h} " + " / ".join(f"{r[0]:.3f}" for r in v.values())
                         for h, v in pair.items()))
             out[f"{m} removed, {name}"] = cell
     return out
@@ -189,7 +194,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--untrained", type=Path, nargs=2)
     parser.add_argument("--triples", type=Path, required=True)
     parser.add_argument("--halvings", type=int, default=5)
+    parser.add_argument("--uncut", action="store_true",
+                        help="Only the kernel for all layers, without its rank cut (check JJ).")
     args = parser.parse_args(argv)
+    MODE["uncut"] = args.uncut
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
     run.save_json(f"tables/{args.part}.json", globals()[args.part](args, run))
     return 0

@@ -30,6 +30,9 @@ from layer_dynamics.runlog import init_run
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_common_args(parser)
+    parser.add_argument("--intercept", choices=["carried", "refit"], default="carried",
+                        help="After the rank cut. 'carried' (the full map's) repeats the recorded "
+                             "Gate-1 tables and is an error (runs/v11-order-checks/memo.md).")
     args = parser.parse_args(argv)
 
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
@@ -53,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     for ell in range(n_layers):
         x_tr, x_te = rs[tr, ell], rs[te, ell]            # v_ℓ
         y_tr, y_te = dlt[tr, ell], dlt[te, ell]          # Δ_ℓ
-        res = fit_lowrank_ridge(x_tr, y_tr, x_te, y_te, ranks=ranks)
+        res = fit_lowrank_ridge(x_tr, y_tr, x_te, y_te, ranks=ranks,
+                                intercept=args.intercept)
 
         ref = np.broadcast_to(y_tr.mean(axis=0), y_te.shape)
         zero_r2 = pooled_r2(y_te, np.zeros_like(y_te), ref)

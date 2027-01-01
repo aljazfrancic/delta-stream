@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             per_layer = []
             for ell in range(x.shape[1]):
                 fit = fit_lowrank_ridge(rs[tr, ell], x[tr, ell], rs[te, ell], x[te, ell],
-                                        ranks=(32,))
+                                        ranks=(32,), intercept="carried")   # as recorded
                 ss = float(((x[te, ell] - x[tr, ell].mean(0)) ** 2).sum())
                 num, den = num + fit["full"] * ss, den + ss
                 per_layer.append({"layer": ell, "full": fit["full"], "r32": fit[32], "ss_tot": ss})

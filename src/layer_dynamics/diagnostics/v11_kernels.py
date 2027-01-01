@@ -15,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-import scipy.linalg
+
+from layer_dynamics.diagnostics.reduced_rank import RidgePath
 
 ALPHAS = np.logspace(-1.0, 8.0, 19)
 RANKS = (16, 32, 64, 128, None)         # None: the full kernel
@@ -41,81 +42,86 @@ def one_per_layer(n_layers: int, k: int = 1) -> list[list[int]]:
     return [[ell] for ell in range(k, n_layers)]
 
 
-def _design(x: np.ndarray, rows: np.ndarray, ell: int, k: int, basis: Basis) -> np.ndarray:
+def _design(x: np.ndarray, rows: np.ndarray, ell: int, k: int, basis: Basis,
+            source: np.ndarray | None = None) -> np.ndarray:
     """The ``k`` updates before layer ``ell``, on the input components if there is a basis."""
-    lags = [x[rows, ell - j] for j in range(1, k + 1)]
+    z = x if source is None else source
+    lags = [z[rows, ell - j] for j in range(1, k + 1)]
     if basis is not None:
         lags = [(a - basis[0]) @ basis[1].T for a in lags]
     return np.concatenate(lags, axis=1).astype(np.float64)
 
 
-def _centred(x: np.ndarray, rows: np.ndarray, ell: int, k: int, basis: Basis):
+def _centred(x: np.ndarray, rows: np.ndarray, ell: int, k: int, basis: Basis,
+             source: np.ndarray | None = None):
     """Design and target of layer ``ell`` on ``rows`` with their means: ``(p, y, p̄, ȳ)``."""
-    p = _design(x, rows, ell, k, basis)
+    p = _design(x, rows, ell, k, basis, source)
     y = x[rows, ell].astype(np.float64)
     pm, ym = p.mean(0), y.mean(0)
     return p - pm, y - ym, pm, ym
 
 
-def _svd(a: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Thin SVD; LAPACK's slower routine where the fast one does not converge."""
-    try:
-        return np.linalg.svd(a, full_matrices=False)
-    except np.linalg.LinAlgError:
-        return scipy.linalg.svd(a, full_matrices=False, lapack_driver="gesvd")
-
-
-def _truncate(coef: np.ndarray, rank: int | None) -> np.ndarray:
-    if rank is None or rank >= min(coef.shape):
-        return coef
-    u, s, vt = _svd(coef)
-    return (u[:, :rank] * s[:rank]) @ vt[:rank]
+def _moments(x: np.ndarray, rows: np.ndarray, block: list[int], k: int, basis: Basis,
+             source: np.ndarray | None) -> tuple[RidgePath, dict]:
+    """The ridge path of a block and the means ``{layer: (p̄, ȳ)}`` it was centred with."""
+    parts, means = [], {}
+    for ell in block:
+        p, y, pm, ym = _centred(x, rows, ell, k, basis, source)
+        means[ell] = (pm, ym)
+        parts.append((p, y))
+        if len(parts) * len(rows) >= p.shape[1]:        # enough rows: sum the moments instead
+            break
+    else:
+        return RidgePath.from_rows(*(np.concatenate(v) for v in zip(*parts, strict=True))), means
+    gram = sum(p.T @ p for p, _ in parts)
+    cross = sum(p.T @ y for p, y in parts)
+    for ell in block[len(parts):]:
+        p, y, pm, ym = _centred(x, rows, ell, k, basis, source)
+        gram, cross, means[ell] = gram + p.T @ p, cross + p.T @ y, (pm, ym)
+    return RidgePath.from_moments(gram, cross), means
 
 
 def fit_kernels(x: np.ndarray, rows: np.ndarray, basis: Basis, blocks: list[list[int]], *,
                 k: int = 1, alphas: np.ndarray = ALPHAS, ranks: tuple = RANKS,
-                val_frac: float = VAL_FRAC, seed: int = 0) -> Kernels:
+                val_frac: float = VAL_FRAC, seed: int = 0, cut: str = "coefficients",
+                source: np.ndarray | None = None) -> Kernels:
     """One ridge kernel per block of target layers, with an intercept per layer.
 
     ``blocks=[[1, 2, …]]`` is one kernel for all layers, ``one_per_layer(L)`` one for each. The
     penalty and then the rank are those with the smallest error on a random ``val_frac`` of
     ``rows``; the kernel is then fitted on all of ``rows``. No test row is passed in.
+
+    ``cut`` says where the rank is taken (:mod:`~layer_dynamics.diagnostics.reduced_rank`);
+    ``ranks=(None,)`` cuts nothing. The lags come from ``source`` if one is given: with the states
+    shifted by one layer there, lag 1 is the layer's own input. ``chosen`` also has the error on
+    the held-out training rows, which are the same for every ``k`` and ``source``.
     """
     order = np.random.default_rng(seed).permutation(len(rows))
     n_val = max(1, int(round(val_frac * len(rows))))
     val, fit = rows[order[:n_val]], rows[order[n_val:]]
     out = Kernels({}, [], k)
     for block in blocks:
-        def moments(use, block=block):
-            gram = cross = 0.0
-            means = {}
-            for ell in block:
-                p, y, pm, ym = _centred(x, use, ell, k, basis)
-                gram, cross, means[ell] = gram + p.T @ p, cross + p.T @ y, (pm, ym)
-            w, v = np.linalg.eigh(gram)
-            return np.maximum(w, 0.0), v, v.T @ cross, means
-
-        w, v, b, means = moments(fit)
+        path, means = _moments(x, fit, block, k, basis, source)
         held = []
         for ell in block:
             pm, ym = means[ell]
-            held.append((_design(x, val, ell, k, basis) - pm,
+            held.append((_design(x, val, ell, k, basis, source) - pm,
                          x[val, ell].astype(np.float64) - ym))
-
-        def error(coef, held=held):
-            return sum(float(((y - p @ coef) ** 2).sum()) for p, y in held)
-
-        errors = [error(v @ (b / (w + a)[:, None])) for a in alphas]
-        alpha = float(alphas[int(np.argmin(errors))])
-        full = v @ (b / (w + alpha)[:, None])
-        u, s, vt = _svd(full)
-        size = {r: len(s) if r is None else min(r, len(s)) for r in ranks}
-        errors = {r: error((u[:, :n] * s[:n]) @ vt[:n]) for r, n in size.items()}
-        rank = min(ranks, key=errors.get)
-        w, v, b, _ = moments(rows)
-        coef = _truncate(v @ (b / (w + alpha)[:, None]), rank)
+        turned = [(p @ path.v, y) for p, y in held]
+        errors = [sum(float(((y - (p / (path.w + a)) @ path.b) ** 2).sum()) for p, y in turned)
+                  for a in alphas]
+        best, error = int(np.argmin(errors)), min(errors)
+        alpha, rank = float(alphas[best]), None
+        if any(r is not None for r in ranks):
+            by_rank = {r: sum(float(((y - p @ c) ** 2).sum()) for p, y in held)
+                       for r, c in path.at_ranks(alpha, ranks, cut).items()}
+            rank = min(ranks, key=by_rank.get)
+            error = by_rank[rank]
+        path, _ = _moments(x, rows, block, k, basis, source)
+        coef = path.at_ranks(alpha, (rank,), cut)[rank]
         out.coef |= {ell: coef for ell in block}
-        out.chosen.append({"layers": list(block), "alpha": alpha, "rank": rank})
+        out.chosen.append({"layers": list(block), "alpha": alpha, "rank": rank,
+                           "held-out error": error})
     return out
 
 
@@ -125,8 +131,8 @@ def shared(coef: np.ndarray, layers: list[int], k: int = 1) -> Kernels:
 
 
 def layer_ss(kernels: Kernels, x: np.ndarray, fit_rows: np.ndarray, test_rows: np.ndarray,
-             basis: Basis, *, gain: bool = False, dirs: np.ndarray | None = None
-             ) -> tuple[np.ndarray, np.ndarray]:
+             basis: Basis, *, gain: bool = False, dirs: np.ndarray | None = None,
+             source: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """``(residual, total)`` sums of squares ``[test row, layer]``; intercepts from ``fit_rows``.
 
     ``gain`` also refits one scalar per layer on ``fit_rows``. ``dirs`` (``[m, D]``, orthonormal)
@@ -134,10 +140,10 @@ def layer_ss(kernels: Kernels, x: np.ndarray, fit_rows: np.ndarray, test_rows: n
     """
     res, tot = (np.zeros((len(test_rows), len(kernels.coef))) for _ in range(2))
     for i, ell in enumerate(kernels.layers):
-        p, y, pm, ym = _centred(x, fit_rows, ell, kernels.k, basis)
+        p, y, pm, ym = _centred(x, fit_rows, ell, kernels.k, basis, source)
         coef = kernels.coef[ell]
         t = x[test_rows, ell].astype(np.float64) - ym
-        pred = (_design(x, test_rows, ell, kernels.k, basis) - pm) @ coef
+        pred = (_design(x, test_rows, ell, kernels.k, basis, source) - pm) @ coef
         if gain:
             f = p @ coef
             pred = pred * float((f * y).sum() / max(float((f * f).sum()), 1e-30))

@@ -25,6 +25,10 @@ residuals of the two estimators. The file
 steps drawn independently per layer), the sweep of removed directions with its exact split, all
 inputs in place of 256 components, kernels per band, and further splits. CPU.
 Criteria: ``runs/v11-kernel-checks/memo.md``.
+
+``--uncut`` (check JJ, ``runs/v11-order-checks/memo.md``) fits only the one kernel for all layers,
+with the registered penalty but without the registered rank cut, and nothing that it does not
+touch. The sums then have no column ``layer``.
 """
 
 from __future__ import annotations
@@ -64,16 +68,24 @@ from layer_dynamics.runlog import init_run
 
 SWEEP = (0, 1, 5, 20, 50)
 Sums = dict[str, np.ndarray]
+MODE = {"uncut": False}                 # set by --uncut
+
+
+def one_kernel(reg, rank: int | None = None) -> vk.Kernels:
+    """The registered fit for all layers, cut to ``rank`` (its best on test if None) or uncut."""
+    coef = reg.coef if MODE["uncut"] else reg.coef_at_rank(rank or reg.best_rank)
+    return vk.shared(coef, list(reg.depths))
 
 
 def both(x: np.ndarray, fit: np.ndarray, test: np.ndarray, *, chosen: list | None = None) -> Sums:
     """``tot``, ``shared`` and ``layer``: total and the two residual sums ``[test, layer]``."""
     reg = fit_ar_pooled(x[fit], x[test], 1)
-    layers = list(reg.depths)
-    res, tot = vk.layer_ss(vk.shared(reg.coef_at_rank(reg.best_rank), layers), x, fit, test,
-                           reg.basis)
-    if abs(1 - res.sum() / tot.sum() - reg.best_r2) > 1e-4:
+    res, tot = vk.layer_ss(one_kernel(reg), x, fit, test, reg.basis)
+    want = reg.r2["full"] if MODE["uncut"] else reg.best_r2
+    if abs(1 - res.sum() / tot.sum() - want) > 1e-4:
         raise RuntimeError("sums of squares do not give the registered score")
+    if MODE["uncut"]:
+        return {"tot": tot, "shared": res}
     own = vk.fit_kernels(x, fit, reg.basis, vk.one_per_layer(x.shape[1]))
     if chosen is not None:
         chosen += own.chosen
@@ -128,22 +140,26 @@ def template_parts(x, tmpl, answer, tr, te, seed, chosen, *, draws=3, cell_draws
                                 for c in np.unique(cell[test])])
         out[f"cell{n} pairs"] = (first, average(pairs))
     # folds of templates that the kernel has not seen
-    basis, whole = fit_delta_pca(x[tr], 256), list(range(1, x.shape[1]))
-    shared = fit_ar_pooled(x[tr], x[te], 1, ranks=(128,), input_basis=basis)
-    seen = {"shared": vk.shared(shared.coef_at_rank(128), whole),
-            "layer": vk.fit_kernels(x, tr, basis, vk.one_per_layer(x.shape[1]))}
+    basis = fit_delta_pca(x[tr], 256)
+
+    def both_kinds(fit, test):
+        reg = fit_ar_pooled(x[fit], x[test], 1, ranks=(128,), input_basis=basis)
+        kinds = {"shared": one_kernel(reg, 128)}
+        if not MODE["uncut"]:
+            kinds["layer"] = vk.fit_kernels(x, fit, basis, vk.one_per_layer(x.shape[1]))
+        return kinds
+
+    seen = both_kinds(tr, te)
     parts: dict = {"seen templates": [], "new templates": []}
     rows = []
     for held in group_folds(tmpl, 5, seed):
         rest, ftr, fte = (tr[~np.isin(tmpl[tr], held)], tr[np.isin(tmpl[tr], held)],
                           te[np.isin(tmpl[te], held)])
-        without = fit_ar_pooled(x[rest], x[fte], 1, ranks=(128,), input_basis=basis)
-        new = {"shared": vk.shared(without.coef_at_rank(128), whole),
-               "layer": vk.fit_kernels(x, rest, basis, vk.one_per_layer(x.shape[1]))}
+        new = both_kinds(rest, fte)
         rows.append(fte)
         for name, kern in (("seen templates", seen), ("new templates", new)):
             s = {n: vk.layer_ss(k, x, ftr, fte, basis) for n, k in kern.items()}
-            parts[name].append({"tot": s["layer"][1], **{n: v[0] for n, v in s.items()}})
+            parts[name].append({"tot": s["shared"][1], **{n: v[0] for n, v in s.items()}})
     for name, p in parts.items():
         out[name] = (np.concatenate(rows), {k: np.concatenate([q[k] for q in p]) for k in p[0]})
     return out
@@ -153,8 +169,9 @@ def sweep(rs, raw, tr, te) -> dict:
     """The score after ``m`` state directions are removed, and the exact split of the raw score
     over those directions and the rest (T1 and T5), for both estimators."""
     reg = fit_ar_pooled(raw[tr], raw[te], 1)
-    kern = {"shared": vk.shared(reg.coef_at_rank(reg.best_rank), list(reg.depths)),
-            "layer": vk.fit_kernels(raw, tr, reg.basis, vk.one_per_layer(raw.shape[1]))}
+    kern = {"shared": one_kernel(reg)}
+    if not MODE["uncut"]:
+        kern["layer"] = vk.fit_kernels(raw, tr, reg.basis, vk.one_per_layer(raw.shape[1]))
     out: dict = {}
     for m in SWEEP:
         dirs = state_pca_basis(rs, m)[1]
@@ -183,7 +200,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--splits", type=int, nargs="*", default=[1, 2, 3, 4],
                         help="Further random splits for 'all' and 'within', scores only.")
     parser.add_argument("--basic", action="store_true", help="Only 'all' and the template parts.")
+    parser.add_argument("--uncut", action="store_true",
+                        help="Only the kernel for all layers, without its rank cut (check JJ).")
     args = parser.parse_args(argv)
+    MODE["uncut"] = args.uncut
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
 
     rs, _, _ = load_residual_stream(args.h5)
@@ -220,9 +240,9 @@ def main(argv: list[str] | None = None) -> int:
                               "layer": np.tile(np.arange(1, raw.shape[1]), len(rows))})
             frames.append(f.assign(**{k: v.ravel() for k, v in s.items()}))
             run.log(f"m={m} {name}: " + ", ".join(
-                f"{e} {cell[name][e]['of its own variance']:.3f}" for e in ("shared", "layer")))
+                f"{e} {cell[name][e]['of its own variance']:.3f}" for e in s if e != "tot"))
         cell["chosen"] = {k: dict(Counter(str(c[k]) for c in chosen)) for k in ("alpha", "rank")}
-        if not args.basic:
+        if not args.basic and not args.uncut:
             basis = None                                # all inputs, one kernel per layer
             for name, y, rows in [("all", x, (tr, te))] + ([] if tmpl is None else [
                     ("within", *within_rows(x, tmpl, tr, te))]):
@@ -239,7 +259,8 @@ def main(argv: list[str] | None = None) -> int:
             [scramble_per_depth(raw[tr], 1234), scramble_per_depth(raw[te], 2011)]),
             np.arange(len(tr)), np.arange(len(tr), n))),
             "independent steps": scores(both(random_walk_surrogate(raw, 7), tr, te))}
-        out["bands"] = bands(raw, tr, te)
+        if not args.uncut:
+            out["bands"] = bands(raw, tr, te)
         out["splits"] = {}
         for seed in args.splits:
             a, b = train_test_split_idx(n, test_frac=0.2, seed=seed)
@@ -250,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
                 row["within"] = scores(both(e, *rows), whole.sum(2))
             out["splits"][str(seed)] = row
             run.log(f"split {seed}: " + ", ".join(
-                f"{k} {v['layer']['of its own variance']:.3f}" for k, v in row.items()))
+                f"{k} {v['shared']['of its own variance']:.3f}" for k, v in row.items()))
     run.save_json("tables/layer_kernels.json", out)
     return 0
 

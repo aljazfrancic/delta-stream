@@ -11,6 +11,7 @@ import pytest
 
 from layer_dynamics.diagnostics import v11_kernels as vk
 from layer_dynamics.diagnostics.autoregress import fit_ar_pooled, fit_delta_pca
+from layer_dynamics.diagnostics.reduced_rank import svd
 
 
 def script(name: str):
@@ -144,5 +145,5 @@ def test_svd_falls_back_where_the_fast_routine_fails(monkeypatch):
         raise np.linalg.LinAlgError("SVD did not converge")
 
     monkeypatch.setattr(np.linalg, "svd", fail)
-    u, s, vt = vk._svd(a)
+    u, s, vt = svd(a)
     assert np.allclose(s, want[1]) and np.allclose((u * s) @ vt, a)

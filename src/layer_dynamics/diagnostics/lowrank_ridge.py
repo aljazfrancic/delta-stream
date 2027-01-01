@@ -6,6 +6,15 @@ efficient leave-one-out CV across a grid), then truncate the coefficient matrix
 by SVD to each requested rank. An intercept absorbs the per-layer mean, so a
 positive R² means structure beyond the layer-wide bias.
 
+**Two corrections, 2027-01-01** (v1.1 check JJ, ``runs/v11-order-checks/memo.md``).
+The recorded tables keep the intercept of the *full* map after the truncation,
+which puts the error ``(W_r − W) x̄`` into every prediction; the residual stream
+has a large mean, so it is large. ``intercept="refit"``, now the default, uses
+``ȳ − W_r x̄``; ``"carried"`` is what the recorded tables have. And a truncation
+of the coefficients is a poor rank-``r`` predictor when the inputs have very
+unequal variance; ``cut="fitted values"`` is reduced-rank regression
+(:mod:`~layer_dynamics.diagnostics.reduced_rank`).
+
 R² is pooled (Frobenius) — "fraction of variance in Δ_ℓ" across all D dims —
 and measured against the **train mean** of Δ_ℓ, which makes the mean-predictor
 score exactly 0 and the zero-predictor score generally negative, as the plan's
@@ -15,6 +24,8 @@ baseline table specifies.
 from __future__ import annotations
 
 import numpy as np
+
+from layer_dynamics.diagnostics.reduced_rank import RidgePath
 
 DEFAULT_ALPHAS = np.logspace(1.0, 6.0, 11)
 
@@ -34,30 +45,47 @@ def fit_lowrank_ridge(
     *,
     ranks: tuple[int, ...] = (16, 32, 64, 128),
     alphas: np.ndarray = DEFAULT_ALPHAS,
+    cut: str = "coefficients",
+    intercept: str = "refit",
 ) -> dict:
     """Fit ridge and report held-out pooled R² at each rank plus full rank.
 
     Returns ``{rank: r2, "full": r2, "alpha": float}`` where ``"full"`` is the
-    untruncated ridge (the saturation reference for the rank sweep).
+    untruncated ridge (the saturation reference for the rank sweep). ``cut`` and
+    ``intercept``: see the module docstring; the recorded tables are
+    ``cut="coefficients", intercept="carried"``.
     """
+    if intercept not in ("refit", "carried") or cut not in ("coefficients", "fitted values"):
+        raise ValueError(f"unknown cut {cut!r} or intercept {intercept!r}")
     from sklearn.linear_model import RidgeCV
 
     ridge = RidgeCV(alphas=alphas, fit_intercept=True).fit(x_train, y_train)
     coef = ridge.coef_  # [D_out, D_in]
-    intercept = ridge.intercept_
+    full_intercept = ridge.intercept_
 
     ref = np.broadcast_to(y_train.mean(axis=0), y_test.shape)
     out: dict = {"alpha": float(np.atleast_1d(ridge.alpha_)[0])}
 
-    pred_full = x_test @ coef.T + intercept
+    pred_full = x_test @ coef.T + full_intercept
     out["full"] = pooled_r2(y_test, pred_full, ref)
 
-    u, s, vt = np.linalg.svd(coef, full_matrices=False)
-    max_rank = s.shape[0]
+    x_mean, y_mean = x_train.mean(axis=0), y_train.mean(axis=0)
+    if cut == "coefficients":
+        u, s, vt = np.linalg.svd(coef, full_matrices=False)
+    else:
+        path = RidgePath.from_rows((x_train - x_mean).astype(np.float64),
+                                   (y_train - y_mean).astype(np.float64))
+        directions = path.directions(out["alpha"])
     for r in ranks:
-        rr = min(r, max_rank)
-        coef_r = (u[:, :rr] * s[:rr]) @ vt[:rr]
-        pred = x_test @ coef_r.T + intercept
+        if cut == "coefficients":
+            rr = min(r, s.shape[0])
+            coef_r = (u[:, :rr] * s[:rr]) @ vt[:rr]
+        else:
+            coef_r = directions[:r].T @ (directions[:r] @ coef)
+        if intercept == "carried":
+            pred = x_test @ coef_r.T + full_intercept
+        else:
+            pred = (x_test - x_mean) @ coef_r.T + y_mean
         out[r] = pooled_r2(y_test, pred, ref)
     return out
 

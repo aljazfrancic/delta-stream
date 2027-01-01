@@ -7,6 +7,9 @@ each measure (relative to the variance of the part itself, as a share of all var
 weighted equally) it gives the value with 95% intervals, answers resampled and templates resampled,
 and the same for trained minus untrained on the same prompts. Criteria:
 ``runs/v11-kernel-checks/memo.md``.
+
+On runs made with ``--uncut`` (check JJ) it repeats the rows of the shared estimator, and leaves out
+the gates and what the rank cut does not touch: the bands and the token positions.
 """
 
 from __future__ import annotations
@@ -48,7 +51,7 @@ class Store:
     def part(self, removed: int, name: str) -> dict[str, np.ndarray]:
         t = self.sums[(self.sums["removed"] == removed) & (self.sums["part"] == name)]
         n = self.layers
-        out = {c: t[c].to_numpy(float).reshape(-1, n) for c in ("tot", *ESTIMATORS)}
+        out = {c: t[c].to_numpy(float).reshape(-1, n) for c in ("tot", *ESTIMATORS) if c in t}
         return out | {"prompt": t["prompt"].to_numpy().reshape(-1, n)[:, 0]}
 
     def clusters(self, prompts: np.ndarray, *names: str) -> dict[str, np.ndarray]:
@@ -119,10 +122,10 @@ def class_row(cell: dict) -> str:
     return "class-specific" if ii >= i / 2 else "partial"
 
 
-def rotation_row(cells: dict) -> str:
+def rotation_row(cells: dict, estimators: tuple) -> str:
     """The rotation says something about kernels only if the right prompt beats its template."""
     gains = [v["itself"][e][0] - v["same template"][e][0] for pair, v in cells["pairs"].items()
-             if "trained" in pair.split(" -> ") for e in ESTIMATORS]
+             if "trained" in pair.split(" -> ") for e in estimators]
     return "needs the right prompt" if min(gains) >= 0.1 else "a match of templates"
 
 
@@ -188,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     stores = {n: Store(p) for n, p in found.items()}
     factual = [n for n in ("410", "410-untrained", "410-untrained-s1", "gpt2", "gpt2-untrained",
                            "qwen", "p160", "p70") if n in stores]
+    est = tuple(e for e in ESTIMATORS if all(e in s.sums for s in stores.values()))
     out: dict = {"stores": list(stores), "networks": {}, "rows": {}}
 
     # every network by itself
@@ -199,12 +203,12 @@ def main(argv: list[str] | None = None) -> int:
                          "cell3 pairs", "cell5 pairs"):
                 if name in have:
                     cell[f"{name}, {m} removed"] = {
-                        e: one(s, m, name, e) for e in ESTIMATORS}
+                        e: one(s, m, name, e) for e in est}
             for top, base in (("deranged", "templates"), ("new templates", "seen templates"),
                               ("cell3 same answer", "cell3"), ("cell5 same answer", "cell5")):
                 if top in have:
                     cell[f"{top} / {base}, {m} removed"] = {
-                        e: kept(s, m, top, base, e) for e in ESTIMATORS}
+                        e: kept(s, m, top, base, e) for e in est}
         out["networks"][n] = cell
         run.log(f"{n} done")
 
@@ -212,18 +216,18 @@ def main(argv: list[str] | None = None) -> int:
     for check, name in (("HH1", "within"), ("HH2", "all"), ("HH3, cells of 3", "cell3 pairs"),
                         ("HH3, cells of 5", "cell5 pairs")):
         cells = {f"{p}, {m} removed, {e}": against(stores[a], stores[b], m, name, e)
-                 for p, (a, b) in PAIRS.items() for m in (0, 50) for e in ESTIMATORS}
+                 for p, (a, b) in PAIRS.items() for m in (0, 50) for e in est}
         out[check] = cells
         out["rows"][check] = {
             "all": vk.learned([c[k]["row"] for c in cells.values() for k in MEASURES]),
             **{f"{e}, {k}": vk.learned([c[k]["row"] for n, c in cells.items() if n.endswith(e)])
-               for e in ESTIMATORS for k in MEASURES}}
+               for e in est for k in MEASURES}}
     # HH4: what a template carries; HH5: sublayer writes
     out["rows"]["HH4"] = {n: {e: share_row(
         out["networks"][n]["deranged / templates, 0 removed"][e]["pooled"]["value"],
-        "mostly between templates", "mostly within") for e in ESTIMATORS} for n in factual}
+        "mostly between templates", "mostly within") for e in est} for n in factual}
     writes = {f"{w}, {e}": against(stores[a], stores[b], 0, "within", e)
-              for w, (a, b) in WRITES.items() for e in ESTIMATORS}
+              for w, (a, b) in WRITES.items() for e in est}
     out["HH5"] = writes
     out["rows"]["HH5"] = {w: vk.learned([c[k]["row"] for n, c in writes.items() if n.startswith(w)
                                          for k in MEASURES]) for w in WRITES}
@@ -238,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
                           for n, c in ratio.items() for k, v in c.items()}
     out["rows"]["HH7"] = {n: {e: share_row(
         out["networks"][n]["new templates / seen templates, 0 removed"][e]["pooled"]["value"],
-        "carries to new templates", "template-specific") for e in ESTIMATORS} for n in factual}
+        "carries to new templates", "template-specific") for e in est} for n in factual}
     # HH8, HH10: transfers
     def table(part: str) -> dict:
         return json.loads(Path(f"runs/{args.date}-{args.tag}-{part}/tables",
@@ -246,28 +250,28 @@ def main(argv: list[str] | None = None) -> int:
 
     mean = table("classes")["mean"]
     out["classes"] = mean
-    out["rows"]["HH8 classes"] = {e: class_row(mean[e]["False"]) for e in ESTIMATORS}
-    for net in ("trained", "untrained"):
+    out["rows"]["HH8 classes"] = {e: class_row(mean[e]["False"]) for e in est}
+    for net in ("trained", "untrained") if est == ESTIMATORS else ():
         t = table(f"positions-{net}")
         for what in ("updates", "within templates"):
             out["rows"][f"HH8 positions, {net}, {what}"] = {
                 e: transfer_verdict({p: {q: v["r2"] for q, v in c.items()}
-                                     for p, c in t[what][e].items()})["row"] for e in ESTIMATORS}
+                                     for p, c in t[what][e].items()})["row"] for e in est}
     nets = table("networks")
     out["networks, transfers"] = nets
-    out["rows"]["HH10"] = {n: rotation_row(c) for n, c in nets.items()}
+    out["rows"]["HH10"] = {n: rotation_row(c, est) for n, c in nets.items()}
     # HH9: generic text, HH11: another context
     pick = {n: {f"{m} removed": out["networks"][n][f"all, {m} removed"] for m in (0, 50)}
             for n in ("410", "generic", "generic-untrained", "wrapped", "perturbed")}
     out["generic and context"] = pick
     out["rows"]["HH9"] = {}
-    for e in ESTIMATORS:
+    for e in est:
         a, b = (pick[n]["50 removed"][e] for n in ("410", "generic"))
         clear = [min(a[k][c][0] for c in ("answers", "templates")) > b[k]["prompts"][1]
                  for k in ("of its own variance", "layers equal")]
         out["rows"]["HH9"][e] = ("weaker on generic text" if all(clear) else
                                  "depends on the weighting" if any(clear) else "not weaker")
-    diff = {e: against(stores["perturbed"], stores["wrapped"], 0, "all", e) for e in ESTIMATORS}
+    diff = {e: against(stores["perturbed"], stores["wrapped"], 0, "all", e) for e in est}
     out["HH11"] = diff
     out["rows"]["HH11"] = {e: {k: d[k]["row"] for k in ("of its own variance", "layers equal")}
                            for e, d in diff.items()}
@@ -275,9 +279,9 @@ def main(argv: list[str] | None = None) -> int:
     out["splits"] = {f"{p}, {part}, {e}, {k}": [
         round(stores[a].meta["splits"][s][part][e][k] - stores[b].meta["splits"][s][part][e][k], 4)
         for s in stores[a].meta["splits"]]
-        for p, (a, b) in PAIRS.items() for part in ("all", "within") for e in ESTIMATORS
+        for p, (a, b) in PAIRS.items() for part in ("all", "within") for e in est
         for k in MEASURES if "splits" in stores[a].meta}
-    out["gates"] = gates(stores, table)
+    out["gates"] = gates(stores, table) if est == ESTIMATORS else {}
     for k, v in out["gates"].items():
         run.log(f"gate {k}: {v['values']} values, largest distance {v['largest']:.1e}")
     run.save_json("tables/summary.json", out)

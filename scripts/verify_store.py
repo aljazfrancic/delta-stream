@@ -62,7 +62,7 @@ def ridge_table(rs: np.ndarray, *, ranks: tuple[int, ...], test_frac: float, see
     for ell in range(n_states - 1):
         x_tr, x_te = rs[tr, ell], rs[te, ell]
         y_tr, y_te = dlt[tr, ell], dlt[te, ell]
-        res = fit_lowrank_ridge(x_tr, y_tr, x_te, y_te, ranks=ranks)
+        res = fit_lowrank_ridge(x_tr, y_tr, x_te, y_te, ranks=ranks, intercept="carried")
         ref = np.broadcast_to(y_tr.mean(axis=0), y_te.shape)
         rows.append({
             "layer": ell, **{f"r{r}": res[r] for r in ranks}, "full": res["full"],

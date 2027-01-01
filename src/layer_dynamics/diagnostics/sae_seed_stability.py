@@ -352,3 +352,17 @@ def reproduction_check(
                      and res["max_alive_rel_diff"] <= alive_rtol
                      and res["r2_mean_abs_diff"] <= r2_atol)
     return res
+
+
+def twin_share(dec_a: np.ndarray, dec_b: np.ndarray, alive_a: np.ndarray, alive_b: np.ndarray,
+               rng: np.random.Generator | None = None, *, bar: float = STABLE_BAR) -> float:
+    """Share of the latents ``alive_a`` whose *namesake* (the same index) is alive in ``b`` with a
+    decoder direction at cosine ``bar`` or more. ``dec_*`` are ``[D, M]``. With ``rng`` the
+    namesake is a random latent alive in ``b``: what two dictionaries share without a common start.
+    """
+    a, b = (d / np.maximum(np.linalg.norm(d, axis=0), 1e-30) for d in (dec_a, dec_b))
+    if rng is None:
+        own = other = np.intersect1d(alive_a, alive_b)
+    else:
+        own, other = alive_a, rng.choice(alive_b, len(alive_a))
+    return float(((a[:, own] * b[:, other]).sum(0) >= bar).sum() / len(alive_a))

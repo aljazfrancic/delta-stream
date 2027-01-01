@@ -29,7 +29,14 @@ import numpy as np
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics.dataset import load_residual_stream
 from layer_dynamics.runlog import init_run
-from layer_dynamics.saes_mlsae import REPO_TEMPLATE, build_compressed_sources
+from layer_dynamics.saes import (
+    DEFAULT_SAE_REPO,
+    build_sources,
+    load_sae,
+    reconstruction_r2,
+    source_hookpoint,
+)
+from layer_dynamics.saes_mlsae import REPO_TEMPLATE, CompressedSources, build_compressed_sources
 from layer_dynamics.saes_qwen import REPO as QWEN_REPO
 from layer_dynamics.saes_qwen import build_compressed_sources_qwen
 from layer_dynamics.saes_resjb import REPO as RESJB_REPO
@@ -40,10 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(parser)
-    parser.add_argument("--suite", choices=["mlsae", "resjb", "qwen"], default="mlsae",
+    parser.add_argument("--suite", choices=["mlsae", "resjb", "qwen", "eleuther"],
+                        default="mlsae",
                         help="SAE suite: 'mlsae' (Pythia TopK resid_post), "
-                             "'resjb' (GPT-2-small L1 resid_pre), or "
-                             "'qwen' (Qwen2-0.5B L1 resid_post).")
+                             "'resjb' (GPT-2-small L1 resid_pre), "
+                             "'qwen' (Qwen2-0.5B L1 resid_post) or 'eleuther' (Pythia-70m TopK "
+                             "resid_post, kept at its full width as in every recorded 70m fit).")
     parser.add_argument("--sae-template", type=str, default=REPO_TEMPLATE,
                         help="mlsae HF repo template; '{layer}' is the block index.")
     parser.add_argument("--sae-repo", type=str, default=None,
@@ -67,9 +76,10 @@ def main(argv: list[str] | None = None) -> int:
         run.log(f"--max-layers {args.max_layers}: truncated residual stream to {rs.shape}")
     n, n_states, d = rs.shape
     run.log(f"loaded {h5}: residual_stream {rs.shape}; sources v_0..v_{n_states - 2}")
-    default_repo = {"resjb": RESJB_REPO, "qwen": QWEN_REPO}.get(args.suite)
+    default_repo = {"resjb": RESJB_REPO, "qwen": QWEN_REPO,
+                    "eleuther": DEFAULT_SAE_REPO}.get(args.suite)
     repo = args.sae_repo or default_repo
-    sae_source = repo if args.suite in ("resjb", "qwen") else args.sae_template
+    sae_source = args.sae_template if args.suite == "mlsae" else repo
     run.log(f"SAE suite: {args.suite} ({sae_source})")
 
     if args.suite == "resjb":
@@ -78,6 +88,16 @@ def main(argv: list[str] | None = None) -> int:
     elif args.suite == "qwen":
         cs = build_compressed_sources_qwen(rs, repo=repo,
                                            cache_dir=args.sae_cache, log=run.log)
+    elif args.suite == "eleuther":
+        u = build_sources(rs, repo, cache_dir=args.sae_cache)
+        fires = (u != 0).any(0)
+        r2 = [reconstruction_r2(load_sae(repo, hook, cache_dir=args.sae_cache), rs[:, ell])
+              if matched else np.nan for ell in range(u.shape[1])
+              for hook, matched in [source_hookpoint(ell, u.shape[1])]]
+        cs = CompressedSources(
+            u=u, feat_index=np.where(fires, np.arange(u.shape[2]), -1),
+            alive_count=np.where(fires.any(1), u.shape[2], 0), n_latents_full=u.shape[2],
+            recon_r2=np.asarray(r2))
     else:
         cs = build_compressed_sources(rs, template=args.sae_template,
                                       cache_dir=args.sae_cache, log=run.log)

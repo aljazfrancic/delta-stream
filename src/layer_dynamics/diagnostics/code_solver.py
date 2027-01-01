@@ -149,13 +149,15 @@ class ReducedLasso:
     @torch.no_grad()
     def solve(self, u0: Tensor, delta: Tensor, lam: float, *, max_steps: int = 20_000,
               tol: float | None = 1e-3, check_every: int = 100, batch_size: int = 311,
+              lipschitz: float | None = None,
               marks: tuple[int, ...] = (), on_mark=None) -> tuple[Tensor, SolveInfo]:
         """FISTA from ``u0`` until the summed duality gap is ``≤ tol`` of the objective.
 
-        ``tol=None`` runs exactly ``max_steps``. ``on_mark(steps, rows, u)`` is called with
-        the expanded codes at every step count in ``marks`` (0 is the start).
+        ``tol=None`` runs exactly ``max_steps``. The step is ``1/lipschitz``, by default the
+        exact one of these operators. ``on_mark(steps, rows, u)`` is called with the expanded
+        codes at every step count in ``marks`` (0 is the start).
         """
-        lip, out = self.lipschitz, []
+        lip, out = self.lipschitz if lipschitz is None else lipschitz, []
         worst = 0
         obj_sum = gap_sum = 0.0
         for i in range(0, u0.shape[0], batch_size):

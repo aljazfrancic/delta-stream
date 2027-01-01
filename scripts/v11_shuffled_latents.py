@@ -29,6 +29,7 @@ from layer_dynamics.decompose import evaluate, infer_inputs, refit_bias
 from layer_dynamics.diagnostics.code_solver import ReducedLasso
 from layer_dynamics.diagnostics.dataset import deltas, load_residual_stream, train_test_split_idx
 from layer_dynamics.diagnostics.decompose_sanity import shuffle_latents
+from layer_dynamics.diagnostics.v11_step_rule import fixed_step_codes
 from layer_dynamics.runlog import init_run
 
 
@@ -46,6 +47,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="Also solve the codes at these penalties (first shuffle only).")
     parser.add_argument("--solve-tol", type=float, default=1e-3)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--step", default="backtracked", metavar="RULE",
+                        help="step of the 100-step refit: 'backtracked' (as recorded), 'exact' "
+                             "(1/L_max of the decoder, the same before and after a swap) or a "
+                             "number L for 1/L (v1.1 check II)")
     args = parser.parse_args(argv)
     run = init_run(resolve_out(args), config_path=args.config, seed=args.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -76,6 +81,11 @@ def main(argv: list[str] | None = None) -> int:
                 shuffle_latents(model, alive, shuffle)
 
             def infer(rows_, model=model):
+                if args.step != "backtracked":
+                    return fixed_step_codes(
+                        ReducedLasso(model, torch.ones(alive.shape, dtype=torch.bool)),
+                        u[rows_], delta[rows_], args.lambda_l1, batch_size=bs,
+                        lipschitz=None if args.step == "exact" else float(args.step))
                 return infer_inputs(model, u[rows_], delta[rows_], lambda_l1=args.lambda_l1,
                                     n_steps=100, lipschitz=1.0, batch_size=bs).cpu()
             fitted_b = model.b.clone()
@@ -107,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     run.log(f"retention at 100 steps: {ret}")
     run.save_json("tables/shuffled_latents.json", {"fit_dir": str(args.fit_dir),
                                                    "sources": str(args.sources_npz),
+                                                   "step": args.step,
                                                    "retention": ret, "rows": rows})
     return 0
 

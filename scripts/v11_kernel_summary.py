@@ -36,8 +36,9 @@ MEASURES = ("of its own variance", "of all variance", "layers equal")
 class Store:
     """The saved sums of one store, as ``[prompt, layer]`` arrays per part.
 
-    A prompt's rows stand together, in the order of the target layers. Where a run has the estimator
-    with one kernel per layer, the column ``layer`` is its residual, and else the index of the layer.
+    A prompt's rows stand together, in the order of the target layers. The column ``layer`` is the
+    residual of the estimator with one kernel per layer, or the index of the layer in runs that do
+    not have that estimator.
     """
 
     def __init__(self, root: Path) -> None:

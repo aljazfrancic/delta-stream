@@ -1,0 +1,162 @@
+{
+  "bands": {},
+  "chosen": {},
+  "h5": "data/pythia-410m-deduped-context/wrapped/residual_stream.h5",
+  "lags": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    15,
+    20
+  ],
+  "layers": 24,
+  "n": 863,
+  "pooled": {
+    "updates": [
+      {
+        "cut": 0.5147824790549347,
+        "cut rank": 128,
+        "k": 1,
+        "layers": 23,
+        "lowrank": 0.5560432721571762,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.5968103689729016
+      },
+      {
+        "cut": 0.4879441407622854,
+        "cut rank": 128,
+        "k": 2,
+        "layers": 22,
+        "lowrank": 0.6101436597478889,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.687994880423209
+      },
+      {
+        "cut": 0.46984403995284585,
+        "cut rank": 128,
+        "k": 3,
+        "layers": 21,
+        "lowrank": 0.6339633822531132,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.7307139670990421
+      },
+      {
+        "cut": 0.46652670708312494,
+        "cut rank": 128,
+        "k": 5,
+        "layers": 19,
+        "lowrank": 0.6649626141648762,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.7746217796163375
+      },
+      {
+        "cut": 0.5047184676731098,
+        "cut rank": 128,
+        "k": 10,
+        "layers": 14,
+        "lowrank": 0.7149255215142368,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.8128973828605792
+      },
+      {
+        "cut": 0.5230717920642485,
+        "cut rank": 128,
+        "k": 15,
+        "layers": 9,
+        "lowrank": 0.754724672869353,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.8101402068430295
+      },
+      {
+        "cut": 0.6391979734127163,
+        "cut rank": 128,
+        "k": 20,
+        "layers": 4,
+        "lowrank": 0.8416100593939548,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.8720236809491011
+      }
+    ],
+    "within templates": [
+      {
+        "cut": 0.483851679276033,
+        "cut rank": 128,
+        "k": 1,
+        "layers": 23,
+        "lowrank": 0.5077885513382596,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.5360289462963533
+      },
+      {
+        "cut": 0.4793543401402802,
+        "cut rank": 128,
+        "k": 2,
+        "layers": 22,
+        "lowrank": 0.5579146827549275,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.607625002011165
+      },
+      {
+        "cut": 0.46807017054284517,
+        "cut rank": 128,
+        "k": 3,
+        "layers": 21,
+        "lowrank": 0.5766991634210004,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.638409492796288
+      },
+      {
+        "cut": 0.47176380331133416,
+        "cut rank": 128,
+        "k": 5,
+        "layers": 19,
+        "lowrank": 0.6063146781308612,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.6790631878939228
+      },
+      {
+        "cut": 0.509813216200173,
+        "cut rank": 128,
+        "k": 10,
+        "layers": 14,
+        "lowrank": 0.6630028344376293,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.7368261810493344
+      },
+      {
+        "cut": 0.5571200525067257,
+        "cut rank": 128,
+        "k": 15,
+        "layers": 9,
+        "lowrank": 0.7187783795162574,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.7801972796422356
+      },
+      {
+        "cut": 0.6747353543822576,
+        "cut rank": 128,
+        "k": 20,
+        "layers": 4,
+        "lowrank": 0.8198719298334918,
+        "lowrank rank": 128,
+        "set": "own",
+        "uncut": 0.8487008345786141
+      }
+    ]
+  }
+}

@@ -1,0 +1,241 @@
+class,halving,kernel,n_fit,n_test,estimator,gain,r2,layers_equal
+geography,0,"same class, all templates",212,49,shared,False,0.6036564297780693,0.6056771910578334
+geography,0,"same class, all templates",212,49,shared,True,0.6059608490013572,0.6088259720296669
+geography,0,"same class, other templates",212,49,shared,False,0.4994129198369702,0.4675181522011107
+geography,0,"same class, other templates",212,49,shared,True,0.5120990392044753,0.4859907354623311
+geography,0,other class: language,212,49,shared,False,-0.4424083204141951,-0.6136757383782995
+geography,0,other class: language,212,49,shared,True,0.06661196118866086,0.030140645898783056
+geography,0,other class: organization,212,49,shared,False,-0.5174211395076806,-0.693401307812608
+geography,0,other class: organization,212,49,shared,True,0.05829688297923685,0.02449415599466694
+geography,0,"same class, all templates",206,44,shared,False,0.5426555419126429,0.5542878397695703
+geography,0,"same class, all templates",206,44,shared,True,0.5455403734481528,0.5578180071739572
+geography,0,"same class, other templates",206,44,shared,False,0.4020948116814922,0.36644686727539855
+geography,0,"same class, other templates",206,44,shared,True,0.4292538482108812,0.40555657000098494
+geography,0,other class: language,206,44,shared,False,-0.44969546510210523,-0.6116104873338862
+geography,0,other class: language,206,44,shared,True,0.04415968104908152,0.023828392930856753
+geography,0,other class: organization,206,44,shared,False,-0.545670290318744,-0.7288329085570752
+geography,0,other class: organization,206,44,shared,True,0.03984277952380033,0.018061483916266285
+geography,1,"same class, all templates",212,50,shared,False,0.5283763996993032,0.5370152319415198
+geography,1,"same class, all templates",212,50,shared,True,0.5319935755698747,0.5413134626412143
+geography,1,"same class, other templates",212,50,shared,False,0.39534659796448024,0.34928720430071064
+geography,1,"same class, other templates",212,50,shared,True,0.4229532335684675,0.390232026316053
+geography,1,other class: language,212,50,shared,False,-0.4268938077147535,-0.5982068569490142
+geography,1,other class: language,212,50,shared,True,0.05404342173255561,0.02641714475838507
+geography,1,other class: organization,212,50,shared,False,-0.5665147313728884,-0.7292166171796078
+geography,1,other class: organization,212,50,shared,True,0.04184401558780937,0.01875980373072731
+geography,1,"same class, all templates",206,43,shared,False,0.6176395742080374,0.6228838277248022
+geography,1,"same class, all templates",206,43,shared,True,0.6200118062511282,0.6262934890602565
+geography,1,"same class, other templates",206,43,shared,False,0.4737906421729816,0.4415066534155166
+geography,1,"same class, other templates",206,43,shared,True,0.49517184896349564,0.47013218213420116
+geography,1,other class: language,206,43,shared,False,-0.430407420447078,-0.5979615247102934
+geography,1,other class: language,206,43,shared,True,0.06833700448743185,0.0318387318387059
+geography,1,other class: organization,206,43,shared,False,-0.525263688700994,-0.7018465138165818
+geography,1,other class: organization,206,43,shared,True,0.06540988994214403,0.030689216221971044
+geography,2,"same class, all templates",208,46,shared,False,0.5929734805049328,0.5971944307831102
+geography,2,"same class, all templates",208,46,shared,True,0.59597517353982,0.6008274543595935
+geography,2,"same class, other templates",208,46,shared,False,0.43122935298184617,0.38923432727272433
+geography,2,"same class, other templates",208,46,shared,True,0.4572936329961532,0.42556878769058964
+geography,2,other class: language,208,46,shared,False,-0.4164592377256702,-0.5812784379069914
+geography,2,other class: language,208,46,shared,True,0.06528012587713194,0.03113955210000293
+geography,2,other class: organization,208,46,shared,False,-0.5359979542470872,-0.7063737283212143
+geography,2,other class: organization,208,46,shared,True,0.055527379396248966,0.023592300821117157
+geography,2,"same class, all templates",210,47,shared,False,0.5709170066973364,0.5774515489138341
+geography,2,"same class, all templates",210,47,shared,True,0.5733770377960293,0.5806525223926027
+geography,2,"same class, other templates",210,47,shared,False,0.41793584486949986,0.3760112856694866
+geography,2,"same class, other templates",210,47,shared,True,0.4463929581383491,0.4182868759946392
+geography,2,other class: language,210,47,shared,False,-0.4530760586139144,-0.632729320046618
+geography,2,other class: language,210,47,shared,True,0.05021156965170348,0.023121355495850617
+geography,2,other class: organization,210,47,shared,False,-0.5326928288494754,-0.7105663323322177
+geography,2,other class: organization,210,47,shared,True,0.046949525727031594,0.021596798828642513
+geography,3,"same class, all templates",214,51,shared,False,0.5250624944286544,0.5374783312273052
+geography,3,"same class, all templates",214,51,shared,True,0.5279246110750346,0.5410235384323631
+geography,3,"same class, other templates",214,51,shared,False,0.37211090438853034,0.33164749652980346
+geography,3,"same class, other templates",214,51,shared,True,0.40252855218365,0.374916609755663
+geography,3,other class: language,214,51,shared,False,-0.4264539567653094,-0.6043268841072912
+geography,3,other class: language,214,51,shared,True,0.050107895446264594,0.024514425881653198
+geography,3,other class: organization,214,51,shared,False,-0.5286489911716574,-0.6849168746277194
+geography,3,other class: organization,214,51,shared,True,0.03837352142251338,0.016713689206180805
+geography,3,"same class, all templates",204,42,shared,False,0.6151320880635074,0.6137196487256261
+geography,3,"same class, all templates",204,42,shared,True,0.6171042612554201,0.617075211987311
+geography,3,"same class, other templates",204,42,shared,False,0.35580069344736764,0.2551313481849425
+geography,3,"same class, other templates",204,42,shared,True,0.4234342782395746,0.360336022429799
+geography,3,other class: language,204,42,shared,False,-0.4331349340099253,-0.6104464642190927
+geography,3,other class: language,204,42,shared,True,0.07501052752357829,0.03434857208580139
+geography,3,other class: organization,204,42,shared,False,-0.5732185112409114,-0.7633727064937897
+geography,3,other class: organization,204,42,shared,True,0.06231142981278248,0.027332829480006877
+geography,4,"same class, all templates",206,44,shared,False,0.5896664956140509,0.6007329123416839
+geography,4,"same class, all templates",206,44,shared,True,0.5927475430677205,0.6045293032452415
+geography,4,"same class, other templates",206,44,shared,False,0.437966008407217,0.4079579138874631
+geography,4,"same class, other templates",206,44,shared,True,0.46723987905851805,0.4468858693621838
+geography,4,other class: language,206,44,shared,False,-0.4293595856963941,-0.6026194074944513
+geography,4,other class: language,206,44,shared,True,0.06794773492477424,0.0343155554860828
+geography,4,other class: organization,206,44,shared,False,-0.49293933373117915,-0.663115536252783
+geography,4,other class: organization,206,44,shared,True,0.06255008471125523,0.030177134159310212
+geography,4,"same class, all templates",212,49,shared,False,0.5761594987958466,0.580612178932752
+geography,4,"same class, all templates",212,49,shared,True,0.5783561644607187,0.5833110353877436
+geography,4,"same class, other templates",212,49,shared,False,0.4146412939681222,0.36148982737527247
+geography,4,"same class, other templates",212,49,shared,True,0.44114338879213744,0.4021806114533248
+geography,4,other class: language,212,49,shared,False,-0.42823645111565734,-0.5946149232578264
+geography,4,other class: language,212,49,shared,True,0.05305683647422155,0.024305282733754163
+geography,4,other class: organization,212,49,shared,False,-0.5520157988912135,-0.7171046427564578
+geography,4,other class: organization,212,49,shared,True,0.04233869902143572,0.017794715625474116
+language,0,"same class, all templates",115,35,shared,False,0.6909578466711153,0.7425491774588181
+language,0,"same class, all templates",115,35,shared,True,0.6932968239252681,0.7450844268734741
+language,0,"same class, other templates",115,35,shared,False,-0.24510656886547166,-0.4266963518441548
+language,0,"same class, other templates",115,35,shared,True,0.09891323676841479,0.08003946809588972
+language,0,other class: geography,115,35,shared,False,-0.20728741493056213,-0.33043143333312336
+language,0,other class: geography,115,35,shared,True,0.12131896131416187,0.09991800971831666
+language,0,other class: organization,115,35,shared,False,-0.5426538490585828,-0.7516862123657917
+language,0,other class: organization,115,35,shared,True,0.03958774730554071,0.021476395191989354
+language,0,"same class, all templates",142,41,shared,False,0.38341182766683646,0.38504347362736013
+language,0,"same class, all templates",142,41,shared,True,0.3866072915801978,0.39315610718257477
+language,0,"same class, other templates",142,41,shared,False,-0.05474442358061715,-0.21567741514367997
+language,0,"same class, other templates",142,41,shared,True,0.11462132399241765,0.06687401712498313
+language,0,other class: geography,142,41,shared,False,-0.24972873341304336,-0.32617888285152774
+language,0,other class: geography,142,41,shared,True,0.04806825362512679,0.029737950340613595
+language,0,other class: organization,142,41,shared,False,-0.43952095498598265,-0.6116201219737375
+language,0,other class: organization,142,41,shared,True,0.020378264761585996,0.009116907758017661
+language,1,"same class, all templates",142,41,shared,False,0.3845901808480856,0.3814987243691777
+language,1,"same class, all templates",142,41,shared,True,0.3879173311871399,0.38976922854359985
+language,1,"same class, other templates",142,41,shared,False,-0.054744416450585254,-0.21567740107991829
+language,1,"same class, other templates",142,41,shared,True,0.11462132489042987,0.06687401788816101
+language,1,other class: geography,142,41,shared,False,-0.253047368168807,-0.3344148238552495
+language,1,other class: geography,142,41,shared,True,0.04352067789256475,0.025971742560045023
+language,1,other class: organization,142,41,shared,False,-0.41784667372203255,-0.5846599053542532
+language,1,other class: organization,142,41,shared,True,0.019669548215376365,0.009092055374231444
+language,1,"same class, all templates",115,35,shared,False,0.6847516122022443,0.7382777579854785
+language,1,"same class, all templates",115,35,shared,True,0.687198149453768,0.7410786732676561
+language,1,"same class, other templates",115,35,shared,False,-0.2451065840626343,-0.42669638084522715
+language,1,"same class, other templates",115,35,shared,True,0.09891323883822645,0.0800394696262101
+language,1,other class: geography,115,35,shared,False,-0.21300039984547592,-0.34337493185311563
+language,1,other class: geography,115,35,shared,True,0.11744539057466064,0.09897054567493861
+language,1,other class: organization,115,35,shared,False,-0.5307298376746024,-0.7224269328338135
+language,1,other class: organization,115,35,shared,True,0.036652454969986925,0.019749710047957756
+language,2,"same class, all templates",115,35,shared,False,0.6863673345546635,0.7368526089241988
+language,2,"same class, all templates",115,35,shared,True,0.6891460152358221,0.7399468441134857
+language,2,"same class, other templates",115,35,shared,False,-0.2451065756947326,-0.42669636629143265
+language,2,"same class, other templates",115,35,shared,True,0.09891323566183041,0.08003946936653976
+language,2,other class: geography,115,35,shared,False,-0.2980102168929799,-0.45900407198280824
+language,2,other class: geography,115,35,shared,True,0.07939552690072715,0.05839414735663797
+language,2,other class: organization,115,35,shared,False,-0.5240354359462693,-0.7069340065393055
+language,2,other class: organization,115,35,shared,True,0.043048071682648015,0.022327326965477023
+language,2,"same class, all templates",142,41,shared,False,0.3874290929010509,0.3868289866886582
+language,2,"same class, all templates",142,41,shared,True,0.39016119003652294,0.39426954113589296
+language,2,"same class, other templates",142,41,shared,False,-0.05474440948780712,-0.21567739077658435
+language,2,"same class, other templates",142,41,shared,True,0.11462132816307635,0.0668740193319577
+language,2,other class: geography,142,41,shared,False,-0.24793730500246425,-0.3432039208993859
+language,2,other class: geography,142,41,shared,True,0.04446463442540394,0.024989040118876194
+language,2,other class: organization,142,41,shared,False,-0.4018882723546102,-0.5593676915535805
+language,2,other class: organization,142,41,shared,True,0.01770098459828895,0.00814577068210722
+language,3,"same class, all templates",115,35,shared,False,0.6903594532674027,0.7415483415456374
+language,3,"same class, all templates",115,35,shared,True,0.6925258635262506,0.7439864003093293
+language,3,"same class, other templates",115,35,shared,False,-0.24510655068960308,-0.42669634534735246
+language,3,"same class, other templates",115,35,shared,True,0.09891323965660515,0.08003946854474384
+language,3,other class: geography,115,35,shared,False,-0.18877408161171538,-0.3366918658706212
+language,3,other class: geography,115,35,shared,True,0.14932284982937194,0.11104267131891313
+language,3,other class: organization,115,35,shared,False,-0.5393493763199386,-0.7274393313101948
+language,3,other class: organization,115,35,shared,True,0.03702738871538369,0.0186957639212145
+language,3,"same class, all templates",142,41,shared,False,0.33889834631516746,0.32469628217361546
+language,3,"same class, all templates",142,41,shared,True,0.3446266895253115,0.3394751361107741
+language,3,"same class, other templates",142,41,shared,False,-0.054744418833783115,-0.21567739647095358
+language,3,"same class, other templates",142,41,shared,True,0.11462132201830255,0.06687401617159072
+language,3,other class: geography,142,41,shared,False,-0.25365922248430284,-0.3383250275730429
+language,3,other class: geography,142,41,shared,True,0.04445137267414556,0.02688009303915885
+language,3,other class: organization,142,41,shared,False,-0.45619934166538667,-0.6667147023605282
+language,3,other class: organization,142,41,shared,True,0.019911464127587264,0.008900070991608578
+language,4,"same class, all templates",115,35,shared,False,0.6824520134986217,0.7348020350705703
+language,4,"same class, all templates",115,35,shared,True,0.6851422003073384,0.7377645073990083
+language,4,"same class, other templates",115,35,shared,False,-0.2451065686497873,-0.4266963583050263
+language,4,"same class, other templates",115,35,shared,True,0.09891323471085323,0.08003946756096289
+language,4,other class: geography,115,35,shared,False,-0.10161782853909518,-0.2142478321268692
+language,4,other class: geography,115,35,shared,True,0.16862859020343846,0.13950272938272254
+language,4,other class: organization,115,35,shared,False,-0.5163824490698146,-0.722130839150764
+language,4,other class: organization,115,35,shared,True,0.04284492629585668,0.02253945570174753
+language,4,"same class, all templates",142,41,shared,False,0.29465540142540947,0.27323369831781513
+language,4,"same class, all templates",142,41,shared,True,0.30634753332014286,0.29612021604973365
+language,4,"same class, other templates",142,41,shared,False,-0.0547444181756469,-0.21567740973546207
+language,4,"same class, other templates",142,41,shared,True,0.1146213258059059,0.06687401811051238
+language,4,other class: geography,142,41,shared,False,-0.3188196091860178,-0.4589823030768692
+language,4,other class: geography,142,41,shared,True,0.0364980590120223,0.018381840037701477
+language,4,other class: organization,142,41,shared,False,-0.459039398137979,-0.6314369834960875
+language,4,other class: organization,142,41,shared,True,0.019291289651723553,0.008750492550508502
+organization,0,"same class, all templates",257,66,shared,False,0.5756130683538405,0.4617719741989609
+organization,0,"same class, all templates",257,66,shared,True,0.5798024289899959,0.47160354829494444
+organization,0,"same class, other templates",257,66,shared,False,0.4606784607042451,0.2832260070833856
+organization,0,"same class, other templates",257,66,shared,True,0.4836233455883586,0.3371304765450153
+organization,0,other class: geography,257,66,shared,False,-0.3627560503043963,-0.5441572246920613
+organization,0,other class: geography,257,66,shared,True,0.06781740386068313,0.022581073325957934
+organization,0,other class: language,257,66,shared,False,-0.3605720051925152,-0.631001085036811
+organization,0,other class: language,257,66,shared,True,0.0786476329440472,0.024348573477201606
+organization,0,"same class, all templates",257,76,shared,False,0.5171324085887472,0.43787364739724277
+organization,0,"same class, all templates",257,76,shared,True,0.5221683168709552,0.44835584844728205
+organization,0,"same class, other templates",257,76,shared,False,0.3732836140807023,0.2025981338932162
+organization,0,"same class, other templates",257,76,shared,True,0.42039479298766247,0.2934765555037739
+organization,0,other class: geography,257,76,shared,False,-0.4583891117976575,-0.5538734984846844
+organization,0,other class: geography,257,76,shared,True,0.03364869866520914,0.017372540386606083
+organization,0,other class: language,257,76,shared,False,-0.4640886977162628,-0.6509343361496088
+organization,0,other class: language,257,76,shared,True,0.041943618319208786,0.016945987321012716
+organization,1,"same class, all templates",257,61,shared,False,0.568487512047238,0.4567362106995548
+organization,1,"same class, all templates",257,61,shared,True,0.5719421329473058,0.46595468122164857
+organization,1,"same class, other templates",257,61,shared,False,0.467942054221546,0.28981119368581465
+organization,1,"same class, other templates",257,61,shared,True,0.49216847394793073,0.3449939279744193
+organization,1,other class: geography,257,61,shared,False,-0.3360161980528211,-0.5120275083271334
+organization,1,other class: geography,257,61,shared,True,0.07237921876800513,0.02512477906145927
+organization,1,other class: language,257,61,shared,False,-0.3680243383478208,-0.6409020708896659
+organization,1,other class: language,257,61,shared,True,0.08001292712432384,0.02488601674382471
+organization,1,"same class, all templates",257,81,shared,False,0.5188537053447606,0.4348637235584807
+organization,1,"same class, all templates",257,81,shared,True,0.5235768223771342,0.4452545089756253
+organization,1,"same class, other templates",257,81,shared,False,0.41794663528727605,0.25802363912571485
+organization,1,"same class, other templates",257,81,shared,True,0.4510484478490506,0.32582339362751933
+organization,1,other class: geography,257,81,shared,False,-0.4141102391364555,-0.5243261196935712
+organization,1,other class: geography,257,81,shared,True,0.039718719606510744,0.019673488181499273
+organization,1,other class: language,257,81,shared,False,-0.44191709620458797,-0.6425647687006549
+organization,1,other class: language,257,81,shared,True,0.04634752759401162,0.017942413866931146
+organization,2,"same class, all templates",257,66,shared,False,0.570696844275167,0.45316257043969765
+organization,2,"same class, all templates",257,66,shared,True,0.5754656183137508,0.464208207299316
+organization,2,"same class, other templates",257,66,shared,False,0.4459146305298559,0.259056947904299
+organization,2,"same class, other templates",257,66,shared,True,0.47197758788850064,0.31974916131395736
+organization,2,other class: geography,257,66,shared,False,-0.3132819282397288,-0.4966322397516102
+organization,2,other class: geography,257,66,shared,True,0.07471395346075027,0.025896443098776735
+organization,2,other class: language,257,66,shared,False,-0.35085430096703285,-0.6213394599238843
+organization,2,other class: language,257,66,shared,True,0.07925320284055937,0.024652109952902613
+organization,2,"same class, all templates",257,76,shared,False,0.5320393875293131,0.45179089718657134
+organization,2,"same class, all templates",257,76,shared,True,0.5365547526578687,0.4617456448691844
+organization,2,"same class, other templates",257,76,shared,False,0.39448873791987515,0.2312151814976816
+organization,2,"same class, other templates",257,76,shared,True,0.43554896992120007,0.31176842518790204
+organization,2,other class: geography,257,76,shared,False,-0.42916493599857897,-0.5366489909341634
+organization,2,other class: geography,257,76,shared,True,0.03884911989213824,0.018634034631835054
+organization,2,other class: language,257,76,shared,False,-0.46243925064578995,-0.6566823468414086
+organization,2,other class: language,257,76,shared,True,0.045268690175850224,0.017836003145943892
+organization,3,"same class, all templates",257,61,shared,False,0.5615593023480571,0.44256715500507643
+organization,3,"same class, all templates",257,61,shared,True,0.5660361354322947,0.45322155776050715
+organization,3,"same class, other templates",257,61,shared,False,0.45243171468097143,0.2674620419870137
+organization,3,"same class, other templates",257,61,shared,True,0.4791372768975347,0.3276677564306771
+organization,3,other class: geography,257,61,shared,False,-0.32673759653996504,-0.49392777113170544
+organization,3,other class: geography,257,61,shared,True,0.07256598707133188,0.02534871096829742
+organization,3,other class: language,257,61,shared,False,-0.3590647992639724,-0.6309535571917192
+organization,3,other class: language,257,61,shared,True,0.08018433256001234,0.025096024746439415
+organization,3,"same class, all templates",257,81,shared,False,0.5452790992380943,0.464856177101379
+organization,3,"same class, all templates",257,81,shared,True,0.5490180438918268,0.47305330415600905
+organization,3,"same class, other templates",257,81,shared,False,0.43296237235741053,0.280817692388859
+organization,3,"same class, other templates",257,81,shared,True,0.4623915445304414,0.341804061494606
+organization,3,other class: geography,257,81,shared,False,-0.4006280813294527,-0.5185702034163938
+organization,3,other class: geography,257,81,shared,True,0.046235895103322266,0.020856680706162246
+organization,3,other class: language,257,81,shared,False,-0.4425017635097921,-0.6489244148987295
+organization,3,other class: language,257,81,shared,True,0.04893186423527762,0.018572011536217053
+organization,4,"same class, all templates",257,76,shared,False,0.5243372069519494,0.4469992335842549
+organization,4,"same class, all templates",257,76,shared,True,0.528381098696626,0.45596122311634146
+organization,4,"same class, other templates",257,76,shared,False,0.3920462532241722,0.22815855668975793
+organization,4,"same class, other templates",257,76,shared,True,0.4337769046383473,0.31017365556269544
+organization,4,other class: geography,257,76,shared,False,-0.43996663630917054,-0.5452164743388588
+organization,4,other class: geography,257,76,shared,True,0.03523969602411037,0.017267803494905015
+organization,4,other class: language,257,76,shared,False,-0.46335359961174793,-0.6567693029591255
+organization,4,other class: language,257,76,shared,True,0.0450886366393225,0.017785231876345432
+organization,4,"same class, all templates",257,66,shared,False,0.5630674583872105,0.451205046812906
+organization,4,"same class, all templates",257,66,shared,True,0.566671968332241,0.46043843447650973
+organization,4,"same class, other templates",257,66,shared,False,0.44327242279041257,0.25585159497609256
+organization,4,"same class, other templates",257,66,shared,True,0.4704078277472862,0.31953894643492103
+organization,4,other class: geography,257,66,shared,False,-0.3371371279026101,-0.5101679037560498
+organization,4,other class: geography,257,66,shared,True,0.06361481620301512,0.02238342272337015
+organization,4,other class: language,257,66,shared,False,-0.3512914637157405,-0.6211928360011469
+organization,4,other class: language,257,66,shared,True,0.07887486989106551,0.024567337414314345

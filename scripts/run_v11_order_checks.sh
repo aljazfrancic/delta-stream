@@ -3,9 +3,11 @@
 #
 #   V11_DATE=2027-01-01 scripts/run_v11_order_checks.sh              # finished steps are skipped
 #
-# Three lanes on the CPU (about three hours) and one on the GPU (about two): every regression on
+# Three lanes on the CPU (about six hours) and one on the GPU (about two): every regression on
 # earlier updates without a rank cut, the ridge from a layer's input cut in three ways, the checks
 # with one kernel for all layers without its cut, and the decoders of equal size at a second penalty.
+# The steps were run by hand in another order. Their arguments here are the ones in each run's
+# meta.json; the memo says which stores left out a part, and why.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -89,11 +91,11 @@ print(*(f'{k}={a[k]}' for k in ('ssm_r32', 'base_r64')))")
 
 export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3
 { both 410 $C410 $D $D/$P "" --classes --n-boot 200
-  both p160 $C160 data/pythia-160m-deduped data/pythia-160m-deduped/$P ""
-  both gpt2 $CG data/gpt2 data/gpt2/$P ""
-  both generic $C410 $D-general none ""
-  both wrapped $C410 $D-context/wrapped $D-context/wrapped/$P --basic --parts layers pooled
-  both mlp $C410 $D-mlpstream $D/$P "--basic --strip 0"
+  both p160 $C160 data/pythia-160m-deduped data/pythia-160m-deduped/$P "" --sets own
+  both gpt2 $CG data/gpt2 data/gpt2/$P "" --sets own
+  both generic $C410 $D-general none "" --sets own
+  both wrapped $C410 $D-context/wrapped $D-context/wrapped/$P --basic --sets own --parts pooled
+  both mlp $C410 $D-mlpstream $D/$P "--basic --strip 0" --sets own
   step networks tables/networks.json $C410 scripts/v11_layer_transfers.py networks --uncut \
     --triples $D/$P --h5 $D/residual_stream.h5 \
     --untrained $U/residual_stream.h5 $U-seed1/residual_stream.h5; } &
@@ -101,25 +103,34 @@ export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3
   both p70 $C70 data/pythia-70m-deduped data/pythia-70m-deduped/$P ""
   both gpt2-untrained $CG data/gpt2-untrained data/gpt2/$P ""
   both generic-untrained $C410 $U-general none ""
-  both perturbed $C410 $D-context/perturbed $D-context/perturbed/$P --basic --parts layers pooled
-  both mlp-untrained $C410 $U-mlpstream $D/$P "--basic --strip 0"
+  both perturbed $C410 $D-context/perturbed $D-context/perturbed/$P --basic --sets own --parts pooled
+  both mlp-untrained $C410 $U-mlpstream $D/$P "--basic --strip 0" --sets own --parts layers
   for s in "410 $C410 $D" "gpt2 $CG data/gpt2"; do
     read -r n c d <<<"$s"
     step "lags-$n-planted" tables/lag_order.json "$c" scripts/v11_lag_order.py \
-      --h5 "$d/residual_stream.h5" --plant
+      --h5 "$d/residual_stream.h5" --sets own --plant
   done; } &
+again() {  # <medium|large> [lag args]: these two stores had not been kept
+  local c="configs/gpt2-$1.yaml" d="data/gpt2-$1"; local n="gpt2-$1"; shift
+  step "dataset-$n" tables/stats.json "$c" scripts/build_dataset.py --seed 0 &&
+  step "collect-$n" tables/collect_stats.json "$c" scripts/collect_activations.py --seed 0 &&
+  step "lags-$n" tables/lag_order.json "$c" scripts/v11_lag_order.py \
+    --h5 "$d/residual_stream.h5" --triples "$d/$P" --sets own "$@"
+}
 { both 410-untrained-s1 $C410 $U-seed1 $D/$P ""
   both attn $C410 $D-attnstream $D/$P "--basic --strip 0"
-  both attn-untrained $C410 $U-attnstream $D/$P "--basic --strip 0"
-  both qwen $CQ $Q $Q/$P ""
+  both attn-untrained $C410 $U-attnstream $D/$P "--basic --strip 0" --sets own --parts layers
+  both qwen $CQ $Q $Q/$P "" --sets own
   step classes tables/classes.json $C410 scripts/v11_layer_transfers.py classes --uncut \
     --triples $D/$P --h5 $D/residual_stream.h5
+  again medium; again large --updates-only
   step ridge tables/ridge_cut.json $C410 scripts/v11_ridge_cut.py --stores \
     410=$D/residual_stream.h5 410-untrained=$U/residual_stream.h5 \
     410-untrained-s1=$U-seed1/residual_stream.h5 gpt2=data/gpt2/residual_stream.h5 \
     gpt2-untrained=data/gpt2-untrained/residual_stream.h5 qwen=$Q/residual_stream.h5 \
     p160=data/pythia-160m-deduped/residual_stream.h5 \
-    p70=data/pythia-70m-deduped/residual_stream.h5 generic=$D-general/residual_stream.h5
+    p70=data/pythia-70m-deduped/residual_stream.h5 generic=$D-general/residual_stream.h5 \
+    gpt2-medium=data/gpt2-medium/residual_stream.h5 gpt2-large=data/gpt2-large/residual_stream.h5
   step slot-twins tables/slot_twins.json $C410 scripts/v11_slot_twins.py --dictionaries \
     l1=$D/v11/sources_trained_l1_s0 topk=$D/v11/sources_trained_topk_s0; } &
 gpu_lane &

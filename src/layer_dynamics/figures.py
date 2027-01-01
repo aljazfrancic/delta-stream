@@ -201,7 +201,7 @@ def ridge_cuts(recorded: pd.DataFrame, cuts: pd.DataFrame, *, rank: int = 128) -
     with its own intercept and the uncut map (``ridge_cut.csv`` of check JJ), and the lens."""
     if not np.array_equal(recorded["layer"], cuts["layer"]):
         raise ValueError("the two tables do not cover the same layers")
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.1))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.7))
     for y, style, color, label in (
             (cuts["uncut"], "-o", "tab:blue", "ridge, uncut"),
             (cuts[f"refit_{rank}"], "--^", "tab:orange",
@@ -222,7 +222,7 @@ def ridge_cuts(recorded: pd.DataFrame, cuts: pd.DataFrame, *, rank: int = 128) -
     h, names = axes[0].get_legend_handles_labels()
     fig.legend([h[i] for i in (0, 2, 1, 3)], [names[i] for i in (0, 2, 1, 3)],
                loc="lower center", ncol=2, frameon=False)
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.tight_layout(rect=(0, 0.15, 1, 1))
     return fig
 
 
@@ -234,7 +234,7 @@ def lag_curves(pooled: list[dict], null: pd.DataFrame) -> plt.Figure:
     Right: every number of lags on the layers that the longest one leaves.
     """
     t = pd.DataFrame(pooled)
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.65), sharey=True)
     for ax, which, title in (
             (axes[0], "own", "every $k$ on the layers it can score"),
             (axes[1], "last", "every $k$ on the same last layers")):
@@ -251,7 +251,7 @@ def lag_curves(pooled: list[dict], null: pd.DataFrame) -> plt.Figure:
     axes[0].set_ylabel(r"held-out pooled $R^2$ on $\Delta_\ell$")
     h, names = axes[0].get_legend_handles_labels()
     fig.legend(h, names, loc="lower center", ncol=3, frameon=False)
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     return fig
 
 
@@ -259,18 +259,20 @@ def order_by_depth(t: pd.DataFrame, recorded: pd.DataFrame) -> plt.Figure:
     """What further lags add at each layer, a fit per layer and nothing cut (fig05).
 
     ``t``: one network's rows of ``per_layer.csv`` (check JJ) for the uncut fits, raw and within
-    templates, with the score of the layer's own input; ``recorded``: the registered
-    ``per_depth_kstar.csv``, from cut kernels.
+    templates; ``recorded``: the registered ``per_depth_kstar.csv``, from cut kernels.
     """
     raw, within = (t[t["part"] == p].sort_values("layer") for p in ("updates", "within templates"))
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.9), width_ratios=(1.25, 1))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.6), width_ratios=(1.25, 1))
     ax = axes[0]
-    ax.plot(raw["layer"], raw["input"], "-", color="k", lw=1.2, label="the layer's input")
-    ax.plot(raw["layer"], raw["best"], "-o", color="tab:blue", ms=3, label="best number of lags")
-    ax.plot(raw["layer"], raw["one lag"], ":s", color="tab:orange", ms=3, label="one lag")
+    for d, color, name in ((raw, "tab:blue", "raw updates"),
+                           (within, "tab:green", "within templates")):
+        ax.plot(d["layer"], d["best"], "-o", color=color, ms=3,
+                label=f"{name}, best number of lags")
+        ax.plot(d["layer"], d["one lag"], ":s", color=color, ms=2.5, label=f"{name}, one lag")
     ax.set_ylabel(r"held-out $R^2$ on $\Delta_\ell$")
-    ax.set_title("A: raw updates", fontsize=9)
-    ax.legend(loc="lower left")
+    ax.set_ylim(0, 1)
+    ax.set_title("A: what further lags add", fontsize=9)
+    ax.legend(loc="lower right", fontsize=7)
     ax = axes[1]
     ax.step(within["layer"], within["k*"], where="mid", color="tab:green", lw=1.2,
             label="within templates")
@@ -1179,31 +1181,43 @@ def direct_effects(layers: dict[str, tuple[pd.DataFrame, str, str]], pairs: pd.D
     return fig
 
 
-def tautology_t1(dfs: dict[str, pd.DataFrame], *, r2_col: str = "real_best_r2",
-                 fixed_k: bool = False) -> plt.Figure:
-    """T1 persistence-stratified AR R² vs #state-dirs removed; overlay any stores.
-
-    ``fixed_k=True`` marks the like-for-like variant: every point is an AR(1) fit over
-    all feasible depths. The default (``best over k``) is NOT comparable across
-    curves, because the selected k determines how many depths are scored — which is
-    why the paper plots the fixed-k version.
-    """
-    fig, ax = plt.subplots(figsize=(5.8, 3.7))
-    colors = {"factual": "tab:blue", "generic": "tab:green"}
-    for name, df in dfs.items():
-        c = colors.get(name, None)
-        ax.plot(df["m_removed"], df[r2_col], "-o", color=c, label=f"{name}: real")
-        ax.plot(df["m_removed"], df["scramble_null_r2"], "--", color=c, alpha=0.6,
-                label=f"{name}: scramble null")
-    ax.axhline(0, color="k", lw=0.6)
-    ax.set_xlabel("# top persistent state directions removed ($m$)")
-    suffix = " (AR(1), all depths)" if fixed_k else " (best over $k$)"
-    ax.set_ylabel(r"held-out AR $R^2$ on $\Delta$" + suffix)
-    ax.set_title("T1 · predictability with the top state directions removed")
-    ax.legend(fontsize=8)
+def _by_removed(sweeps: dict[str, dict], parts: dict[str, tuple[str, str]], ylabel: str,
+                title: str) -> plt.Figure:
+    """Curves over the number of state directions: a colour per part, a line style per kernel."""
+    fig, ax = plt.subplots(figsize=(FULL / 2, 2.8))
+    styles = {"one kernel for all depths": "-o", "one kernel per depth": ":s"}
+    for part, (color, label) in parts.items():
+        for name, style in styles.items():
+            curve = sweeps[name][part]
+            ax.plot(list(curve), list(curve.values()), style, color=color, ms=3,
+                    label=label if style == "-o" else None)
+    for name, style in styles.items():
+        ax.plot([], [], style, color="0.4", ms=3, label=name)
+    ax.set_xlabel("state directions $m$")
+    ax.set_ylabel(ylabel)
+    ax.set_ylim(-0.02, 1)
+    ax.set_title(title, fontsize=9)
+    ax.legend(fontsize=6.5, loc="upper right", bbox_to_anchor=(1, 0.93))
+    ax.grid(alpha=0.3)
     _int_ticks(ax)
     fig.tight_layout()
     return fig
+
+
+def stripped_scores(sweeps: dict[str, dict]) -> plt.Figure:
+    """fig14, T1: AR(1) after the top ``m`` state directions are removed, nothing cut.
+    ``sweeps[kernel][store]`` maps ``m`` to the held-out R² within what is left."""
+    return _by_removed(sweeps, {"factual": ("tab:blue", "factual prompts"),
+                                "generic": ("tab:green", "generic text")},
+                       r"held-out $R^2$ within what is left", "T1: $m$ directions removed")
+
+
+def split_scores(sweeps: dict[str, dict]) -> plt.Figure:
+    """fig15, T5: the explained share of all update variance, inside and outside the top ``m``
+    state directions, nothing cut. ``sweeps[kernel][part]`` maps ``m`` to the share."""
+    return _by_removed(sweeps, {"persistent": ("tab:red", "inside the $m$ directions"),
+                                "complement": ("tab:blue", "outside them")},
+                       r"explained share of $\Delta$ variance", "T5: the score split")
 
 
 def t5_floor(df: pd.DataFrame, *, r2_full: float | None = None, label="") -> plt.Figure:

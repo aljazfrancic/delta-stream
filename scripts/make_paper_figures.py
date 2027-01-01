@@ -236,32 +236,36 @@ def source_prefix():
                                  carry_cutoffs=(3, 7, 11))
 
 
-def tautology_factual_vs_generic():
-    """T1 persistence-stratified AR: factual + generic overlaid, at a common k.
+def removed_sweeps(store: str) -> dict | None:
+    """AR(1) against the number of state directions removed (T1) and split (T5): one uncut kernel
+    for all depths (check JJ) and one per depth (check HH), on every depth a lag exists for."""
+    out = {}
+    for name, suffix, key in (("one kernel for all depths", "v11t-kernels", "shared"),
+                              ("one kernel per depth", "v11r-kernels", "layer")):
+        js = tbl_json(f"{suffix}-{store}", "layer_kernels.json", exact=True)
+        if js is None:
+            return None
+        sweep = {int(m): c for m, c in sorted(js["sweep"].items(), key=lambda v: int(v[0]))}
+        out[name] = {"left": {m: c["removed"][key]["of its own variance"]
+                              for m, c in sweep.items()}} | {
+            part: {m: c["split"][key][part] for m, c in sweep.items() if m}
+            for part in ("persistent", "complement")}
+    return out
 
-    The per-store `t1_persistence_sweep.csv` takes a max over the k sweep, and the
-    winning k sets how many depths get scored (ℓ ≥ k), so overlaying two stores that
-    selected different k compares different depth sets. R13 recomputes the sweep at
-    k=1 (all feasible depths) for every store; that is what this figure plots.
-    """
-    df = tbl_csv("r13-common-depth-pressure", "t1_common_depth.csv")
-    if df is None:
+
+def stripped_scores():
+    """fig14, T1: factual prompts and generic text."""
+    found = {n: removed_sweeps(s) for n, s in (("factual", "410"), ("generic", "generic"))}
+    if None in found.values():
         return None
-    dfs = {}
-    for name, store in (("factual", "410m-factual-trained"),
-                        ("generic", "410m-generic-trained")):
-        sub = df[df["store"] == store]
-        if not sub.empty:
-            dfs[name] = sub
-    return figures.tautology_t1(dfs, r2_col="real_r2", fixed_k=True) if dfs else None
+    return figures.stripped_scores({k: {n: f[k]["left"] for n, f in found.items()}
+                                    for k in found["factual"]})
 
 
-def t5_floor():
-    df = tbl_csv("t5-taut-floor", "t5_taut_floor.csv")
-    if df is None:
-        return None
-    stats = tbl_json("t5-taut-floor", "t5_stats.json") or {}
-    return figures.t5_floor(df, r2_full=stats.get("r2_full"), label="factual")
+def split_scores():
+    """fig15, T5: factual prompts."""
+    found = removed_sweeps("410")
+    return figures.split_scores(found) if found else None
 
 
 def state_probe():
@@ -371,8 +375,8 @@ PAPER_FIGURES = [
     ("fig11_seed_stability", seed_stability),
     ("fig12_aL_spectrum", aL_spectrum),
     ("fig13_source_prefix", source_prefix),
-    ("fig14_tautology_factual_vs_generic", tautology_factual_vs_generic),
-    ("fig15_t5_floor", t5_floor),
+    ("fig14_tautology_factual_vs_generic", stripped_scores),
+    ("fig15_t5_floor", split_scores),
     ("fig16_state_probe", state_probe),
     ("fig17_solver_budget", solver_budget),
     ("fig18_output_dimension", output_dimension),

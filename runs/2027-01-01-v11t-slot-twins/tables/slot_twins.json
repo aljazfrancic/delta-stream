@@ -1,0 +1,46 @@
+{
+  "l1": {
+    "1": {
+      "namesake at random": 0.0006763098232929316,
+      "pairs of layers": 22,
+      "share with a twin": 0.5293133424723955
+    },
+    "11": {
+      "namesake at random": 0.00046969053132535674,
+      "pairs of layers": 12,
+      "share with a twin": 0.11830689223386137
+    },
+    "2": {
+      "namesake at random": 0.00048077524500271074,
+      "pairs of layers": 21,
+      "share with a twin": 0.4338341360058908
+    },
+    "5": {
+      "namesake at random": 0.00040347032527580804,
+      "pairs of layers": 18,
+      "share with a twin": 0.26895448215470535
+    }
+  },
+  "topk": {
+    "1": {
+      "namesake at random": 0.0003422894919624431,
+      "pairs of layers": 22,
+      "share with a twin": 0.14817158662330557
+    },
+    "11": {
+      "namesake at random": 0.0,
+      "pairs of layers": 12,
+      "share with a twin": 0.006949859128272799
+    },
+    "2": {
+      "namesake at random": 0.0004695103032811857,
+      "pairs of layers": 21,
+      "share with a twin": 0.10927971396224134
+    },
+    "5": {
+      "namesake at random": 0.00035539807493517497,
+      "pairs of layers": 18,
+      "share with a twin": 0.04570562110473977
+    }
+  }
+}

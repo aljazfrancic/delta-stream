@@ -4,9 +4,11 @@ beside one kernel for all layers."""
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from layer_dynamics.diagnostics import v11_kernels as vk
@@ -147,3 +149,23 @@ def test_svd_falls_back_where_the_fast_routine_fails(monkeypatch):
     monkeypatch.setattr(np.linalg, "svd", fail)
     u, s, vt = svd(a)
     assert np.allclose(s, want[1]) and np.allclose((u * s) @ vt, a)
+
+
+def test_summary_tells_the_second_estimator_from_the_layer_index(tmp_path):
+    """Runs with one kernel for all layers only keep the index of the layer in ``layer``."""
+    store = script("v11_kernel_summary").Store
+    for name, estimators, column in (("both", ("shared", "layer"), [2.5, 3.5, 4.5, 5.5]),
+                                     ("one", ("shared",), [1, 2, 1, 2])):
+        tables = tmp_path / name / "tables"
+        tables.mkdir(parents=True)
+        pd.DataFrame({"removed": 0, "part": "all", "prompt": [7, 7, 9, 9], "layer": column,
+                      "tot": [9.0, 8.0, 7.0, 6.0], "shared": [1.0, 2.0, 3.0, 4.0]}).to_csv(
+            tables / "sums.csv.gz", index=False)
+        (tables / "layer_kernels.json").write_text(json.dumps(
+            {"strip": {"0": {"all": {"n": 2, **{e: {} for e in estimators}}}}}))
+        s = store(tmp_path / name)
+        assert s.estimators == list(estimators) and s.layers == 2
+        part = s.part(0, "all")
+        assert set(part) == {"tot", "prompt", *estimators}
+        assert part["shared"].tolist() == [[1.0, 2.0], [3.0, 4.0]]
+        assert part["prompt"].tolist() == [7, 9]

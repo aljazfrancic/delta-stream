@@ -36,13 +36,14 @@ MEASURES = ("of its own variance", "of all variance", "layers equal")
 class Store:
     """The saved sums of one store, as ``[prompt, layer]`` arrays per part.
 
-    A prompt's rows stand together, in the order of the target layers; the column ``layer`` is the
-    residual of the estimator with one kernel per layer, not the index of the layer.
+    A prompt's rows stand together, in the order of the target layers. Where a run has the estimator
+    with one kernel per layer, the column ``layer`` is its residual, and else the index of the layer.
     """
 
     def __init__(self, root: Path) -> None:
         self.meta = json.loads((root / "tables/layer_kernels.json").read_text())
         self.sums = pd.read_csv(root / "tables/sums.csv.gz")
+        self.estimators = [e for e in ESTIMATORS if e in self.meta["strip"]["0"]["all"]]
         first = self.sums[self.sums["part"] == "all"]
         self.layers = int((first["prompt"] != first["prompt"].iloc[0]).to_numpy().argmax())
         labels = root / "tables/prompts.csv"
@@ -51,7 +52,7 @@ class Store:
     def part(self, removed: int, name: str) -> dict[str, np.ndarray]:
         t = self.sums[(self.sums["removed"] == removed) & (self.sums["part"] == name)]
         n = self.layers
-        out = {c: t[c].to_numpy(float).reshape(-1, n) for c in ("tot", *ESTIMATORS) if c in t}
+        out = {c: t[c].to_numpy(float).reshape(-1, n) for c in ("tot", *self.estimators)}
         return out | {"prompt": t["prompt"].to_numpy().reshape(-1, n)[:, 0]}
 
     def clusters(self, prompts: np.ndarray, *names: str) -> dict[str, np.ndarray]:
@@ -191,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     stores = {n: Store(p) for n, p in found.items()}
     factual = [n for n in ("410", "410-untrained", "410-untrained-s1", "gpt2", "gpt2-untrained",
                            "qwen", "p160", "p70") if n in stores]
-    est = tuple(e for e in ESTIMATORS if all(e in s.sums for s in stores.values()))
+    est = tuple(e for e in ESTIMATORS if all(e in s.estimators for s in stores.values()))
     out: dict = {"stores": list(stores), "networks": {}, "rows": {}}
 
     # every network by itself
@@ -211,6 +212,13 @@ def main(argv: list[str] | None = None) -> int:
                         e: kept(s, m, top, base, e) for e in est}
         out["networks"][n] = cell
         run.log(f"{n} done")
+
+    # described, no row: the explained share of all variance inside the 50 persistent directions
+    out["persistent directions"] = {
+        n: {"variance held": 1 - c["variance_left"], **{e: {
+            "of all variance": c["split"][e]["persistent"],
+            "inside": c["split"][e]["persistent"] / (1 - c["variance_left"])} for e in est}}
+        for n, s in stores.items() if (c := s.meta.get("sweep", {}).get("50"))}
 
     # HH1 to HH3: trained minus untrained
     for check, name in (("HH1", "within"), ("HH2", "all"), ("HH3, cells of 3", "cell3 pairs"),

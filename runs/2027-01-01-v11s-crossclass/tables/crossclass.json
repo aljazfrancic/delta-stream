@@ -1,0 +1,200 @@
+{
+  "bias": "fitted",
+  "by_step": {
+    "4096": {
+      "lipschitz": {
+        "geography": 4096.0,
+        "language": 4096.0,
+        "organization": 4096.0
+      },
+      "matrix": {
+        "geography": {
+          "geography": 0.8440043038554301,
+          "language": -0.015390350856453683,
+          "organization": -0.23085129493515932
+        },
+        "language": {
+          "geography": 0.10838680626986341,
+          "language": 0.8558599108275491,
+          "organization": -0.4945885258569094
+        },
+        "organization": {
+          "geography": 0.07012552197693667,
+          "language": -0.435570067046988,
+          "organization": 0.8883375083726912
+        }
+      },
+      "refit": {
+        "geography": {
+          "geography": 0.8441574995942229,
+          "language": 0.4960038112367433,
+          "organization": 0.3827685169130416
+        },
+        "language": {
+          "geography": 0.3650403373400155,
+          "language": 0.8585462959301098,
+          "organization": 0.35201078669068786
+        },
+        "organization": {
+          "geography": 0.34415630963198274,
+          "language": 0.3813745578238895,
+          "organization": 0.8888501128908588
+        }
+      },
+      "shuffled": {
+        "geography": {
+          "geography": 0.8102156473370787,
+          "language": 0.4771497206482971,
+          "organization": 0.37765461379655696
+        },
+        "language": {
+          "geography": 0.3717199285832262,
+          "language": 0.8376934795869283,
+          "organization": 0.3506358855637607
+        },
+        "organization": {
+          "geography": 0.3436237777302851,
+          "language": 0.3782878150041332,
+          "organization": 0.8689788062750389
+        }
+      }
+    },
+    "exact": {
+      "lipschitz": {
+        "geography": 1682.721591796875,
+        "language": 874.8695764160157,
+        "organization": 1413.9571948242187
+      },
+      "matrix": {
+        "geography": {
+          "geography": 0.841105758132083,
+          "language": -0.005084944669147662,
+          "organization": -0.22600383673319957
+        },
+        "language": {
+          "geography": 0.12141546484446952,
+          "language": 0.8600974721862683,
+          "organization": -0.49609839672137146
+        },
+        "organization": {
+          "geography": 0.07290651133058246,
+          "language": -0.4329824582519981,
+          "organization": 0.8828149026061685
+        }
+      },
+      "refit": {
+        "geography": {
+          "geography": 0.8411992058667994,
+          "language": 0.5021675173098326,
+          "organization": 0.3864519369975121
+        },
+        "language": {
+          "geography": 0.37671567565818,
+          "language": 0.8606329571818342,
+          "organization": 0.3539175476709251
+        },
+        "organization": {
+          "geography": 0.34859220327220575,
+          "language": 0.3839403506630116,
+          "organization": 0.8836296195469483
+        }
+      },
+      "shuffled": {
+        "geography": {
+          "geography": 0.8160841603174248,
+          "language": 0.4850547806174582,
+          "organization": 0.3840786583153455
+        },
+        "language": {
+          "geography": 0.37424640881295557,
+          "language": 0.8429220011873039,
+          "organization": 0.3531083668497452
+        },
+        "organization": {
+          "geography": 0.3464258056163362,
+          "language": 0.3822748690075438,
+          "organization": 0.8716776262624881
+        }
+      }
+    }
+  },
+  "classes": [
+    "geography",
+    "language",
+    "organization"
+  ],
+  "cross_mean": -0.1612703924002923,
+  "dims": {
+    "d_input": 4433,
+    "d_model": 1024,
+    "d_state": 32,
+    "n_layers": 24,
+    "rank": 32
+  },
+  "hyperparams": {
+    "batch_size": 128,
+    "fit_bias": true,
+    "input_steps": 25,
+    "keep_best": false,
+    "lambda_l1": 1.0,
+    "lambda_reg": 0.0001,
+    "lambda_reg_state": null,
+    "operator_lr": 0.01,
+    "operator_steps": 40,
+    "outer_iters": 10
+  },
+  "matrix": {
+    "geography": {
+      "geography": 0.8436256221717573,
+      "language": -0.005877841823788144,
+      "organization": -0.2260255888398892
+    },
+    "language": {
+      "geography": 0.12115176921205939,
+      "language": 0.8614702653894911,
+      "organization": -0.4957653221857914
+    },
+    "organization": {
+      "geography": 0.07236617327658956,
+      "language": -0.433471544040934,
+      "organization": 0.8797087471388592
+    }
+  },
+  "matrix_bias_refit": {
+    "geography": {
+      "geography": 0.8436494571154268,
+      "language": 0.5018115840791237,
+      "organization": 0.38634806271801847
+    },
+    "language": {
+      "geography": 0.37613035703151065,
+      "language": 0.8619986843796467,
+      "organization": 0.3538305392441663
+    },
+    "organization": {
+      "geography": 0.3489171105622476,
+      "language": 0.3839488406162803,
+      "organization": 0.880966319928195
+    }
+  },
+  "matrix_bias_refit_shuffled": {
+    "geography": {
+      "geography": 0.8156035226690187,
+      "language": 0.48447681898860795,
+      "organization": 0.38355289861596886
+    },
+    "language": {
+      "geography": 0.3742277978035201,
+      "language": 0.8426099416707971,
+      "organization": 0.35303596200757914
+    },
+    "organization": {
+      "geography": 0.3464073374023695,
+      "language": 0.3817523607443475,
+      "organization": 0.8717526106421091
+    }
+  },
+  "model": "pythia-410m-deduped",
+  "retention": -0.1871751430285598,
+  "within_mean": 0.8616015449000359
+}

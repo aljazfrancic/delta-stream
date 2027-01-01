@@ -1,0 +1,51 @@
+{
+  "codes": [
+    "solved"
+  ],
+  "families": {
+    "mlsae": {
+      "common": 4096.0,
+      "exact": {
+        "2026-12-22-v11e-mlsae-objsplit/base_r32": 2744.8242333984376,
+        "2026-12-22-v11e-mlsae-objsplit/base_r64": 2889.231181640625,
+        "2026-12-22-v11e-mlsae-objsplit/ssm_r32": 2737.7305517578125,
+        "2026-12-22-v11e-mlsae-s1/base_r32": 3024.1528271484376,
+        "2026-12-22-v11e-mlsae-s1/base_r64": 3105.72568359375,
+        "2026-12-22-v11e-mlsae-s1/ssm_r32": 2842.0663916015624,
+        "2026-12-22-v11e-mlsae-s2/base_r32": 2960.721328125,
+        "2026-12-22-v11e-mlsae-s2/base_r64": 3064.2610400390627,
+        "2026-12-22-v11e-mlsae-s2/ssm_r32": 2862.608583984375,
+        "2026-12-29-v11h-fixedsplit-mlsae-s1/base_r32": 2895.888076171875,
+        "2026-12-29-v11h-fixedsplit-mlsae-s1/base_r64": 2961.7266357421877,
+        "2026-12-29-v11h-fixedsplit-mlsae-s1/ssm_r32": 2681.409169921875,
+        "2026-12-29-v11h-fixedsplit-mlsae-s2/base_r32": 2899.8682177734377,
+        "2026-12-29-v11h-fixedsplit-mlsae-s2/base_r64": 2999.2574560546877,
+        "2026-12-29-v11h-fixedsplit-mlsae-s2/ssm_r32": 2739.0912158203128,
+        "2026-12-29-v11h-tmplsplit-mlsae/base_r32": 2940.887607421875,
+        "2026-12-29-v11h-tmplsplit-mlsae/base_r64": 3056.7549755859377,
+        "2026-12-29-v11h-tmplsplit-mlsae/ssm_r32": 2833.8570849609378
+      },
+      "fits": [
+        "2026-12-22-v11e-mlsae-s1",
+        "2026-12-22-v11e-mlsae-s2",
+        "2026-12-29-v11h-fixedsplit-mlsae-s1",
+        "2026-12-29-v11h-fixedsplit-mlsae-s2",
+        "2026-12-22-v11e-mlsae-objsplit",
+        "2026-12-29-v11h-tmplsplit-mlsae"
+      ]
+    },
+    "mlsae-long": {
+      "common": 8192.0,
+      "exact": {
+        "2026-12-22-v11e-mlsae-long/base_r32": 5047.414716796875,
+        "2026-12-22-v11e-mlsae-long/base_r64": 4830.310107421875,
+        "2026-12-22-v11e-mlsae-long/ssm_r32": 5944.787109375
+      },
+      "fits": [
+        "2026-12-22-v11e-mlsae-long"
+      ]
+    }
+  },
+  "gate_tol": 0.0001,
+  "tol": 0.001
+}

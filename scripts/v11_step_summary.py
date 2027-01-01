@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
                                 layers[f"{fit}|ss_tot"][:, :cut].sum(1), layers[f"{fit}|{by}"])
 
     def r2(fit: str, arm: str, codes: str) -> float:
-        return float(arms.loc[(name(fit), arm, codes), "r2"])
+        return float(1 - ss(fit, arm, codes).sum() / layers[f"{name(fit)}|ss_tot"].sum())
 
     # --- the comparisons ------------------------------------------------------------------------
     table, gaps = [], {}

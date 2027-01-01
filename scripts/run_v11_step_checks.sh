@@ -4,9 +4,10 @@
 #   V11_DATE=2027-01-01 scripts/run_v11_step_checks.sh              # finished steps are skipped
 #
 # Every saved fit of the re-inference protocol is scored again with one stated step rule, on the
-# GPU and one job at a time: about an hour for the three rules, two and a half for the solved codes
-# of Pythia-410m's fits behind Table 4, and an hour and a half for the fits that had no checkpoint (Pythia-70m, the
-# class transfer).
+# GPU and one job at a time: about an hour for the three rules, three for the solved codes of
+# Pythia-410m's fits behind Table 4, an hour and a half for the fits that had no checkpoint
+# (Pythia-70m, the class transfer), and half an hour for the fit over the trained TopK dictionary
+# whose training codes are solved far further (400 steps per update).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -70,6 +71,7 @@ solved_fits() {  # Pythia-410m's fits behind Table 4; mlsae-s0 and l1-s0 are on 
   score 410-untrained $C410 --family untrained $E-untrained-l1
   score 410-mlsae $C410 --family mlsae $E-mlsae-s{1,2} $H-fixedsplit-mlsae-s{1,2} \
     $E-mlsae-objsplit $H-tmplsplit-mlsae --family mlsae-long $E-mlsae-long
+  score 410-tied $C410 --family mlsae $H-tied-mlsae-s{0,1,2} --family l1 $H-tied-l1-s0
 }
 
 # --- fits that had no checkpoint; each has to repeat its recorded scores ------------------------
@@ -97,5 +99,7 @@ step crossclass tables/crossclass.json $C410 scripts/phase4_crossclass.py --rank
   --sources-npz data/pythia-410m-deduped/v11c/sources_mlsae.npz --lambda-l1 1.0 \
   --outer-iters 10 --bias fitted --refit-bias 4 --steps exact 4096
 solved_fits
+step topk-deep tables/solver_budget.json $C410 scripts/v11_solver_budget.py --bias fitted \
+  --sources-npz data/pythia-410m-deduped/v11/sources_trained_topk_s0.npz --fit deep
 step summary tables/summary.json $C410 scripts/v11_step_summary.py --runs "$DATE-$TAG-"
 [ ! -f "$failed" ]

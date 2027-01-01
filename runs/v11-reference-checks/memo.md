@@ -273,3 +273,7 @@ Check Z3 froze "the size of Δ_j alone" as a baseline that the paper would repor
 ## Correction, 2027-01-01 (fifteenth review)
 
 An error of interpretation of ours. Checks Z2 and Z5 use one kernel for all layers where they compare networks. "What follows the individual prompt is six times as strong on 410m as on the untrained copies" (0.08 against 0.014) is a statement about that kernel. With one kernel per layer it is 0.19 against 0.14 on both copies, and 0.15 against 0.25 on GPT-2-small. The paper no longer says that this part is learned on one of two models. The falls of the sublayer writes within templates (Z5: 0.66 to 0.44, 0.50 to 0.22; untrained 0.64 to 0.13, 0.23 to 0.16) have the same limit; the orders k* of Z5 are fitted per layer and stand. Numbers with both estimators: `runs/v11-kernel-checks/memo.md`.
+
+## Note, 2027-01-01 (sixteenth review)
+
+The re-inferred margins of check Z4 were scored again with a stated step for every arm (`runs/v11-step-checks/memo.md`). Planting a signal of 0.15 moves the tied state-space model by at most 11% of what frozen codes credit with the exact step and 5% with a common one (13% as recorded), and the untied model's gain is smaller with the signal than without it in three of four cases under each. The row stands. The margin of −0.0153 that the tied model has over TopK codes without any signal is mostly the step: −0.0041 and −0.0004. So "what one fit can miss" was the wrong explanation for it.

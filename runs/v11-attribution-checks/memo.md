@@ -299,3 +299,7 @@ Removing the latent itself takes away 0.44–0.97 of the clean probability over 
 ## Correction, 2027-01-01 (fifteenth review)
 
 Check Y5 uses one kernel for all layers, like P2 before it. What it says about how much is shared by prompts with the same answer *inside* one network is a statement about that kernel; with one kernel per layer less is kept (45% on 410m, 53% on GPT-2-small and 45% on Qwen2, on the repaired exchange of check Z2 and cells of three). No comparison between trained and untrained networks may be read off either: `runs/v11-kernel-checks/memo.md`.
+
+## Note, 2027-01-01 (sixteenth review)
+
+The re-inferred margins of check Y7 were scored again with a stated step for every arm (`runs/v11-step-checks/memo.md`): the tied state-space model is at +0.0002 (exact step) or −0.0002 (common) on the planted data, +0.0002 as recorded. The row "the score is blind" stands.

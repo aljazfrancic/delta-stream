@@ -152,6 +152,10 @@ def infer_inputs(
 
     A fixed step budget from the warm start ``u0``, not a converged solution; see
     :mod:`layer_dynamics.diagnostics.code_solver` for one with a duality-gap certificate.
+    The step size is ``1/lipschitz``, halved until the quadratic bound holds and never raised.
+    Callers pass the value their own training ended with, so two models can be refit with
+    different steps, and after 100 steps that moves the score. For the same rule in every arm
+    see :mod:`layer_dynamics.diagnostics.v11_step_rule`.
 
     Operators are parameters that should generalise; the per-example inputs ``u`` are a
     code inferred per example. The honest generalisation test (and the Gate-3 protocol)

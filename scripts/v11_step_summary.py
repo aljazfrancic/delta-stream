@@ -417,6 +417,18 @@ def main(argv: list[str] | None = None) -> int:
                            weights_only=False)["meta"]["lipschitz"]
         steps.setdefault(r["fit"], {})[r["arm"]] = [float(start), float(r["lipschitz"])]
 
+    # fits whose training codes were solved further too (400 steps per update)
+    deep = {}
+    for key, fit in (("mlsae", f"{E}mlsae-deep"), ("l1", f"{E}l1-deep"),
+                     ("topk", f"{args.runs}topk-deep")):
+        p = ROOT / fit / "tables/solver_budget.json"
+        if not p.exists():
+            missing.append(fit)
+            continue
+        found = json.loads(p.read_text())["gaps"]
+        deep[key] = {f"{kind}/{at}": found[f"{kind}/{at}"]["answer"]
+                     for kind in ("rank_matched", "param_matched") for at in ("100", "solved")}
+
     def different(a: str, b: str) -> list[int]:
         both = [x for x in steps.values() if a in x and b in x]
         return [sum(x[a][1] != x[b][1] for x in both), len(both)]
@@ -428,6 +440,7 @@ def main(argv: list[str] | None = None) -> int:
            # 1/L_max is the longest step that is safe for any codes; backtracking can pass it
            "decoders_ending_on_a_step_longer_than_exact": [
                int((ends["recorded"] < ends["exact"]).sum()), len(ends)],
+           "trained_on_solved_codes": deep,
            "levels": levels[["fit", "arm", "codes", "lipschitz", "steps", "r2", "l0_of_alive"]
                             ].to_dict("records"),
            "active_outside_alive": int(top["active_outside_alive"].sum()),

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
+import pytest
 import torch
 
 from layer_dynamics.diagnostics.operator_spectrum import (
     a_operators,
     apply_scalar_gauge,
+    contribution_reach,
     spectrum_by_depth,
     spectrum_cosine,
     spectrum_rel_diff,
@@ -120,3 +123,14 @@ def test_spectrum_cosine_is_near_vacuous_on_random_spectra():
 def test_state_path_tau_recovers_a_known_e_folding():
     decay = {"gaps": [1, 2, 3, 4], "ratio_to_gap1": np.exp(-np.arange(4) / 2.0)}
     np.testing.assert_allclose(state_path_tau(decay), 2.0, rtol=1e-6)
+
+
+def test_contribution_reach_reads_the_length_back():
+    """Shares that fall like exp(−2g/τ) are contributions that fall like exp(−g/τ)."""
+    rows = [{"source": j, "target": t, "share": np.exp(-2 * (t - j) / 1.7)}
+            for j in range(10) for t in range(j, 10)]
+    rows[1]["share"] = 50.0                               # source 0: no dictionary, left out
+    r = contribution_reach(pd.DataFrame(rows))
+    assert r["gaps"] == list(range(1, 9))
+    assert r["ratio_to_gap1"][:2] == pytest.approx([1.0, np.exp(-1 / 1.7)])
+    assert r["tau"] == pytest.approx(1.7)

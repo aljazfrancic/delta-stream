@@ -88,3 +88,12 @@ Each sentence of the paper that rests on these comparisons is evaluated under ev
 ## Running
 
 `V11_DATE=2027-01-01 scripts/run_v11_step_checks.sh`. `tables/ss_by_prompt.csv.gz` of each run has the sums of squares per fit, arm, codes and test prompt. `scripts/v11_step_summary.py` computes every row.
+
+## Descriptions without a row (added 2027-01-01, after the commit of the criteria; every number was known)
+
+The same review quoted four sets of numbers that were on record or could be read from stored tables. They go through a repository script before they enter the paper (`scripts/v11_recorded_descriptions.py`, run `2027-01-01-v11s-descriptions`), have no rule, and are marked there as added after a review:
+
+- how much the previous update explains of what follows the individual prompt, on all five trained models (the paper had two; `runs/2026-12-31-v11r-summary`);
+- the R² of AR(1) *inside* the 50 persistent directions, where the paper had it as a share of all variance (`runs/2026-12-31-v11r-kernels-*`);
+- the answer to the question Step 5 of Phase 1 opens with: is an update better predicted from the preceding updates than from the layer's input;
+- how fast what an earlier layer's codes contribute through the state falls with distance in the frozen-code fits (`pair_contributions.csv` of `2026-12-31-v11l-own-*` and `2026-12-31-v11m-pairs-410-untrained-*`), and by the same measure in the re-inference fits. The paper's "roughly halves per layer" and "reaches further in an untrained network" were read from the re-inference fits only.

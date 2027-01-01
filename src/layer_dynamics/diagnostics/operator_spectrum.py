@@ -133,6 +133,22 @@ def state_path_tau(decay: dict) -> float:
     return float(-1.0 / slope) if slope < 0 else float("inf")
 
 
+def contribution_reach(shares, *, max_gap: int = 8) -> dict:
+    """How what a source layer contributes through the state falls with the depth gap.
+
+    ``shares`` has one row per pair of layers (``source``, ``target``, ``share``: the variance
+    of the contribution over the target's, as ``v11_reference.contribution_shares`` returns
+    it). Same form as :func:`state_path_decay`, with realised contributions in place of operator
+    norms: the root of the share, averaged over the pairs at a gap, relative to gap 1. The
+    first layer has no dictionary in most fits and is left out as a source.
+    """
+    t = shares[(shares["source"] > 0) & (shares["target"] > shares["source"])]
+    size = np.sqrt(t["share"]).groupby(t["target"] - t["source"]).mean()
+    size = size[(size.index <= max_gap) & (size > 0)]
+    out = {"gaps": size.index.to_list(), "ratio_to_gap1": (size / size.loc[1]).to_list()}
+    return out | {"tau": state_path_tau(out)}
+
+
 def apply_scalar_gauge(model, c: np.ndarray):
     """In-place per-layer scalar gauge ``z_ℓ → c_ℓ z_ℓ``; the model's output is unchanged.
 

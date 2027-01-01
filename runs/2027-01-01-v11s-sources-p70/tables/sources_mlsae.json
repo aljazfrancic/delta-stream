@@ -1,0 +1,30 @@
+{
+  "M_star": 32768,
+  "alive_count": [
+    0,
+    32768,
+    32768,
+    32768,
+    32768,
+    32768
+  ],
+  "d_model": 512,
+  "init_l0": 0.0004069010416666667,
+  "matched_recon_r2_mean": 0.6845833013133106,
+  "matched_recon_r2_min": 0.580723485659405,
+  "model": "pythia-70m-deduped",
+  "n_examples": 1000,
+  "n_latents_full": 32768,
+  "n_source_layers": 6,
+  "out_npz": "data/pythia-70m-deduped/v11s/sources_eleuther.npz",
+  "recon_r2": [
+    null,
+    0.8688685355254884,
+    0.7192203237508434,
+    0.638215646008043,
+    0.6158885156227728,
+    0.580723485659405
+  ],
+  "sae_template": "EleutherAI/sae-pythia-70m-deduped-32k",
+  "suite": "eleuther"
+}

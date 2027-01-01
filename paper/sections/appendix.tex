@@ -962,7 +962,7 @@ Not seen: anything in Z3 and Z5, the other plantings of Z4, and every fit of Z6.
     & \quad $\Rsq$ added to all other lags & $0.48$, $+0.26$; $0.69$, $+0.30$ & \\
     \midrule
     Z4 & a planted signal's effect on the re-inferred margin over the per-layer decoder, relative to the gain on frozen codes, five plantings: tied; untied SSM ($\le 0.2$ in all) & $\le 0.13$; $\le 0.11$ in four; the fifth fails its control ($0.49$ of the signal, $0.5$ asked for) & control failed in one cell \\
-    Z5 & depths at which the MLP write needs one lag within templates ($\ge 80\%$, or $\le 50\%$); median $\kstar$ of the attention write & 2 of 23; 3 & raw updates only \\
+    Z5 & depths at which the MLP write needs one lag within templates ($\ge 80\%$, or $\le 50\%$); median $\kstar$ of the attention write (kernels cut, \cref{app:order}) & 2 of 23; 3 & raw updates only \\
     Z6 & share of the CLT's lead at equal size that a second dictionary of the same layer recovers, trained without the test prompts: \pythia{}; GPT-2-small ($\ge 0.8$ on both, or $\le 0.5$) & $1.33$; $0.61$ & depends on the model \\
     & \quad CLT $-$ two-dictionary decoder on new templates (interval below 0) & $-0.033$ \CI{$-0.046$}{$-0.022$} & stands \\
     Z7 & Granger cells significant within templates, and after the exchange, updates scaled per template: \pythia{}; untrained; GPT-2-small ($\ge 95\%$, $\le 5\%$) & $112$ of $112$, $\le 1$; $112$, $\le 1$; $43$ of $43$, $\le 1$ & holds within templates \\

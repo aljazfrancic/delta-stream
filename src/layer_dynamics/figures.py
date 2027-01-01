@@ -1195,9 +1195,11 @@ def _by_removed(sweeps: dict[str, dict], parts: dict[str, tuple[str, str]], ylab
         ax.plot([], [], style, color="0.4", ms=3, label=name)
     ax.set_xlabel("state directions $m$")
     ax.set_ylabel(ylabel)
-    ax.set_ylim(-0.02, 1)
+    ax.set_ylim(-0.02, 1.28)                             # room for the legend above the curves
+    ax.set_yticks(np.arange(0, 1.1, 0.2))
     ax.set_title(title, fontsize=9)
-    ax.legend(fontsize=6.5, loc="upper right", bbox_to_anchor=(1, 0.93))
+    ax.legend(fontsize=6.5, loc="upper center", ncol=2, frameon=False, columnspacing=0.9,
+              handlelength=1.5, handletextpad=0.5)
     ax.grid(alpha=0.3)
     _int_ticks(ax)
     fig.tight_layout()

@@ -437,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
                    **{c: x["cells"].get(c, {}).get("holds") for c in CODES}}
                   for k, x in claims.items()]).to_csv(run.path("tables/claims.csv"), index=False)
     print(pd.DataFrame(table).pivot_table(index=["comparison", "row"], columns="codes",
-                                          values="gap", sort=False)[list(CODES)].round(4)
+                                          values="gap", sort=False).reindex(columns=CODES).round(4)
           .to_string())
     for k, x in claims.items():
         print(f"{k:5s} {x['row']:24s} {x['claim']}")

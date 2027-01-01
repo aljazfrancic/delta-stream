@@ -1,0 +1,52 @@
+{
+  "codes": [
+    "recorded",
+    "exact",
+    "common"
+  ],
+  "families": {
+    "gpt2-untrained": {
+      "common": 1024.0,
+      "exact": {
+        "2026-12-22-v11e-gpt2-untrained-l1-lam1/base_r32": 227.73045501708984,
+        "2026-12-22-v11e-gpt2-untrained-l1-lam1/base_r64": 226.37719940185548,
+        "2026-12-22-v11e-gpt2-untrained-l1-lam1/ssm_r32": 755.1422827148438
+      },
+      "fits": [
+        "2026-12-22-v11e-gpt2-untrained-l1-lam1"
+      ]
+    },
+    "gpt2-untrained-0.3": {
+      "common": 256.0,
+      "exact": {
+        "2026-12-22-v11e-gpt2-untrained-l1-lam0.3/base_r32": 97.76555877685547,
+        "2026-12-22-v11e-gpt2-untrained-l1-lam0.3/ssm_r32": 215.66053802490234
+      },
+      "fits": [
+        "2026-12-22-v11e-gpt2-untrained-l1-lam0.3"
+      ]
+    },
+    "gpt2-untrained-10": {
+      "common": 8192.0,
+      "exact": {
+        "2026-12-22-v11e-gpt2-untrained-l1-lam10/base_r32": 2884.47234375,
+        "2026-12-22-v11e-gpt2-untrained-l1-lam10/ssm_r32": 7707.343623046875
+      },
+      "fits": [
+        "2026-12-22-v11e-gpt2-untrained-l1-lam10"
+      ]
+    },
+    "gpt2-untrained-3": {
+      "common": 4096.0,
+      "exact": {
+        "2026-12-22-v11e-gpt2-untrained-l1-lam3/base_r32": 768.7175463867187,
+        "2026-12-22-v11e-gpt2-untrained-l1-lam3/ssm_r32": 2558.8600048828125
+      },
+      "fits": [
+        "2026-12-22-v11e-gpt2-untrained-l1-lam3"
+      ]
+    }
+  },
+  "gate_tol": 0.0001,
+  "tol": 0.001
+}

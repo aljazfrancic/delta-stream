@@ -198,3 +198,7 @@ All three pairs meet the criterion of the script (between-band distance larger t
 ## Addition, 2026-12-31 (tenth review)
 
 The test across token positions (Step 3) had no template control and no untrained one. With template means removed 8 of 12 transfers stay negative and the others keep 13% to 24% of the position's own R². On an untrained copy 6 of the 9 that can be scored are negative. So the failure on raw updates stands, and it does not need training: `runs/v11-size-checks/memo.md` (CC2).
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+**"First order" and k\* ≈ 1 are withdrawn** (`runs/v11-order-checks/memo.md`). The fits behind k\* were all cut to rank 256. With one lag there are 256 inputs, so that fit was not cut at all, and the fits with more lags were. Uncut, with one fit per layer, k\* is 1 at 18 of the 23 layers (17 of the 22 that have a choice), 2 at four and 3 at ℓ = 17, and the number of lags chosen on training prompts explains +0.047 [+0.041, +0.054] more of the variance than one lag. That the lags after the first are "reconstruction-negligible" is wrong. H2's failure does not rest on the cut: without it the bands' own scores are 0.91, 0.86 and 0.82 and every kernel from another band scores between −0.70 and −2.46. Branch B's state was made first-order because of k\* ≈ 1. The model is as it was; the reason given for its order does not hold. A regression on the layer's own input does as well as one on any number of earlier updates on this model, so k\* does not give the order of the dynamics in any case.

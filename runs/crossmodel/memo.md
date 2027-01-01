@@ -172,3 +172,7 @@ scripts/run_crossmodel.sh both        # wave 1: GPT-2-small + Pythia-160m (H1 ->
 scripts/run_crossmodel.sh wave2       # wave 2: Qwen2-0.5B (full) + GPT-2 medium/large (H1/H2)
 scripts/plot_depth_scaling.py         # -> runs/crossmodel/figures/depth_scaling.svg
 ```
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+**k\* = 1 everywhere, and GPT-2's "anomaly", are withdrawn** (`runs/v11-order-checks/memo.md`). The kernels behind k\* were cut to one rank for every number of lags, which favours one lag. Uncut, per layer: k\* = 1 at 9 of the 10 layers of GPT-2-small that have a choice (median 1), at 10 of 10 of Pythia-160m (1), 7 of 22 of Qwen2 (2), 9 of 22 of GPT-2-medium (2) and 8 of 34 of GPT-2-large (2). The number of lags chosen on training prompts explains more of the variance than one lag in each, by 0.038, 0.013, 0.083, 0.073 and 0.104, every interval above zero. The low-rank ridge of GPT-2-small (0.146) was an error of ours and no property of the network: the intercept of the uncut map was kept after the cut. With its own intercept it is 0.725, cut in the fitted values 0.903 (Pythia-410m: 0.908), uncut 0.912.

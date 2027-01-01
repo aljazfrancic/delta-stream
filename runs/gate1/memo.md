@@ -128,3 +128,7 @@ scripts/step4_cca.py          --config configs/pythia-410m-deduped.yaml --desc p
 scripts/step5_ar.py           --config configs/pythia-410m-deduped.yaml --desc ph1-step5-410md    --step3-csv <step3>/tables/ridge_r2.csv
 scripts/step5_context_null.py --config configs/pythia-410m-deduped.yaml --desc ph1-step5ctx-410md --n-context 1000
 ```
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+Two errors of ours are in the numbers above (`runs/v11-order-checks/memo.md`). **The low-rank ridge (Step 3)** kept the intercept of the uncut map after cutting it to a rank, so every prediction misses what the cut took from the mean state. 0.602 is 0.771 with the intercept of the cut map, 0.908 when the fitted values are cut instead of the coefficients, and 0.921 uncut. The gate passes by more, and no verdict changes. **The sweep over the number of lags (Step 5)** cuts every kernel to one rank by the size of its coefficients, which takes more from a fit the more lags it has. Uncut, one kernel for all layers scores 0.598 with one lag and rises to 0.891 with twenty (each on the layers that have so many); on the last four layers 0.777 with one lag and 0.892 with fifteen. The recorded tables stay as they are.

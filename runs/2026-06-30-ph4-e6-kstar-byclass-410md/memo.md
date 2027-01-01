@@ -55,3 +55,7 @@ robust to rank and N) is the reported quantity and is stable at 1 across all cla
 E6 closes the pre-registered "k* across relation types" check: the first-order effective depth is
 class-invariant. The paper can state k*≈1 as a property of query-position factual recall in general,
 with circuit-specificity living in the *kernels*, not the *order*.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The k\* of this memo come from kernels cut to one rank for every number of lags, which favours one lag (`runs/v11-order-checks/memo.md`). Uncut, the median over layers is 1 in each class, and further lags add in each: +0.039 (geography), +0.019 (language), +0.033 (organization), every interval above zero. "First-order is universal across these circuits" is withdrawn.

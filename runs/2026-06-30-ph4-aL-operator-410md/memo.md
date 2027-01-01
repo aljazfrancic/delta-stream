@@ -62,3 +62,7 @@ ends, for both.)
 - **Honest scope:** the per-layer ρ profile is only moderately shared across dictionaries
   (0.54) — report the *spectrum-level* invariance (0.99), not a claim that each layer's
   ρ is pinned. Figures: `figures/{eig_plane,rho_by_depth,modulus_hist,state_decay}.svg`.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The reading "contractive + short memory ⇒ a first-order SSM is exactly the right model" used k\* ≈ 1, which is withdrawn (`runs/v11-order-checks/memo.md`). The spectra and the decay are descriptions of the fitted model and do not show that the network's dynamics are of first order.

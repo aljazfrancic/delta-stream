@@ -93,3 +93,7 @@ characterization (non-stationary, query-position-specific *kernel*) scopes *whic
 where; E4 establishes the *phenomenon* is not factual-recall-specific. Both outcomes were
 pre-judged publishable; this is the generality-confirming one, and it strengthens the spine of the
 paper (reconstruction + characterization of a general structure) rather than a narrow circuit.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The k\* and the curves over the number of lags on generic text come from kernels cut to one rank, which favours one lag (`runs/v11-order-checks/memo.md`). Uncut, with one fit per layer, the median k\* is 3 (k\* = 1 at 5 of 22 layers), and the lags chosen on training text add +0.051 to the average score of a layer and +0.008 to the pooled one.

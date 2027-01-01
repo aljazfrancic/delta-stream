@@ -216,3 +216,7 @@ By the reading set before the run the third cell is "no lead shown": the interva
 ## Changed after the freeze
 
 The summary divides the second scrambled fit as Addendum E did (amendment above). It reads where the recorded search starts and ends (two counts, no rule). Check Y7's fit is older than the table field for the planted share, so the first L1 run stopped there; the share is now read from the run's recorded command line, and the run was repeated. The class transfer's two steps are read by name, not by position (found before the final summary). A run of the solved codes on the CPU was too slow and was stopped and deleted without a result.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+Two statements of this memo are corrected by check JJ (`runs/v11-order-checks/memo.md`). "Updates are better predicted from the layer's input than from earlier updates at every depth (0.92 against 0.88)" compared an uncut ridge with cut lag fits; without the cut, on all inputs for both and with the number of lags chosen on training prompts, the two differ by 0.004 on Pythia-410m (the input "does as well"), and the updates are ahead on GPT-2-medium (0.018), Qwen2 (0.022) and GPT-2-large (0.029). "No lead is left over any dictionary once the training codes are solved too" was read at equal penalty, where the per-layer decoder uses 12 to 25% more latents. At equal sparsity the state-space model is behind over the MLSAE (−0.0025) and L1 (−0.002 to −0.003) and ahead over the trained TopK dictionary (+0.004 to +0.010), so the paper no longer claims it.

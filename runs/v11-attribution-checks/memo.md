@@ -303,3 +303,7 @@ Check Y5 uses one kernel for all layers, like P2 before it. What it says about h
 ## Note, 2027-01-01 (sixteenth review)
 
 The re-inferred margins of check Y7 were scored again with a stated step for every arm (`runs/v11-step-checks/memo.md`): the tied state-space model is at +0.0002 (exact step) or −0.0002 (common) on the planted data, +0.0002 as recorded. The row "the score is blind" stands.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+Check Y6 is not cut and stands. Check Y4's band kernels were cut to rank 256; uncut: −0.70 to −2.46 on the trained network, −0.76 to −1.18 and −0.74 to −1.14 on the untrained ones, −0.47 to −0.52 on untrained GPT-2-small, and +0.20 to +0.84 (Pythia-410m) and +0.53 to +1.00 (GPT-2-small) on planted data. Its row stands (`runs/v11-order-checks/memo.md`).

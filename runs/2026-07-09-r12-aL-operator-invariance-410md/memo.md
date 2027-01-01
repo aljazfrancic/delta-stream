@@ -82,3 +82,7 @@ decoder subspace ~0.6, feature-set Jaccard 0.89, and now the invariant state-pat
 - `tests/test_operator_spectrum.py`: +4 tests (gauge preserves output; ρ moves but the
   state path does not; the cosine is vacuous on random spectra; `state_path_tau` recovers
   a known e-folding). **12 green in that file, 208 repo-wide.**
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The decay of the state path was called "the mechanism consistent with k\* ≈ 1". k\* ≈ 1 is withdrawn (`runs/v11-order-checks/memo.md`), and the decay stands as a description of the fitted model.

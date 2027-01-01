@@ -115,3 +115,7 @@ Runs `2026-12-31-v11r-*` (started on 2026-12-31, the last ones finished after mi
 **Correction, 2027-01-01.** The fourth point just above misreads the transfer table. Its values are shares of the target's own R², so 0.25 means a quarter of the trained network's own within-template score, and −0.14 a score below zero on the untrained one. The rows and the conclusion do not change.
 
 **Correction, 2027-01-01.** The table of the differences stands in App. M of the paper (Table 25), not in App. C as written under "What follows for the paper".
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The estimator with one kernel for all layers is cut to rank 128 by the size of its coefficients, and the cut does not cost every network the same (`runs/v11-order-checks/memo.md`). Every row of this memo for that estimator was read again without the cut: 35 of 38 are the same. The share that a template carries is now "partial" on GPT-2-small (0.76) and "mostly within" on its untrained copy (0.48), and the share kept on new templates is "partial" on Pythia-160m (0.79). Levels change more than rows: 0.60 in place of 0.52 on Pythia-410m, 0.72 in place of 0.63 on GPT-2-small. The estimator with one kernel per layer chose its rank on training prompts, and "no cut" won in all but four of the 980 recorded choices, so its numbers stand.

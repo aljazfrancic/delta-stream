@@ -86,3 +86,7 @@ MLP-feedthrough-dominance of the fitted SSM (|D| ≫ |C|).
 Optional mechanism analysis; does not change any gate. Same 3-class / 1555-ex factual
 store, query position. The energy split (78/22 MLP/attn) is Pythia-specific
 (`parallel_attn_mlp=True`); serial-block families would need a re-collection.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+"The MLP write is strictly first-order at every depth" comes from kernels cut to one rank for every number of lags (`runs/v11-order-checks/memo.md`). Uncut, k\* = 1 at 19 of the 22 layers with a choice, and further lags add +0.038 [+0.033, +0.045]; for the attention write 6 of 22 and +0.080 [+0.070, +0.091]. The sentence is withdrawn for raw writes as well; within templates v1.1 had withdrawn it before.

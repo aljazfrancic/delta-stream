@@ -277,3 +277,7 @@ An error of interpretation of ours. Checks Z2 and Z5 use one kernel for all laye
 ## Note, 2027-01-01 (sixteenth review)
 
 The re-inferred margins of check Z4 were scored again with a stated step for every arm (`runs/v11-step-checks/memo.md`). Planting a signal of 0.15 moves the tied state-space model by at most 11% of what frozen codes credit with the exact step and 5% with a common one (13% as recorded), and the untied model's gain is smaller with the signal than without it in three of four cases under each. The row stands. The margin of −0.0153 that the tied model has over TopK codes without any signal is mostly the step: −0.0041 and −0.0004. So "what one fit can miss" was the wrong explanation for it.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+Check Z5 counts layers at which one lag is enough for the sublayer writes, with kernels cut to rank 256 for every number of lags (`runs/v11-order-checks/memo.md`). Uncut: one lag is enough at 1 of 22 layers for the MLP write within templates (median k\* 2, gain +0.064) and at none for the attention write (median 3, +0.103). On raw writes the counts are 19 and 6 of 22. The untrained MLP write has 4 of 22 raw and 1 of 22 within templates, where the table above has 23 and 18 of 23. The row ("raw updates only") rests on the trained writes within templates and is the same without the cut.

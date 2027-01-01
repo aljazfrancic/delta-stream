@@ -100,3 +100,7 @@ scripts/phase4_pressure_tests.py --config configs/pythia-410m-deduped.yaml \
   --desc ph4-pressure-410md --seed 0
 ```
 Generic-text replication (E4/E7 store) is the companion run `ph4-pressure-410md-general`.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The level of T1, T4 and T5 is that of one kernel for all layers cut to a rank of at most 128 by the size of its coefficients, and "the surviving structure is first-order" compares an uncut number of lags with cut ones (`runs/v11-order-checks/memo.md`). That sentence is withdrawn. Uncut, AR(1) with the 50 directions removed scores 0.523 on the trained network and 0.542 and 0.556 on the two untrained copies (0.436, 0.503 and 0.518 with the cut), and the split of T5 for AR(1) at m = 50 is 0.598 = 0.279 + 0.319.

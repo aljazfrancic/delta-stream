@@ -70,3 +70,7 @@ the paper's source design: sparse sources at every layer are load-bearing, late 
 and cross-layer propagation is a small additive term on top of dominant per-layer feedthrough. With
 E3 it bounds the decomposition from both sides — removing propagation costs little (+0.73 vs +0.77),
 removing per-layer sources is catastrophic (floor) — a clean, complete ablation story.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+"Consistent with k\* ≈ 1 (first-order)" no longer holds, because k\* ≈ 1 came from cut kernels and is withdrawn (`runs/v11-order-checks/memo.md`). The comparison of the initial states is not affected.

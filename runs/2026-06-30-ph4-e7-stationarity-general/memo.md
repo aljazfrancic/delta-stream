@@ -75,3 +75,7 @@ critique.
 
 "Bands bootstrap-separated 39–188 SD" is wrong in two ways. The SD figures are the between-band distance over the SD of the within-band distances, with nothing subtracted (above the larger 95th percentile within bands it is 23, 83 and 15 SD). And by the criterion of the script, a between-band distance larger than the sum of the two 95th percentiles, only middle–late is separated
 (`tables/bootstrap.csv`, column `separated`: early–middle 1.750 against 0.860 + 0.927, early–late 1.410 against 0.860 + 0.646). H2 fails here because every cross-band R² is negative, which is unchanged.
+
+## Correction, 2027-01-01 (seventeenth review, check JJ)
+
+The cross-band table and k\* come from kernels cut to rank 256 (`runs/v11-order-checks/memo.md`). Uncut, every off-diagonal is negative on generic text as well (−0.05 to −148.6), so H2 fails there as recorded. The median k\* is 3 and not 2, and k\* = 1 at 5 of 22 layers.

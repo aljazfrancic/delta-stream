@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
 
 from layer_dynamics.cli import add_common_args, resolve_out
 from layer_dynamics.diagnostics import v11_checks as v
@@ -405,15 +406,21 @@ def main(argv: list[str] | None = None) -> int:
 
     top = arms.reset_index()
     levels = top[top["fit"].isin([f"{E}mlsae-s0", f"{E}l1-s0", f"{E}topk-s0"])]
-    steps = top[top["codes"] == "recorded"].pivot(index="fit", columns="arm", values="lipschitz")
-    with_all = steps.dropna(subset=[SSM, R64])
+    # the recorded step: 1/L where the backtracking starts (the value the fit's own training
+    # ended with) and where it ends
+    steps: dict[str, dict] = {}
+    for r in top[top["codes"] == "recorded"].to_dict("records"):
+        start = torch.load(ROOT / r["fit"] / "checkpoints" / f"{r['arm']}.pt", map_location="cpu",
+                           weights_only=False)["meta"]["lipschitz"]
+        steps.setdefault(r["fit"], {})[r["arm"]] = [float(start), float(r["lipschitz"])]
+
+    def different(a: str, b: str) -> list[int]:
+        both = [x for x in steps.values() if a in x and b in x]
+        return [sum(x[a] != x[b] for x in both), len(both)]
     out = {"comparisons": gaps, "claims": claims, "crossclass_gate": cc.get("gate"),
-           "recorded_steps": {f: {a: x for a, x in r.items() if x == x}
-                              for f, r in steps.to_dict("index").items()},
-           "arms_with_different_recorded_steps": {
-               "equal size": [int((with_all[SSM] != with_all[R64]).sum()), len(with_all)],
-               "equal rank": [int((steps[SSM] != steps[R32])[steps[[SSM, R32]].notna().all(1)]
-                                  .sum()), int(steps[[SSM, R32]].notna().all(1).sum())]},
+           "recorded_lipschitz_start_end": steps,
+           "fits_with_different_recorded_steps": {"equal size": different(SSM, R64),
+                                                  "equal rank": different(SSM, R32)},
            "levels": levels[["fit", "arm", "codes", "lipschitz", "steps", "r2", "l0_of_alive"]
                             ].to_dict("records"),
            "active_outside_alive": int(top["active_outside_alive"].sum()),

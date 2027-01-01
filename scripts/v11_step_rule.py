@@ -65,6 +65,10 @@ def load_store(sources: str) -> tuple[torch.Tensor, np.ndarray, np.ndarray, torc
 def rebuild(fit: Path, name: str) -> dict:
     """The test side of a finished fit, as ``v11_solver_budget.py`` made it."""
     rec = json.loads((fit / "tables/solver_budget.json").read_text())
+    if "plant_share" not in rec:  # check Y7's fit is older than the field; its log has the option
+        argv = json.loads((fit / "meta.json").read_text())["argv"]
+        if "--plant-share" in argv:
+            rec |= {"plant_share": float(argv[argv.index("--plant-share") + 1]), "plant_offset": 0}
     saved = np.load(fit / "tables/ss_by_layer.npz", allow_pickle=True)
     u, index, count, delta = load_store(rec["sources"])
     n_l = rec["n_layers"]

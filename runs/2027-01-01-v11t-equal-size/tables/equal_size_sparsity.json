@@ -1,0 +1,188 @@
+{
+  "L1": {
+    "latents, per-layer over SSM, at equal penalty": 1.2186734292279768,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.03809076442277806,
+        "ci_lo": 0.03326712429611131,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.03580218149751523
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.00033042059982787124,
+        "ci_lo": -0.0024456617776955343,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.0012214626605487294
+      }
+    },
+    "row": "one side only"
+  },
+  "L1, training codes solved": {
+    "latents, per-layer over SSM, at equal penalty": 1.251803301090277,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0014878556891990463,
+        "ci_lo": -0.0029864887515128648,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.0020908955168232554
+      },
+      "at the per-layer decoder's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0021063544305199335,
+        "ci_lo": -0.003426717788263974,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.0026503309457725052
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.004870757968072175,
+        "ci_lo": -0.006776699280874835,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.005664975290362438
+      }
+    },
+    "row": "behind"
+  },
+  "MLSAE": {
+    "latents, per-layer over SSM, at equal penalty": 1.0695211199367611,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.028854071865283215,
+        "ci_lo": 0.025501472854129733,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.027240616811038197
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.014161579936903876,
+        "ci_lo": 0.012071276853899514,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.013204269354968717
+      }
+    },
+    "row": "one side only"
+  },
+  "MLSAE, training codes solved": {
+    "latents, per-layer over SSM, at equal penalty": 1.1194390261968818,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0020553469131631688,
+        "ci_lo": -0.003234236911442183,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.0025409801174673626
+      },
+      "at the per-layer decoder's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0020967445706904005,
+        "ci_lo": -0.003157534437698891,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.0025341504824956404
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": -0.0035279505067744112,
+        "ci_lo": -0.004843587833032864,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": -0.004083923729278552
+      }
+    },
+    "row": "behind"
+  },
+  "TopK": {
+    "latents, per-layer over SSM, at equal penalty": 1.0770749170891385,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.02500042838658784,
+        "ci_lo": 0.019683306384110193,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.022517257240759442
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.019938062835048533,
+        "ci_lo": 0.015549510463159838,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.017941387811275137
+      }
+    },
+    "row": "one side only"
+  },
+  "TopK, training codes solved": {
+    "latents, per-layer over SSM, at equal penalty": 1.1298747461069736,
+    "margin": {
+      "at the SSM's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.011787043040106134,
+        "ci_lo": 0.008557928246783897,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.010154353047706614
+      },
+      "at the per-layer decoder's sparsity": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.004863230545624725,
+        "ci_lo": 0.002686748710256015,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.0037757065572370982
+      },
+      "equal penalty": {
+        "alpha": 0.05,
+        "boot_seed": 0,
+        "ci_hi": 0.0016009603959607872,
+        "ci_lo": -0.0005361338910530836,
+        "kish_n": 30.636997149192272,
+        "n_boot": 10000,
+        "n_clusters": 94,
+        "value": 0.0006018645870570771
+      }
+    },
+    "row": "ahead"
+  }
+}

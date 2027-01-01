@@ -189,7 +189,10 @@ def main(argv: list[str] | None = None) -> int:
         "granger_reach_lag": granger_reach,
         "by_class": by_class,
         "interpretation": (
-            "Reconstruction-effective depth k* is tiny (median {:.0f}) at every depth: a "
+            "CORRECTION 2027-01-01 (check JJ): every kernel here is cut to one rank, which "
+            "costs nothing with one lag and more with each further one, so k* is too low and "
+            "what follows does not stand; see runs/v11-order-checks/memo.md. As first "
+            "written: Reconstruction-effective depth k* is tiny (median {:.0f}) at every depth: a "
             "single preceding update captures essentially all held-out predictable "
             "variance of Δ_ℓ, and lags ≥ 2 add a median {:+.3f} R². The scrambled null "
             "collapses the whole curve (median best R² {:.3f}), so the signal is real "

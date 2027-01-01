@@ -26,10 +26,10 @@ The gauge-invariant object is the input→output map. Readouts:
     Reproducible across seeds and dictionaries, but report it as such.
   * :func:`state_path_decay` — the operator-level memory kernel
     ``‖C_ℓ (∏A) B_j‖_F`` by depth gap ``g = ℓ − j``. This *is* gauge-invariant (the
-    ``T_ℓ`` telescope out of ``C_ℓ (A…A) B_j``), and it is the SSM-native explanation
-    of the reconstruction ``k*≈1``: a source injected ≥2 layers back barely reaches
-    ``Δ_ℓ`` through the state. :func:`state_path_tau` turns it into an invariant
-    memory constant in layers — quote *this*, not ``−1/ln ρ_geomean``.
+    ``T_ℓ`` telescope out of ``C_ℓ (A…A) B_j``): in the fitted model a source injected
+    ≥2 layers back barely reaches ``Δ_ℓ`` through the state.
+    :func:`state_path_tau` turns it into an invariant memory constant in layers —
+    quote *this*, not ``−1/ln ρ_geomean``.
 
 Everything is computed in the tiny ``d_z×d_z`` latent space (the ``D×M`` operators are
 never formed): ``‖C P B‖_F² = tr( (CᵀC) P (BBᵀ) Pᵀ )`` collapses to a 32×32 trace.
@@ -79,8 +79,7 @@ def state_path_decay(model, *, max_gap: int = 8) -> dict:
     ``u_j`` reaches ``Δ_ℓ`` through the state as ``C_ℓ (A_{ℓ-1}…A_{j+1}) B_j`` (gap
     ``g=ℓ−j≥1``; ``g=1`` is ``C_{j+1} B_j`` with an empty ``A`` product). The Frobenius
     norm is evaluated as ``tr( (C_ℓᵀC_ℓ) P (B_jB_jᵀ) Pᵀ )`` entirely in ``d_z`` space.
-    Returns per-gap mean/median Frobenius norm and the ratio to gap 1 — a fast decay is
-    the operator-level signature of the reconstruction ``k*≈1``.
+    Returns per-gap mean/median Frobenius norm and the ratio to gap 1.
     """
     a = a_operators(model)  # [L-1, dz, dz]
     n_trans, dz, _ = a.shape
@@ -122,7 +121,7 @@ def state_path_tau(decay: dict) -> float:
     Least-squares slope of ``log ‖C(∏A)B‖_F`` against the depth gap; ``τ = −1/slope``
     is the e-folding length of the *realised* propagation. Unlike ``−1/ln ρ_geomean``
     this is invariant under the per-layer gauge (see the module docstring), so it is
-    the number to quote next to ``k*≈1``.
+    the one to quote.
     """
     ratio = np.asarray(decay["ratio_to_gap1"], float)
     gaps = np.asarray(decay["gaps"], float)

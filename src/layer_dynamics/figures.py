@@ -102,6 +102,8 @@ def _annot_heatmap(ax, mat, *, cmap="viridis", vmin=None, vmax=None, fmt="{:.2f}
 # --- Phase 1: predictability + AR + Granger ---------------------------------
 
 def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
+    """A run's own table, for ``replot.py``. The paper's Figure 1 is :func:`ridge_cuts`, which
+    shows the recorded low-rank scores beside the ones without our error in them (check JJ)."""
     fig, ax = plt.subplots(figsize=(FULL, 3.3))
     ax.plot(df["layer"], df["best_r2"], "-o", ms=3, label="ridge (best rank)")
     if "tuned_lens" in df:
@@ -113,17 +115,6 @@ def ridge_by_layer(df: pd.DataFrame) -> plt.Figure:
     ax.set_xlabel(r"layer pair $\ell$"); ax.set_ylabel(r"pooled $R^2$ on $\Delta_\ell$")
     ax.set_title(r"Depth-local predictability of $\Delta_\ell$ (ridge vs Tuned Lens)")
     _int_ticks(ax)
-    # Keep the corrected H1 interpretation attached to the raw number (D3 hazard #1):
-    # T1/T4/T5 showed the level is part ±v_ℓ persistence and, on THIS model,
-    # substantially architectural. R13 (2026-07-09): the earlier "two families"
-    # phrasing was the depth-subset artifact, so T4's verdict is Pythia-scoped
-    # (10th-pass review). v1.1 check HH: as shares of all variance the untrained
-    # network reaches the rest with one kernel per depth too.
-    # No cross-figure numbers in panels — those live in the paper prose.
-    ax.annotate("NB: the level includes a share along persistent state directions (T5);"
-                "\nan untrained network reaches the rest on this model (T4)",
-                xy=(0.93, 0.03), xycoords="axes fraction", ha="right", va="bottom",
-                fontsize=7.5, color="dimgray", bbox=_NOTE_BBOX)
     ax.legend(fontsize=8)
     fig.tight_layout()
     return fig
@@ -178,6 +169,8 @@ def cca_heatmap(df: pd.DataFrame) -> plt.Figure:
 
 
 def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
+    """A run's own sweep, for ``replot.py``: every curve is cut to a rank, which costs more with
+    every lag. The paper's figure is :func:`lag_curves`, which has the uncut fits too (check JJ)."""
     # pandas parses the CSV string "null" as NaN by default, so a round-trip through
     # ar_r2.csv turns the null rows' label into NaN — normalise before filtering
     # (found 2026-07-05: fig02's scrambled-null line had been silently empty).
@@ -199,12 +192,100 @@ def ar_r2_vs_k(df: pd.DataFrame) -> plt.Figure:
     ax.set_xlabel("AR order $k$"); ax.set_ylabel(r"held-out pooled $R^2$ on $\Delta_\ell$")
     ax.set_title(r"AR($k$) depth-local predictability of $\Delta$"); ax.legend(fontsize=7.5, ncol=2)
     _int_ticks(ax)
-    # Corrected H1 interpretation stays attached to the raw curve (D3 hazard #1);
-    # lifted off the y=0 scrambled-null line, which used to strike through it.
-    ax.annotate("NB: ≈0.44 with the persistent state directions removed (T1),\n"
-                "a level an untrained network also reaches on this model (T4)",
-                xy=(0.99, 0.09), xycoords="axes fraction", ha="right", va="bottom",
-                fontsize=7.5, color="dimgray", bbox=_NOTE_BBOX)
+    fig.tight_layout()
+    return fig
+
+
+def ridge_cuts(recorded: pd.DataFrame, cuts: pd.DataFrame, *, rank: int = 128) -> plt.Figure:
+    """Ridge from a layer's input (fig01): the recorded scores (``ridge_r2.csv``), the same cut
+    with its own intercept and the uncut map (``ridge_cut.csv`` of check JJ), and the lens."""
+    if not np.array_equal(recorded["layer"], cuts["layer"]):
+        raise ValueError("the two tables do not cover the same layers")
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.1))
+    for y, style, color, label in (
+            (cuts["uncut"], "-o", "tab:blue", "ridge, uncut"),
+            (cuts[f"refit_{rank}"], "--^", "tab:orange",
+             f"cut to rank {rank}"),
+            (recorded[f"r{rank}"], ":s", "0.45",
+             f"as registered: rank {rank}, intercept of the uncut map"),
+            (recorded["tuned_lens"], "-D", "tab:red", "implied by the Tuned Lens")):
+        for ax in axes:
+            ax.plot(cuts["layer"], y, style, color=color, ms=3, lw=1.3, label=label)
+    for ax, title in zip(axes, ("A: the ridge fits", "B: the same, full range"), strict=True):
+        ax.axhline(0, color="k", lw=0.6)
+        ax.set_xlabel(r"layer $\ell$")
+        ax.set_title(title, fontsize=9)
+        _int_ticks(ax)
+        ax.grid(alpha=0.3)
+    axes[0].set_ylim(0, 1)
+    axes[0].set_ylabel(r"held-out $R^2$ on $\Delta_\ell$")
+    h, names = axes[0].get_legend_handles_labels()
+    fig.legend([h[i] for i in (0, 2, 1, 3)], [names[i] for i in (0, 2, 1, 3)],
+               loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    return fig
+
+
+def lag_curves(pooled: list[dict], null: pd.DataFrame) -> plt.Figure:
+    """One kernel for all layers against the number of lags (fig02), cut as registered and uncut.
+
+    ``pooled``: the rows of one part of ``lag_order.json`` (check JJ), ``null`` the recorded
+    scrambled sweep. Left: each number of lags on the layers that have that many before them.
+    Right: every number of lags on the layers that the longest one leaves.
+    """
+    t = pd.DataFrame(pooled)
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.0), sharey=True)
+    for ax, which, title in (
+            (axes[0], "own", "every $k$ on the layers it can score"),
+            (axes[1], "last", "every $k$ on the same last layers")):
+        c = t[t["set"] == which].sort_values("k")
+        ax.plot(c["k"], c["uncut"], "-o", color="tab:blue", ms=4, label="uncut")
+        ax.plot(c["k"], c["cut"], ":s", color="0.45", ms=4,
+                label="cut by the size of the coefficients (as registered)")
+        ax.set_xlabel("number of lags $k$")
+        ax.set_title(title, fontsize=9)
+        ax.axhline(0, color="k", lw=0.6)
+        _int_ticks(ax)
+        ax.grid(alpha=0.3)
+    axes[0].plot(null["k"], null["full"], "--^", color="tab:red", ms=4, label="scrambled null")
+    axes[0].set_ylabel(r"held-out pooled $R^2$ on $\Delta_\ell$")
+    h, names = axes[0].get_legend_handles_labels()
+    fig.legend(h, names, loc="lower center", ncol=3, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    return fig
+
+
+def order_by_depth(t: pd.DataFrame, recorded: pd.DataFrame) -> plt.Figure:
+    """What further lags add at each layer, a fit per layer and nothing cut (fig05).
+
+    ``t``: one network's rows of ``per_layer.csv`` (check JJ) for the uncut fits, raw and within
+    templates, with the score of the layer's own input; ``recorded``: the registered
+    ``per_depth_kstar.csv``, from cut kernels.
+    """
+    raw, within = (t[t["part"] == p].sort_values("layer") for p in ("updates", "within templates"))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.9), width_ratios=(1.25, 1))
+    ax = axes[0]
+    ax.plot(raw["layer"], raw["input"], "-", color="k", lw=1.2, label="the layer's input")
+    ax.plot(raw["layer"], raw["best"], "-o", color="tab:blue", ms=3, label="best number of lags")
+    ax.plot(raw["layer"], raw["one lag"], ":s", color="tab:orange", ms=3, label="one lag")
+    ax.set_ylabel(r"held-out $R^2$ on $\Delta_\ell$")
+    ax.set_title("A: raw updates", fontsize=9)
+    ax.legend(loc="lower left")
+    ax = axes[1]
+    ax.step(within["layer"], within["k*"], where="mid", color="tab:green", lw=1.2,
+            label="within templates")
+    ax.step(raw["layer"], raw["k*"], where="mid", color="tab:blue", lw=1.6, label="raw updates")
+    ax.plot(recorded["depth"], recorded["kstar"], "s", color="0.45", ms=2.5,
+            label="raw, kernels cut (as registered)")
+    ax.set_ylabel("$k^*$")
+    ax.set_ylim(0, 1.45 * within["k*"].max())           # room for the legend above the steps
+    ax.set_title("B: number of lags needed", fontsize=9)
+    ax.legend(loc="upper left", frameon=False, fontsize=7.5)
+    _int_ticks(ax, y=True)
+    for ax in axes:
+        ax.set_xlabel(r"layer $\ell$")
+        _int_ticks(ax)
+        ax.grid(alpha=0.3)
     fig.tight_layout()
     return fig
 
@@ -282,8 +363,9 @@ def cross_band(df: pd.DataFrame, *, title="Cross-band held-out R²") -> plt.Figu
 
 def kstar_vs_depth(kdf: pd.DataFrame, *, granger_reach: int | None = None,
                    spike_note: tuple[int, str] | None = None) -> plt.Figure:
-    """``spike_note=(depth, text)`` annotates one bar — store-specific, so the
-    caller supplies it (the 410m factual store's ℓ=17 answer-promotion dip)."""
+    """A run's own k*, for ``replot.py``, from kernels cut to one rank for every number of lags.
+    The paper's figure is :func:`order_by_depth` (check JJ). ``spike_note=(depth, text)``
+    annotates one bar."""
     fig, ax = plt.subplots(figsize=(FULL, 3.4))
     ax.bar(kdf["depth"], kdf["kstar"], color="tab:blue", label="reconstruction $k^*$")
     if "max_feasible_k" in kdf:
@@ -302,7 +384,7 @@ def kstar_vs_depth(kdf: pd.DataFrame, *, granger_reach: int | None = None,
                         color="dimgray", ha="center", bbox=_NOTE_BBOX,
                         arrowprops={"arrowstyle": "->", "color": "dimgray", "lw": 0.8})
     ax.set_xlabel(r"target depth $\ell$"); ax.set_ylabel("$k$")
-    ax.set_title(r"Effective depth $k^*(\ell)$: reconstruction ($\approx$1) vs Granger reach")
+    ax.set_title(r"Effective depth $k^*(\ell)$, kernels cut to one rank, and Granger reach")
     _int_ticks(ax, y=True)
     handles, labels = ax.get_legend_handles_labels()
     if "r2_lag1" in kdf:  # the per-depth lag-1 R² the k* rule keys off (right axis)
@@ -892,11 +974,7 @@ def aL_spectrum(spec_df: pd.DataFrame, decay_df: pd.DataFrame | None = None, *,
         ax2.plot(decay_df["gap"], decay_df["mean_fro"], "-o", color="tab:purple")
         ax2.set_xlabel("depth gap (layers)")
         ax2.set_ylabel(r"$\|$state-path kernel$\|_F$")
-        # "consistent with", not "→": the decay is estimated on the same data k*
-        # was measured on, so it is a mechanism consistent with first-order reads,
-        # not an independent derivation of them (11th-pass review).
-        ax2.set_title("State path halves per layer of gap\n"
-                      r"(gauge-invariant; consistent with $k^*\approx 1$)")
+        ax2.set_title("State path by depth gap\n(gauge-invariant)")
         _int_ticks(ax2)
     fig.tight_layout()
     return fig
@@ -1189,7 +1267,7 @@ def state_decay(df: pd.DataFrame) -> plt.Figure:
     ax.plot(df["gap"], df["mean_fro"], "-o", color="tab:purple")
     ax.set_xlabel("depth gap (layers)")
     ax.set_ylabel(r"$\|C(\prod A)B\|_F$  (state-path kernel)")
-    ax.set_title(r"State-path kernel halves per layer → first-order ($k^*\approx 1$)")
+    ax.set_title(r"State-path kernel by depth gap")
     ax.grid(alpha=0.3)
     _int_ticks(ax)
     fig.tight_layout()

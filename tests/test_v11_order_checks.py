@@ -151,6 +151,11 @@ def test_order_rows():
     res, tot, held, who = sums(-0.1)
     none = vo.lag_summary(res, tot, held, who, n_boot=200)
     assert none["chosen"] == [1] * 10 and vo.order_row(none) == "one lag is enough"
+    # the choices of another layer than the sums' must not pass unnoticed
+    res[2][:, 1] = np.nan
+    with pytest.raises(ValueError, match="no such fit"):
+        vo.lag_summary(res | {3: 0.01 * tot}, tot, [{1: 0.2}] + [{1: 0.2, 2: 0.1}] * 9, who,
+                       n_boot=10)
     wide = {m: {"value": 0.03, "answers": [-0.01, 0.07], "templates": [0.0, 0.05]}
             for m in vo.MEASURES}
     assert vo.order_row(few | {"chosen minus one lag": wide}) == "open"

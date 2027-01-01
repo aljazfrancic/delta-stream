@@ -48,13 +48,20 @@ def tbl_json(pattern: str, name: str, *, general: bool = False,
 # --- builders: each returns a Figure or None (source missing) ---------------
 
 def h1_predictability():
-    df = tbl_csv("ph1-step3-410md", "ridge_r2.csv")
-    return figures.ridge_by_layer(df) if df is not None else None
+    """fig01: the recorded low-rank ridge and the two cuts of it without our error (check JJ)."""
+    df, cuts = tbl_csv("ph1-step3-410md", "ridge_r2.csv"), tbl_csv("v11t-ridge", "ridge_cut.csv")
+    if df is None or cuts is None:
+        return None
+    return figures.ridge_cuts(df, cuts[cuts["store"] == "410"].reset_index(drop=True))
 
 
 def h1_ar():
+    """fig02: one kernel for all layers, cut as registered and uncut (check JJ)."""
     df = tbl_csv("ph1-step5-410md", "ar_r2.csv")
-    return figures.ar_r2_vs_k(df) if df is not None else None
+    js = tbl_json("v11t-lags-410", "lag_order.json", exact=True)
+    if df is None or js is None:
+        return None
+    return figures.lag_curves(js["pooled"]["updates"], df[df["label"].fillna("null") == "null"])
 
 
 def h1_granger():
@@ -86,18 +93,12 @@ def h2_cross_band():
 
 
 def kstar():
-    df = tbl_csv("ph2-step2-410md", "per_depth_kstar.csv")
-    if df is None:
+    """fig05: one fit per layer and number of lags, nothing cut (check JJ), and the recorded k*."""
+    rec, t = tbl_csv("ph2-step2-410md", "per_depth_kstar.csv"), tbl_csv("v11t-summary",
+                                                                       "per_layer.csv", exact=True)
+    if rec is None or t is None:
         return None
-    # The one k*>1 bar: Δ_17's lag-1 R² collapses to 0.64 (≈0.86 elsewhere), so the
-    # 95%-of-best rule needs a second lag. Store-specific: ℓ=17 is the 410m
-    # answer-promotion depth (the R7 state probe jumps 0.57→0.76 there, and the SSM's
-    # per-layer reconstruction R² dips to 0.46 there — NOT the source-prefix sweep,
-    # which is monotone). Cross-figure pointers live in the paper prose, not in the
-    # panels (figure numbers differ between the repo and the paper).
-    note = (17, "$\\ell$=17: lag-1 $R^2$ dips to 0.64 —\nthe answer-promotion write"
-                "\n(the probe accuracy jumps here)")
-    return figures.kstar_vs_depth(df, granger_reach=20, spike_note=note)
+    return figures.order_by_depth(t[(t["store"] == "410") & (t["arm"] == "uncut")], rec)
 
 
 def fitted_bias() -> dict | None:

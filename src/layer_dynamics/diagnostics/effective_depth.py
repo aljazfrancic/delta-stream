@@ -17,6 +17,12 @@ lags ≥ 2 add *on top of* the mechanical predecessor. k* on the full curve answ
 "reconstruction-effective depth"; it is deliberately contrasted in the Step 2 memo
 with Phase 1 Step 5's Granger reach (statistical significance to lag 20), which is a
 different question (incremental significance, not reconstruction value).
+
+**Correction, 2027-01-01 (v1.1 check JJ, ``runs/v11-order-checks/memo.md``).** The curves here are
+cut to one rank (256) by the size of their coefficients. That is no cut for one lag on 256
+components and a heavy one for many, so k* from these functions is too low and the curves fall
+where uncut ones do not. The recorded tables need this behaviour; for a statement about the
+number of lags use ``v11_kernels.fit_kernels`` uncut (``scripts/v11_lag_order.py``).
 """
 
 from __future__ import annotations
@@ -35,10 +41,8 @@ def kstar_from_curve(curve: dict[int, float], *, tol: float = 0.95) -> int:
     """Smallest k whose R² reaches ``tol`` of the **best** R² over the swept k.
 
     The plan defines k* against the asymptote at the largest k assuming monotone
-    saturation; these curves are non-monotone (they peak early then decline as extra
-    lags add noise at fixed rank), so the reference is the peak R² over the sweep —
-    the smallest k achieving near-best reconstruction. Equivalent to the plan's rule
-    on a saturating curve, and the honest choice on a declining one.
+    saturation; here the reference is the peak R² over the sweep, which is the same on a
+    saturating curve and never gives a smaller k* than the plan's rule.
     """
     ks = sorted(curve)
     best = max(curve[k] for k in ks)

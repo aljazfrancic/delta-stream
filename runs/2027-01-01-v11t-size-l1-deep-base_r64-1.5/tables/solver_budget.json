@@ -1,0 +1,45 @@
+{
+  "alive_slots": 18731,
+  "arms": {},
+  "bias": "fitted",
+  "deep_steps": 400,
+  "fit": "deep",
+  "gaps": {},
+  "gates": {},
+  "keep_best": false,
+  "lambda_l1": 1.5,
+  "n_layers": 24,
+  "plant_offset": 0,
+  "plant_share": 0.0,
+  "scramble_depths": false,
+  "seed": 0,
+  "slots": 28272,
+  "solves": {
+    "base_r64": {
+      "certified": true,
+      "lipschitz": 2335.911064453125,
+      "max_grad_on_empty_slots": 0.027912762016057968,
+      "rel_duality_gap": 0.0007059746125567464,
+      "steps": 1300
+    }
+  },
+  "sources": "data/pythia-410m-deduped/v11/sources_trained_l1_s0.npz",
+  "split_by": "random",
+  "split_seed": 0,
+  "tol": 0.001,
+  "train_loss": {
+    "base_r64": [
+      4902122.294822196,
+      1238786.294145996,
+      672897.7654140625,
+      548329.6270074219,
+      492585.05216875,
+      458479.0128796875,
+      434454.20039882814,
+      416032.5327109375,
+      401187.07183203124,
+      388868.42468203127,
+      378404.1261859375
+    ]
+  }
+}

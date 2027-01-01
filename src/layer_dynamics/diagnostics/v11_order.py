@@ -51,6 +51,8 @@ def lag_summary(res: dict[int, np.ndarray], tot: np.ndarray, held_out: list[dict
     chosen = [min(h, key=h.get) for h in held_out]
     multi = [i for i in range(n) if len(curves[i]) > 1]        # layers with a choice
     picked = np.stack([res[chosen[i]][:, i] for i in multi], 1)
+    if np.isnan(picked).any():
+        raise ValueError("a number of lags was chosen for a layer that has no such fit")
     out = {"k*": [kstar_from_curve(c) for c in curves], "chosen": chosen,
            "one lag": [c[1] for c in curves], "best": [max(c.values()) for c in curves],
            "longest": [c[max(c)] for c in curves]}

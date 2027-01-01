@@ -24,6 +24,8 @@ RAW, WITHIN, SAME = "updates", "within templates", "updates, usable templates"
 # the registered sweeps that the 'cut' arm has to repeat
 RECORDED = {"410": "2026-06-22-ph1-step5-410md", "gpt2": "2026-06-25-xm-gpt2-step5",
             "p160": "2026-06-25-xm-p160-step5", "qwen": "2026-06-28-xm-qwen-step5",
+            "gpt2-medium": "2026-06-28-xm-gpt2med-step5",
+            "gpt2-large": "2026-06-28-xm-gpt2large-step5",
             "attn": "2026-07-05-r8-step5-attn-410md", "mlp": "2026-07-05-r8-step5-mlp-410md"}
 
 
@@ -44,6 +46,11 @@ class Store:
             return {"prompts": prompts}
         return {f"{c}s": self.labels[c].to_numpy()[prompts] for c in ("answer", "template")}
 
+    def chosen(self, name: str, arm: str) -> list[dict]:
+        """What each fit chose, in the order of the layers (the file sorts them as text)."""
+        c = self.meta["chosen"][name][arm]
+        return [c[ell] for ell in sorted(c, key=int)]
+
     def part(self, name: str) -> tuple[dict[str, np.ndarray], np.ndarray]:
         """``{column: [prompt, layer]}`` and the prompts."""
         t = self.layers[self.layers["part"] == name]
@@ -60,8 +67,7 @@ def per_layer(s: Store, name: str, arm: str) -> dict | None:
     res = {k: cols[f"{arm}_{k}"] for k in s.lags if f"{arm}_{k}" in cols}
     if not res or np.isnan(res[1]).all():
         return None
-    chosen = s.meta["chosen"][name][arm]
-    held = [{int(k): v["held-out error"] for k, v in chosen[ell].items()} for ell in chosen]
+    held = [{int(k): v["held-out error"] for k, v in c.items()} for c in s.chosen(name, arm)]
     out = vo.lag_summary(res, cols["tot"], held, s.clusters(prompts))
     return out | {"row": vo.order_row(out)}
 
@@ -70,8 +76,7 @@ def against_input(s: Store, name: str) -> dict:
     """The layer's own input against the updates before it, both uncut and on all inputs, the
     number of updates chosen on held-out training prompts."""
     cols, prompts = s.part(name)
-    chosen = s.meta["chosen"][name]["all"]
-    pick = [min(c, key=lambda k, c=c: c[k]["held-out error"]) for c in chosen.values()]
+    pick = [min(c, key=lambda k, c=c: c[k]["held-out error"]) for c in s.chosen(name, "all")]
     lags = np.stack([cols[f"all_{k}"][:, i] for i, k in enumerate(pick)], 1)
     tot, state = cols["tot"], cols["state_1"]
     best = np.nanmax([1 - (cols[f"all_{k}"].sum(0) / tot.sum(0)) for k in s.lags], axis=0)
@@ -82,7 +87,7 @@ def against_input(s: Store, name: str) -> dict:
             "share of layers at 95% of the best lag fit": float((own >= 0.95 * best).mean()),
             "input, layers equal": float(own.mean()), "best lag fit, layers equal": float(
                 best.mean()), "input, pooled": float(1 - state.sum() / tot.sum()),
-            "updates, pooled": float(1 - lags.sum() / tot.sum()),
+            "updates, pooled": float(1 - lags.sum() / tot.sum()), "input": own.tolist(),
             "row": vo.input_row(diff, float((own >= 0.95 * best).mean()))}
 
 
@@ -208,7 +213,9 @@ def main(argv: list[str] | None = None) -> int:
         out["equal size"] = json.loads(size.read_text())
         rows["JJ7"] = {n: v["row"] for n, v in out["equal size"].items()}
     table = [{"store": n, "part": name, "arm": arm, "layer": i + 1,
-              **{c: v[c][i] for c in ("k*", "chosen", "one lag", "best", "longest")}}
+              **{c: v[c][i] for c in ("k*", "chosen", "one lag", "best", "longest")},
+              "input": out["input"].get(n, {}).get(name, {"input": [np.nan] * len(v["k*"])})[
+                  "input"][i]}
              for n, c in order.items() for name, d in c.items() for arm, v in d.items()
              for i in range(len(v["k*"]))]
     if table:

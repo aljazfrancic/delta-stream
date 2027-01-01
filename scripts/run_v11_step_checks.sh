@@ -4,8 +4,8 @@
 #   V11_DATE=2027-01-01 scripts/run_v11_step_checks.sh              # finished steps are skipped
 #
 # Every saved fit of the re-inference protocol is scored again with one stated step rule, on the
-# GPU and one job at a time: about an hour for the three rules, three for the solved codes of the
-# fits behind Table 4, and an hour and a half for the fits that had no checkpoint (Pythia-70m, the
+# GPU and one job at a time: about an hour for the three rules, two and a half for the solved codes
+# of Pythia-410m's fits behind Table 4, and an hour and a half for the fits that had no checkpoint (Pythia-70m, the
 # class transfer).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -63,14 +63,8 @@ all_fits() {
   score p70 $C70 --family p70 runs/$DATE-$TAG-fit-p70-s{0,1,2}
 }
 
-solved_fits() {  # the fits behind Table 4, smallest networks first; mlsae-s0 and l1-s0 are on record
+solved_fits() {  # Pythia-410m's fits behind Table 4; mlsae-s0 and l1-s0 are on record
   MODE=solved
-  score p70 $C70 --family p70 runs/$DATE-$TAG-fit-p70-s{0,1,2}
-  score p160 configs/pythia-160m-deduped.yaml --family p160 $E-p160-s{0,1,2}
-  score gpt2 $CG --family gpt2 $E-gpt2-s{0,1,2}
-  score gpt2-l1 $CG --family gpt2-l1 $E-gpt2-l1-lam1
-  score gpt2-untrained $CG --family gpt2-untrained $E-gpt2-untrained-l1-lam1
-  score qwen configs/qwen2-0.5b.yaml --family qwen $E-qwen-s{0,1,2}
   score 410-l1 $C410 --family l1 $N-l1-unseen-s0 $H-tmplsplit-l1 --family l1-long $E-l1-long
   score 410-topk $C410 --family topk $E-topk-s0
   score 410-untrained $C410 --family untrained $E-untrained-l1

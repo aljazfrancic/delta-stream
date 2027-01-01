@@ -61,11 +61,12 @@ SWEEPS = {"mlsae": (f"{E}mlsae", f"{E}mlsae-s0", (0.3, 1, 3, 10, 30)),
                                 (0.3, 1, 3, 10))}
 TIED_FITS = {f"mlsae-s{s}": (f"{H}tied-mlsae-s{s}", f"{E}mlsae-s{s}") for s in range(3)} | {
     "l1-s0": (f"{H}tied-l1-s0", f"{E}l1-s0")}
-SCRAMBLED = {  # scrambled fit, real fit, real fit stopped where the scrambled one is read
-    "mlsae": (f"{H}scrambled-mlsae-best", f"{E}mlsae-s0", f"{H}real-mlsae-it6"),
-    "mlsae, second fit": (f"{H}scrambled-mlsae-best-i1", f"{H}fixedsplit-mlsae-s1",
-                          f"{H}real-mlsae-i1-it5"),
-    "l1": (f"{H}scrambled-l1", f"{E}l1-s0", None)}
+SCRAMBLED = {  # scrambled fit, real fit the share is over (check N2), real fit with the same
+    # initial weights, and that one stopped where the scrambled fit is read
+    "mlsae": (f"{H}scrambled-mlsae-best", f"{E}mlsae-s0", f"{E}mlsae-s0", f"{H}real-mlsae-it6"),
+    "mlsae, second fit": (f"{H}scrambled-mlsae-best-i1", f"{E}mlsae-s0",
+                          f"{H}fixedsplit-mlsae-s1", f"{H}real-mlsae-i1-it5"),
+    "l1": (f"{H}scrambled-l1", f"{E}l1-s0", f"{E}l1-s0", None)}
 PLANTED = {  # fit, its no-signal fits (SSM and per-layer, tied), share, offset, codes, frozen run
     "L1, 0.15, 1-8": (f"{Y}planted-l1", 0.15, 0, "l1", f"{Y}frozen-planted-0.15"),
     "L1, 0.15, 33-40": (f"{Z}plant-l1-32-15", 0.15, 32, "l1", f"{Z}plant-frozen-l1-32-15"),
@@ -160,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
                 compare(f"penalty {lam:g}, {key}: equal rank", [((f, SSM), (f, R32))], False)
     for key, (tied, full) in TIED_FITS.items():
         compare(f"tied output, {key}: equal rank", [((tied, TIED), (full, R32))], False)
-    for key, (scrambled, _, stopped) in SCRAMBLED.items():
+    for key, (scrambled, _, _, stopped) in SCRAMBLED.items():
         compare(f"scrambled, {key}: equal rank", [((scrambled, SSM), (scrambled, R32))], False)
         if stopped:
             compare(f"stopped early, {key}: equal rank", [((stopped, SSM), (stopped, R32))], False)
@@ -294,13 +295,13 @@ def main(argv: list[str] | None = None) -> int:
 
     def scrambled(c: str):
         out = {}
-        for key, (s, full, stopped) in SCRAMBLED.items():
+        for key, (s, full, twin, stopped) in SCRAMBLED.items():
             g = r2(s, SSM, c) - r2(s, R32, c)
             real = r2(full, SSM, c) - r2(full, R32, c)
             out[key] = {"gain": g, "real": real, "share": g / real}
             if stopped:
                 out[key] |= {"share_both_stopped": g / (r2(stopped, SSM, c) - r2(stopped, R32, c)),
-                             "share_ssm_stopped": g / (r2(stopped, SSM, c) - r2(full, R32, c))}
+                             "share_ssm_stopped": g / (r2(stopped, SSM, c) - r2(twin, R32, c))}
         rows = [out["mlsae"]["share"], out["mlsae"]["share_both_stopped"], out["l1"]["share"]]
         half = all(x["share"] >= 0.49 for x in out.values())
         return v.three_way("N2", rows) == "partial" and half, out

@@ -97,3 +97,7 @@ The same review quoted four sets of numbers that were on record or could be read
 - the R² of AR(1) *inside* the 50 persistent directions, where the paper had it as a share of all variance (`runs/2026-12-31-v11r-kernels-*`);
 - the answer to the question Step 5 of Phase 1 opens with: is an update better predicted from the preceding updates than from the layer's input (`runs/2026-06-22-ph2-step2-410md`, `runs/2026-12-29-v11h-output-dimension`);
 - how fast what an earlier layer's codes contribute through the state falls with distance in the frozen-code fits (`pair_contributions.csv` of `2026-12-31-v11l-own-*` and `2026-12-31-v11m-pairs-410-untrained-*`), and by the same measure in the re-inference fits. The paper's "roughly halves per layer" and "reaches further in an untrained network" were read from the re-inference fits only.
+
+## Amendment to the summary (2027-01-01, before any rescoring run had started; only the Pythia-70m refits were running)
+
+The summary script was run once on the *recorded* sums of squares standing in for every kind of codes, to see that it repeats the recorded rows. It did, except for II15: for the second scrambled MLSAE fit it divided by the gain of the fit with the same initial weights (0.48) where check N2's Addendum E had divided by the first fit's gain (0.49). It now divides as Addendum E did, and uses the fit with the same initial weights for the share "each arm against its own like" only, as before. No rule changed.
